@@ -17,8 +17,8 @@ export default function JobCategories({
       <div className="mx-auto max-w-7xl">
         <SectionHeader
           label="Jelajahi bidang"
-          title="Pilih kategori dulu."
-          description="Delapan bidang yang paling banyak dicari, dari teknologi sampai layanan pelanggan. Klik salah satu untuk mempersempit daftar lowongan di bawahnya."
+          title="Kategori populer."
+          description="Bidang yang paling banyak dicari, dari teknologi sampai layanan pelanggan. Klik salah satu untuk mengisi filter kategori dan melihat lowongannya."
         />
 
         <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">

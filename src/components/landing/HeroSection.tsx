@@ -1,4 +1,5 @@
 import { Clock } from "lucide-react";
+import { jobCategories } from "../../data/landingMockData";
 import type { JobSearchQuery } from "../../types/landing";
 import JobSearchBar from "./JobSearchBar";
 
@@ -42,6 +43,7 @@ export default function HeroSection({
           <div className="mt-9">
             <JobSearchBar
               query={query}
+              categories={jobCategories}
               onQueryChange={onQueryChange}
               onSearch={onSearch}
             />

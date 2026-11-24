@@ -30,6 +30,7 @@ export interface Job {
 export interface JobSearchQuery {
   keyword: string;
   location: string;
+  categoryId: string;
 }
 
 export interface SiteStat {

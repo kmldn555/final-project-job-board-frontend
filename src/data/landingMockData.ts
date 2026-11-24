@@ -307,7 +307,7 @@ export const faqs: FaqItem[] = [
   {
     question: "Apakah pencarian bisa difilter berdasarkan kota?",
     answer:
-      "Ya. Ketik nama kota atau 'remote' pada kolom lokasi, lalu tekan Cari Lowongan. Kategori di halaman ini juga bisa dikombinasikan.",
+      "Ya. Ketik nama kota atau 'remote' pada kolom lokasi. Pilih kategori di kolom pencarian atau klik kartu kategori populer. Keduanya bisa dikombinasikan dengan kata kunci.",
   },
   {
     question: "Seberapa sering lowongan diperbarui?",

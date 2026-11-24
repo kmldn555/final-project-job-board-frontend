@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
-import CTASection from "../components/landing/CTASection";
-import EmployerBanner from "../components/landing/EmployerBanner";
+import AudienceBanners from "../components/landing/AudienceBanners";
 import FAQ from "../components/landing/FAQ";
 import HeroSection from "../components/landing/HeroSection";
 import HowItWorks from "../components/landing/HowItWorks";
@@ -21,17 +20,15 @@ export default function Home() {
   const [query, setQuery] = useState<JobSearchQuery>({
     keyword: "",
     location: "",
+    categoryId: "",
   });
-  const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
 
   const visibleJobs = useMemo(() => {
     const keyword = query.keyword.toLowerCase();
     const location = query.location.toLowerCase();
 
     return latestJobs
-      .filter(
-        (job) => !activeCategoryId || job.categoryId === activeCategoryId,
-      )
+      .filter((job) => !query.categoryId || job.categoryId === query.categoryId)
       .filter(
         (job) =>
           !keyword ||
@@ -42,7 +39,7 @@ export default function Home() {
         (job) => !location || job.location.toLowerCase().includes(location),
       )
       .slice(0, MAX_LATEST_JOBS);
-  }, [query, activeCategoryId]);
+  }, [query]);
 
   const activeFilters = useMemo(() => {
     const filters: string[] = [];
@@ -50,22 +47,30 @@ export default function Home() {
     if (query.keyword) filters.push(`Posisi: ${query.keyword}`);
     if (query.location) filters.push(`Lokasi: ${query.location}`);
 
-    const category = jobCategories.find((item) => item.id === activeCategoryId);
+    const category = jobCategories.find((item) => item.id === query.categoryId);
     if (category) filters.push(category.name);
 
     return filters;
-  }, [query, activeCategoryId]);
+  }, [query]);
 
-  const handleSearch = (nextQuery: JobSearchQuery) => {
-    setQuery(nextQuery);
+  const scrollToJobs = () => {
     document
       .getElementById("latest-jobs")
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const handleSearch = (nextQuery: JobSearchQuery) => {
+    setQuery(nextQuery);
+    scrollToJobs();
+  };
+
+  const handleSelectCategory = (categoryId: string | null) => {
+    setQuery((current) => ({ ...current, categoryId: categoryId ?? "" }));
+    scrollToJobs();
+  };
+
   const handleClearFilters = () => {
-    setQuery({ keyword: "", location: "" });
-    setActiveCategoryId(null);
+    setQuery({ keyword: "", location: "", categoryId: "" });
   };
 
   return (
@@ -82,8 +87,8 @@ export default function Home() {
         <StatsBand />
         <JobCategories
           categories={jobCategories}
-          activeCategoryId={activeCategoryId}
-          onSelectCategory={setActiveCategoryId}
+          activeCategoryId={query.categoryId || null}
+          onSelectCategory={handleSelectCategory}
         />
         <LatestJobs
           jobs={visibleJobs}
@@ -93,9 +98,8 @@ export default function Home() {
         <HowItWorks />
         <SalaryInsights />
         <Testimonials />
-        <EmployerBanner />
         <FAQ />
-        <CTASection />
+        <AudienceBanners />
       </main>
 
       <Footer />
