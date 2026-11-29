@@ -7,11 +7,13 @@ import {
   Clock,
   MapPin,
   SearchX,
+  Share2,
   Users,
   Wallet,
 } from "lucide-react";
 import Footer from "../components/layout/Footer";
 import Navbar from "../components/layout/Navbar";
+import JobListingCard from "../components/jobs/JobListingCard";
 import { jobCategories, latestJobs } from "../data/landingMockData";
 
 interface JobSectionProps {
@@ -58,9 +60,21 @@ export default function JobDetailPage() {
     [job],
   );
 
+  const similarJobs = useMemo(() => {
+    if (!job) return [];
+    return latestJobs
+      .filter((item) => item.categoryId === job.categoryId && item.id !== job.id)
+      .slice(0, 3);
+  }, [job]);
+
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [id]);
+    if (job) {
+      document.title = `${job.title} at ${job.company} | HireHub`;
+    } else {
+      document.title = "Job Not Found | HireHub";
+    }
+  }, [id, job]);
 
   if (!job) {
     return (
@@ -87,7 +101,9 @@ export default function JobDetailPage() {
   }
 
   const applyButtonClass =
-    "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-bold text-ink shadow-sm transition disabled:cursor-not-allowed disabled:opacity-60";
+    "inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-bold text-ink shadow-sm transition disabled:cursor-not-allowed disabled:opacity-60";
+  const shareButtonClass =
+    "inline-flex min-h-11 w-11 items-center justify-center rounded-xl border border-line bg-sheet text-ink-2 transition hover:border-accent hover:bg-accent-soft sm:w-auto sm:px-5";
 
   return (
     <div className="flex min-h-screen flex-col bg-paper">
@@ -153,14 +169,34 @@ export default function JobDetailPage() {
                   </span>
                 </div>
 
-                <button
-                  type="button"
-                  disabled
-                  title="Applications will be available soon"
-                  className={`${applyButtonClass} mt-5 lg:hidden`}
-                >
-                  Apply Now
-                </button>
+                <div className="mt-6 flex items-center gap-3 lg:hidden">
+                  <button
+                    type="button"
+                    disabled
+                    title="Applications will be available soon"
+                    className={applyButtonClass}
+                  >
+                    Apply Now
+                  </button>
+                  <button
+                    type="button"
+                    title="Share this job"
+                    onClick={() => {
+                      navigator.share?.({
+                        title: job.title,
+                        text: `Check out this job at ${job.company}`,
+                        url: window.location.href,
+                      }).catch(() => {
+                        navigator.clipboard.writeText(window.location.href);
+                        alert("Link copied to clipboard!");
+                      });
+                    }}
+                    className={shareButtonClass}
+                  >
+                    <Share2 className="h-4 w-4" aria-hidden="true" />
+                    <span className="sr-only sm:not-sr-only sm:ml-2">Share</span>
+                  </button>
+                </div>
               </div>
             </div>
           </section>
@@ -171,7 +207,7 @@ export default function JobDetailPage() {
                 <h2 className="text-lg font-bold tracking-tight text-ink">
                   Job description
                 </h2>
-                <p className="mt-3 text-sm leading-relaxed text-ink-2">
+                <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-ink-2">
                   {job.description}
                 </p>
               </section>
@@ -189,14 +225,34 @@ export default function JobDetailPage() {
 
             <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
               <div className="rounded-2xl border border-line bg-sheet p-5 shadow-sm">
-                <button
-                  type="button"
-                  disabled
-                  title="Applications will be available soon"
-                  className={`${applyButtonClass} hidden lg:inline-flex`}
-                >
-                  Apply Now
-                </button>
+                <div className="hidden gap-3 lg:flex">
+                  <button
+                    type="button"
+                    disabled
+                    title="Applications will be available soon"
+                    className={applyButtonClass}
+                  >
+                    Apply Now
+                  </button>
+                  <button
+                    type="button"
+                    title="Share this job"
+                    onClick={() => {
+                      navigator.share?.({
+                        title: job.title,
+                        text: `Check out this job at ${job.company}`,
+                        url: window.location.href,
+                      }).catch(() => {
+                        navigator.clipboard.writeText(window.location.href);
+                        alert("Link copied to clipboard!");
+                      });
+                    }}
+                    className={shareButtonClass}
+                  >
+                    <Share2 className="h-4 w-4" aria-hidden="true" />
+                    <span className="sr-only">Share</span>
+                  </button>
+                </div>
                 <p className="mt-2 hidden text-center text-xs text-ink-3 lg:block">
                   Applications open soon.
                 </p>
@@ -273,6 +329,23 @@ export default function JobDetailPage() {
               </div>
             </aside>
           </div>
+
+          {similarJobs.length > 0 && (
+            <section className="mt-16">
+              <h2 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
+                Similar openings
+              </h2>
+              <div className="mt-6 grid gap-4">
+                {similarJobs.map((similarJob) => (
+                  <JobListingCard
+                    key={similarJob.id}
+                    job={similarJob}
+                    categoryName={category?.name ?? "Other"}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       </main>
 
