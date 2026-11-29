@@ -10,7 +10,7 @@ interface NavItem {
 
 const primaryLinks: NavItem[] = [
   { label: "Home", to: "/" },
-  { label: "Find Jobs", href: "#latest-jobs" },
+  { label: "Find Jobs", to: "/jobs" },
   { label: "Categories", href: "#categories" },
   { label: "Companies", href: "#companies" },
   { label: "Salary Guide", href: "#salary-guide" },
@@ -18,8 +18,8 @@ const primaryLinks: NavItem[] = [
 ];
 
 const secondaryLinks: NavItem[] = [
-  { label: "Cara Kerja", href: "#how-it-works" },
-  { label: "Bantuan", href: "#faq" },
+  { label: "How it works", href: "#how-it-works" },
+  { label: "Help", href: "#faq" },
 ];
 
 export default function Navbar() {
@@ -34,19 +34,19 @@ export default function Navbar() {
           to="/"
           onClick={closeMenu}
           className="flex items-center gap-2.5"
-          aria-label="JobBoard — beranda"
+          aria-label="HireHub — home"
         >
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink text-accent">
             <BriefcaseBusiness className="h-5 w-5" aria-hidden="true" />
           </span>
           <span className="text-lg font-bold tracking-tight text-ink">
-            Job<span className="text-accent-ink">Board</span>
+            Hire<span className="text-accent-ink">Hub</span>
           </span>
         </Link>
 
         <nav
           className="hidden items-center gap-6 lg:flex xl:gap-8"
-          aria-label="Navigasi utama"
+          aria-label="Main navigation"
         >
           {primaryLinks.map((link) =>
             link.to ? (
@@ -70,7 +70,6 @@ export default function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
-          {/* Rute /login dan /register akan tersedia setelah fitur Authentication dibuat. */}
           <Link
             to="/login"
             className="rounded-xl px-4 py-2 text-sm font-semibold text-ink-2 transition hover:bg-paper hover:text-ink"
@@ -90,7 +89,7 @@ export default function Navbar() {
           onClick={() => setIsMenuOpen((open) => !open)}
           aria-expanded={isMenuOpen}
           aria-controls="mobile-menu"
-          aria-label={isMenuOpen ? "Tutup menu" : "Buka menu"}
+          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
           className="flex h-10 w-10 items-center justify-center rounded-xl border border-line text-ink transition hover:bg-paper lg:hidden"
         >
           {isMenuOpen ? (
@@ -105,7 +104,7 @@ export default function Navbar() {
         <nav
           id="mobile-menu"
           className="max-h-[calc(100vh-8rem)] overflow-y-auto border-t border-line bg-white px-4 py-4 shadow-lg lg:hidden"
-          aria-label="Navigasi seluler"
+          aria-label="Mobile navigation"
         >
           <div className="flex flex-col">
             {[...primaryLinks, ...secondaryLinks].map((link) =>

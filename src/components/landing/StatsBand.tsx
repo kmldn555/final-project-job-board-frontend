@@ -2,7 +2,7 @@ import { siteStats } from "../../data/landingMockData";
 
 export default function StatsBand() {
   return (
-    <section className="bg-ink px-4 py-12" aria-label="Angka JobBoard">
+    <section className="bg-ink px-4 py-12" aria-label="HireHub in numbers">
       <div className="mx-auto grid max-w-6xl gap-4 rounded-2xl bg-linear-to-r from-ink-2 to-ink p-6 shadow-xl shadow-ink/20 sm:grid-cols-3 sm:gap-0 sm:p-8">
         {siteStats.map((stat) => (
           <div

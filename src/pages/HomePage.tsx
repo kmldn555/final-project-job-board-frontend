@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router";
 import AudienceBanners from "../components/landing/AudienceBanners";
 import FAQ from "../components/landing/FAQ";
 import HeroSection from "../components/landing/HeroSection";
@@ -17,6 +18,7 @@ import type { JobSearchQuery } from "../types/landing";
 const MAX_LATEST_JOBS = 5;
 
 export default function Home() {
+  const navigate = useNavigate();
   const [query, setQuery] = useState<JobSearchQuery>({
     keyword: "",
     location: "",
@@ -44,8 +46,8 @@ export default function Home() {
   const activeFilters = useMemo(() => {
     const filters: string[] = [];
 
-    if (query.keyword) filters.push(`Posisi: ${query.keyword}`);
-    if (query.location) filters.push(`Lokasi: ${query.location}`);
+    if (query.keyword) filters.push(`Role: ${query.keyword}`);
+    if (query.location) filters.push(`Location: ${query.location}`);
 
     const category = jobCategories.find((item) => item.id === query.categoryId);
     if (category) filters.push(category.name);
@@ -53,20 +55,26 @@ export default function Home() {
     return filters;
   }, [query]);
 
-  const scrollToJobs = () => {
-    document
-      .getElementById("latest-jobs")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const jobsPath = (nextQuery: JobSearchQuery) => {
+    const params = new URLSearchParams();
+
+    if (nextQuery.keyword.trim()) params.set("keyword", nextQuery.keyword.trim());
+    if (nextQuery.location.trim()) params.set("location", nextQuery.location.trim());
+    if (nextQuery.categoryId) params.set("category", nextQuery.categoryId);
+
+    const search = params.toString();
+    return search ? `/jobs?${search}` : "/jobs";
   };
 
   const handleSearch = (nextQuery: JobSearchQuery) => {
     setQuery(nextQuery);
-    scrollToJobs();
+    navigate(jobsPath(nextQuery));
   };
 
   const handleSelectCategory = (categoryId: string | null) => {
-    setQuery((current) => ({ ...current, categoryId: categoryId ?? "" }));
-    scrollToJobs();
+    const nextQuery = { ...query, categoryId: categoryId ?? "" };
+    setQuery(nextQuery);
+    navigate(jobsPath(nextQuery));
   };
 
   const handleClearFilters = () => {

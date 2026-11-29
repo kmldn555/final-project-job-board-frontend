@@ -8,15 +8,15 @@ export default function EmployerBanner() {
       className="scroll-mt-28 flex h-full flex-col rounded-2xl bg-linear-to-r from-ink to-ink-2 px-6 py-8 shadow-xl shadow-ink/20 sm:px-8"
     >
       <span className="self-start rounded-full bg-accent px-3 py-1 text-xs font-bold text-ink">
-        Untuk perusahaan
+        For employers
       </span>
 
       <h2 className="mt-4 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-        Butuh orang? Posting lowongannya.
+        Need people? Post your opening.
       </h2>
       <p className="mt-4 max-w-xl text-base leading-relaxed text-blue-100">
-        Satu lowongan, satu halaman, dan kandidat yang sudah menyaring
-        berdasarkan kota serta kisaran gaji sebelum mengirim lamaran.
+        One job, one page, and candidates who already filtered by city and
+        salary range before they apply.
       </p>
 
       <div className="mt-auto pt-8">
@@ -24,7 +24,7 @@ export default function EmployerBanner() {
           to="/register"
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-sm font-bold text-ink shadow-sm transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          Buat akun perusahaan
+          Create a company account
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>

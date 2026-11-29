@@ -13,15 +13,15 @@ const currentYear = new Date().getFullYear();
 const exploreLinks: FooterLink[] = [
   { label: "Home", to: "/" },
   { label: "Find Jobs", href: "#latest-jobs" },
-  { label: "Kategori", href: "#categories" },
-  { label: "Perusahaan", href: "#companies" },
-  { label: "Cara kerja", href: "#how-it-works" },
+  { label: "Categories", href: "#categories" },
+  { label: "Companies", href: "#companies" },
+  { label: "How it works", href: "#how-it-works" },
 ];
 
 const helpLinks: FooterLink[] = [
-  { label: "Panduan gaji", href: "#salary-guide" },
-  { label: "Pertanyaan umum", href: "#faq" },
-  { label: "Untuk perusahaan", href: "#employers" },
+  { label: "Salary guide", href: "#salary-guide" },
+  { label: "FAQ", href: "#faq" },
+  { label: "For employers", href: "#employers" },
   { label: "Login", to: "/login" },
   { label: "Register", to: "/register" },
 ];
@@ -59,18 +59,18 @@ export default function Footer() {
                 <BriefcaseBusiness className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="text-lg font-bold tracking-tight text-white">
-                Job<span className="text-accent">Board</span>
+                Hire<span className="text-accent">Hub</span>
               </span>
             </div>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-blue-100">
-              Lowongan kerja dari perusahaan Indonesia, dirangkum dalam satu
-              halaman. Bisa dibaca siapa saja, tanpa akun.
+              Job openings from companies across Indonesia, gathered on one
+              page. Open to anyone, no account needed.
             </p>
           </div>
 
           <div>
             <h3 className="text-sm font-semibold tracking-wide text-white uppercase">
-              Jelajahi
+              Explore
             </h3>
             <ul className="mt-5 space-y-3">
               {exploreLinks.map((link) => (
@@ -83,7 +83,7 @@ export default function Footer() {
 
           <div>
             <h3 className="text-sm font-semibold tracking-wide text-white uppercase">
-              Kategori
+              Categories
             </h3>
             <ul className="mt-5 space-y-3">
               {jobCategories.slice(0, 5).map((category) => (
@@ -101,7 +101,7 @@ export default function Footer() {
 
           <div>
             <h3 className="text-sm font-semibold tracking-wide text-white uppercase">
-              Bantuan
+              Help
             </h3>
             <ul className="mt-5 space-y-3">
               {helpLinks.map((link) => (
@@ -114,7 +114,7 @@ export default function Footer() {
 
           <div>
             <h3 className="text-sm font-semibold tracking-wide text-white uppercase">
-              Kontak
+              Contact
             </h3>
             <ul className="mt-5 space-y-4 text-sm text-blue-100">
               <li className="flex items-start gap-2.5">
@@ -123,10 +123,10 @@ export default function Footer() {
                   aria-hidden="true"
                 />
                 <a
-                  href="mailto:hello@jobboard.example"
+                  href="mailto:hello@hirehub.example"
                   className="transition hover:text-accent"
                 >
-                  hello@jobboard.example
+                  hello@hirehub.example
                 </a>
               </li>
               <li className="flex items-start gap-2.5">
@@ -153,8 +153,8 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col gap-2 border-t border-white/15 pt-6 text-xs text-blue-100 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {currentYear} JobBoard. Semua hak dilindungi.</p>
-          <p>Tanpa biaya untuk pencari kerja.</p>
+          <p>© {currentYear} HireHub. All rights reserved.</p>
+          <p>Free for job seekers.</p>
         </div>
       </div>
     </footer>

@@ -25,6 +25,16 @@ export interface Job {
   logoText: string;
   logoClass: string;
   isFeatured?: boolean;
+  /** Ringkasan pekerjaan, dipakai di halaman detail. */
+  description: string;
+  responsibilities: string[];
+  qualifications: string[];
+  requirements: string[];
+  companyProfile: {
+    description: string;
+    industry: string;
+    size: string;
+  };
 }
 
 export interface JobSearchQuery {

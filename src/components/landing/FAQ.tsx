@@ -8,9 +8,9 @@ export default function FAQ() {
       <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
         <SectionHeader
           align="left"
-          label="Pertanyaan umum"
-          title="Yang sering ditanyakan."
-          description="Kalau ada yang belum terjawab, tulis ke hello@jobboard.example."
+          label="Frequently asked"
+          title="Questions people ask."
+          description="If something isn't answered here, write to hello@hirehub.example."
         />
 
         <div className="space-y-3">

@@ -39,14 +39,14 @@ export default function JobSearchBar({
       >
         <label className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-3 py-2 transition focus-within:bg-paper">
           <Search className="h-5 w-5 shrink-0 text-ink-3" aria-hidden="true" />
-          <span className="sr-only">Posisi pekerjaan atau kata kunci</span>
+          <span className="sr-only">Job title or keyword</span>
           <input
             type="text"
             value={query.keyword}
             onChange={(event) =>
               onQueryChange({ ...query, keyword: event.target.value })
             }
-            placeholder="Posisi, kata kunci, atau perusahaan"
+            placeholder="Role or keyword"
             className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-ink-3"
           />
         </label>
@@ -55,14 +55,14 @@ export default function JobSearchBar({
 
         <label className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-3 py-2 transition focus-within:bg-paper">
           <MapPin className="h-5 w-5 shrink-0 text-ink-3" aria-hidden="true" />
-          <span className="sr-only">Lokasi pekerjaan</span>
+          <span className="sr-only">Job location</span>
           <input
             type="text"
             value={query.location}
             onChange={(event) =>
               onQueryChange({ ...query, location: event.target.value })
             }
-            placeholder="Kota atau remote"
+            placeholder="City or remote"
             className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-ink-3"
           />
         </label>
@@ -71,7 +71,7 @@ export default function JobSearchBar({
 
         <label className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-3 py-2 transition focus-within:bg-paper">
           <LayoutGrid className="h-5 w-5 shrink-0 text-ink-3" aria-hidden="true" />
-          <span className="sr-only">Kategori pekerjaan</span>
+          <span className="sr-only">Job category</span>
           <select
             value={query.categoryId}
             onChange={(event) =>
@@ -79,7 +79,7 @@ export default function JobSearchBar({
             }
             className="w-full cursor-pointer bg-transparent text-sm text-ink outline-none"
           >
-            <option value="">Semua kategori</option>
+            <option value="">All categories</option>
             {categories.map((category) => (
               <option key={category.id} value={category.id}>
                 {category.name}
@@ -92,13 +92,13 @@ export default function JobSearchBar({
           type="submit"
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-ink px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-accent hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
-          Cari Lowongan
+          Search Jobs
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </form>
 
       <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm">
-        <span className="text-ink-3">Populer:</span>
+        <span className="text-ink-3">Popular:</span>
         {popularSearches.map((item) => (
           <button
             key={item}

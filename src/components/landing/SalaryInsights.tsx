@@ -7,9 +7,9 @@ export default function SalaryInsights() {
       <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
         <SectionHeader
           align="left"
-          label="Panduan gaji"
-          title="Kisaran gaji yang paling dicari."
-          description="Angka di bawah diambil dari lowongan yang diposting di JobBoard. Pakai sebagai patokan awal saat menilai tawaran, bukan angka final."
+          label="Salary guide"
+          title="The most searched salary ranges."
+          description="The numbers below come from jobs posted on HireHub. Use them as a starting point when weighing an offer, not as a final figure."
         />
 
         <div className="overflow-hidden rounded-2xl border border-line bg-sheet shadow-sm">
