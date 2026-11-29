@@ -16,9 +16,9 @@ export default function JobCategories({
     <section id="categories" className="scroll-mt-28 bg-paper px-4 py-20 sm:py-24">
       <div className="mx-auto max-w-7xl">
         <SectionHeader
-          label="Jelajahi bidang"
-          title="Pilih kategori dulu."
-          description="Delapan bidang yang paling banyak dicari, dari teknologi sampai layanan pelanggan. Klik salah satu untuk mempersempit daftar lowongan di bawahnya."
+          label="Explore fields"
+          title="Popular categories."
+          description="The most searched fields, from technology to customer service. Click one to set the category filter and see its openings."
         />
 
         <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -55,7 +55,7 @@ export default function JobCategories({
                   {category.description}
                 </span>
                 <span className="mt-auto pt-2 text-xs font-semibold text-ink-2">
-                  {category.openPositions.toLocaleString("id-ID")} lowongan
+                  {category.openPositions.toLocaleString("en-US")} open roles
                 </span>
               </button>
             );
@@ -63,7 +63,7 @@ export default function JobCategories({
         </div>
 
         <p className="mt-6 text-center text-sm text-ink-3">
-          Klik kategori untuk memfilter lowongan · klik lagi untuk membatalkan.
+          Click a category to filter jobs · click again to clear it.
         </p>
       </div>
     </section>

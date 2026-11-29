@@ -30,7 +30,7 @@ export default function JobCard({ job, className = "" }: JobCardProps) {
 
             {job.isFeatured && (
               <span className="rounded-full bg-accent-soft px-2.5 py-1 text-xs font-bold text-ink">
-                Unggulan
+                Featured
               </span>
             )}
           </div>
@@ -64,7 +64,7 @@ export default function JobCard({ job, className = "" }: JobCardProps) {
               href="#cta"
               className="inline-flex items-center gap-1 text-sm font-semibold text-accent-ink transition hover:text-ink"
             >
-              Lamar
+              Apply
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>

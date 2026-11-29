@@ -6,9 +6,9 @@ export default function Testimonials() {
     <section className="border-y border-line bg-sheet px-4 py-20 sm:py-24">
       <div className="mx-auto max-w-7xl">
         <SectionHeader
-          label="Kata mereka"
-          title="Dua sisi dari satu papan lowongan."
-          description="Satu dari pencari kerja, satu dari perusahaan yang memakai JobBoard untuk mencari kandidat."
+          label="What they say"
+          title="Two sides of one job board."
+          description="One from a job seeker, one from a company that uses HireHub to find candidates."
         />
 
         <div className="mt-12 grid gap-4 md:grid-cols-2">
