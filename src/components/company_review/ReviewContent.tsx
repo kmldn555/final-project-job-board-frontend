@@ -12,7 +12,7 @@ import {
   SlidersHorizontal,
   Star,
   TrendingUp,
-  Wallet
+  Wallet,
 } from "lucide-react";
 
 const ratingDistribution = [
@@ -56,7 +56,7 @@ const reviewCategories = [
 
 export default function ReviewContent() {
   return (
-    <main className="min-w-0 bg-paper p-4 sm:p-6 lg:p-8">
+    <main className="min-h-screen min-w-0 bg-paper px-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-[1600px]">
         {/* Page Heading */}
         <div className="mb-6">
@@ -72,7 +72,7 @@ export default function ReviewContent() {
         {/* Main Layout */}
         <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[280px_minmax(0,1fr)]">
           {/* Rating Distribution */}
-          <aside className="rounded-2xl border border-line bg-white p-5 shadow-[0_12px_32px_-14px_rgba(11,31,58,0.15)] sm:p-6">
+          <aside className="rounded-2xl border border-line bg-sheet p-5 shadow-card sm:p-6">
             <div className="mb-5">
               <div className="flex items-center justify-between">
                 <h2 className="font-bold text-ink">Distribusi Rating</h2>
@@ -124,7 +124,7 @@ export default function ReviewContent() {
               ))}
             </div>
 
-            <div className="mt-6 flex items-start gap-2 rounded-lg bg-paper p-3">
+            <div className="mt-6 flex items-start gap-2 rounded-lg bg-accent-soft p-3">
               <Star size={15} className="mt-0.5 shrink-0 text-accent-ink" />
               <p className="text-xs leading-relaxed text-ink-3">
                 Klik baris bintang untuk memfilter ulasan berdasarkan rating.
@@ -135,7 +135,7 @@ export default function ReviewContent() {
           {/* Review Content */}
           <section className="min-w-0 space-y-5">
             {/* Search & Filter */}
-            <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_12px_32px_-14px_rgba(11,31,58,0.15)] sm:p-6">
+            <div className="rounded-2xl border border-line bg-sheet p-5 shadow-card sm:p-6">
               <div className="mb-5">
                 <div className="flex items-center gap-2">
                   <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent-ink">
@@ -155,7 +155,7 @@ export default function ReviewContent() {
 
               {/* Search Controls */}
               <div className="flex flex-col gap-3 lg:flex-row">
-                <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-line px-3.5 py-3 transition-colors focus-within:border-accent">
+                <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-sheet px-3.5 py-3 transition-colors focus-within:border-accent">
                   <Search size={18} className="shrink-0 text-ink-3" />
 
                   <input
@@ -172,7 +172,7 @@ export default function ReviewContent() {
                   </button>
                 </div>
 
-                <div className="flex items-center gap-3 rounded-xl border border-line px-3.5 py-2.5 lg:w-auto">
+                <div className="flex items-center gap-3 rounded-xl border border-line bg-sheet px-3.5 py-2.5 lg:w-auto">
                   <label
                     htmlFor="position"
                     className="shrink-0 text-xs font-medium text-ink-3"
@@ -214,7 +214,7 @@ export default function ReviewContent() {
             </div>
 
             {/* Review Card */}
-            <article className="overflow-hidden rounded-2xl border border-line bg-white shadow-[0_12px_32px_-14px_rgba(11,31,58,0.15)]">
+            <article className="overflow-hidden rounded-2xl border border-line bg-sheet shadow-card">
               {/* Review Header */}
               <div className="flex flex-col gap-4 border-b border-line p-5 sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-4">
@@ -263,7 +263,7 @@ export default function ReviewContent() {
               {/* Review Body */}
               <div className="space-y-5 p-5 sm:p-6">
                 {/* Salary Information */}
-                <div className="flex flex-col gap-2 rounded-xl border border-line bg-paper p-4 sm:p-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-2 rounded-xl border border-line bg-paper p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
                   <div className="flex items-center gap-2">
                     <Wallet size={18} className="shrink-0 text-accent-ink" />
                     <span className="text-xs font-bold text-ink-2">
@@ -292,7 +292,7 @@ export default function ReviewContent() {
                       return (
                         <div
                           key={category.title}
-                          className="flex items-center justify-between gap-3 rounded-xl border border-line p-3"
+                          className="flex items-center justify-between gap-3 rounded-xl border border-line bg-sheet p-3"
                         >
                           <div className="flex min-w-0 items-center gap-2">
                             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-ink">

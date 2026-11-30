@@ -31,8 +31,8 @@ const reviewCategories = [
 
 export default function FormReview() {
   return (
-    <main className="min-w-0 bg-paper p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-[900px]">
+    <main className="min-w-0 bg-paper sm:p-6 lg:p-8">
+      <div className="mx-auto max-w-225">
         {/* Page Heading */}
         <div className="mb-6">
           <h1 className="text-xl font-bold text-ink sm:text-2xl">
@@ -46,7 +46,7 @@ export default function FormReview() {
         </div>
 
         {/* Main Form Card */}
-        <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-[0_12px_32px_-14px_rgba(11,31,58,0.15)]">
+        <div className="overflow-hidden rounded-2xl border border-line bg-sheet shadow-card">
           <div className="space-y-8 p-4 sm:p-6 lg:p-8">
             {/* Section 01 */}
             <section>
@@ -72,7 +72,7 @@ export default function FormReview() {
                 {reviewCategories.map((category, index) => (
                   <div
                     key={category.title}
-                    className="rounded-xl border border-line bg-white p-4 transition-colors hover:border-accent/40 sm:p-5"
+                    className="rounded-xl border border-line bg-sheet p-4 transition-colors hover:border-accent/50 sm:p-5"
                   >
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                       {/* Category Information */}
@@ -101,7 +101,7 @@ export default function FormReview() {
                           <button
                             key={rating}
                             type="button"
-                            className="flex h-10 items-center justify-center rounded-lg border border-line bg-paper text-sm font-semibold text-ink-2 transition-all hover:border-accent hover:bg-accent-soft hover:text-accent-ink sm:h-11 sm:w-11"
+                            className="flex h-10 items-center justify-center rounded-lg border border-line bg-paper text-sm font-semibold text-ink-2 transition-all hover:border-accent hover:bg-accent-soft hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:h-11 sm:w-11"
                           >
                             {rating}
                           </button>
@@ -155,7 +155,7 @@ export default function FormReview() {
                   </label>
 
                   <div className="flex flex-col overflow-hidden rounded-xl border border-line transition-colors focus-within:border-accent sm:flex-row sm:items-center">
-                    <div className="flex items-center gap-2 border-b border-line bg-paper px-4 py-3 sm:border-b-0 sm:border-r">
+                    <div className="flex items-center gap-2 border-b border-line bg-paper px-4 py-3 sm:border-r sm:border-b-0">
                       <span className="text-sm font-semibold text-ink-2">
                         Rp
                       </span>
@@ -165,7 +165,7 @@ export default function FormReview() {
                       id="salary"
                       type="text"
                       placeholder="Contoh: 12.000.000 - 15.000.000"
-                      className="min-w-0 flex-1 bg-white px-4 py-3 text-sm text-ink outline-none placeholder:text-ink-3"
+                      className="min-w-0 flex-1 bg-sheet px-4 py-3 text-sm text-ink outline-none placeholder:text-ink-3"
                     />
                   </div>
 
@@ -189,7 +189,7 @@ export default function FormReview() {
                     id="experience"
                     rows={4}
                     placeholder="Ceritakan pengalaman Anda selama bekerja di perusahaan ini, termasuk hal-hal yang Anda sukai maupun tantangan yang pernah dihadapi..."
-                    className="w-full resize-y rounded-xl border border-line bg-white px-4 py-3 text-sm leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
+                    className="w-full resize-y rounded-xl border border-line bg-sheet px-4 py-3 text-sm leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
                   />
                 </div>
 
@@ -207,7 +207,7 @@ export default function FormReview() {
                     id="suggestions"
                     rows={4}
                     placeholder="Menurut Anda, hal apa yang perlu ditingkatkan perusahaan agar lingkungan kerja menjadi lebih baik?"
-                    className="w-full resize-y rounded-xl border border-line bg-white px-4 py-3 text-sm leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
+                    className="w-full resize-y rounded-xl border border-line bg-sheet px-4 py-3 text-sm leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
                   />
                 </div>
               </div>
@@ -232,14 +232,14 @@ export default function FormReview() {
           <div className="flex flex-col-reverse gap-3 border-t border-line bg-paper p-4 sm:flex-row sm:justify-end sm:p-6">
             <button
               type="button"
-              className="w-full rounded-xl border border-line bg-white px-5 py-3 text-sm font-semibold text-ink-2 transition-colors hover:bg-paper sm:w-auto"
+              className="w-full rounded-xl border border-line bg-sheet px-5 py-3 text-sm font-semibold text-ink-2 transition-colors hover:bg-paper sm:w-auto"
             >
               Batal
             </button>
 
             <button
               type="button"
-              className="w-full rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90 sm:w-auto"
+              className="w-full rounded-xl bg-accent px-5 py-3 text-sm font-bold text-ink shadow-sm transition-colors hover:bg-accent/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-auto"
             >
               Kirim Ulasan
             </button>
