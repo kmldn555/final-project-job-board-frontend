@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import CTASection from "../components/landing/CTASection";
-import EmployerBanner from "../components/landing/EmployerBanner";
+import { useNavigate } from "react-router";
+import AudienceBanners from "../components/landing/AudienceBanners";
 import FAQ from "../components/landing/FAQ";
 import HeroSection from "../components/landing/HeroSection";
 import HowItWorks from "../components/landing/HowItWorks";
@@ -18,20 +18,19 @@ import type { JobSearchQuery } from "../types/landing";
 const MAX_LATEST_JOBS = 5;
 
 export default function Home() {
+  const navigate = useNavigate();
   const [query, setQuery] = useState<JobSearchQuery>({
     keyword: "",
     location: "",
+    categoryId: "",
   });
-  const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
 
   const visibleJobs = useMemo(() => {
     const keyword = query.keyword.toLowerCase();
     const location = query.location.toLowerCase();
 
     return latestJobs
-      .filter(
-        (job) => !activeCategoryId || job.categoryId === activeCategoryId,
-      )
+      .filter((job) => !query.categoryId || job.categoryId === query.categoryId)
       .filter(
         (job) =>
           !keyword ||
@@ -42,30 +41,44 @@ export default function Home() {
         (job) => !location || job.location.toLowerCase().includes(location),
       )
       .slice(0, MAX_LATEST_JOBS);
-  }, [query, activeCategoryId]);
+  }, [query]);
 
   const activeFilters = useMemo(() => {
     const filters: string[] = [];
 
-    if (query.keyword) filters.push(`Posisi: ${query.keyword}`);
-    if (query.location) filters.push(`Lokasi: ${query.location}`);
+    if (query.keyword) filters.push(`Role: ${query.keyword}`);
+    if (query.location) filters.push(`Location: ${query.location}`);
 
-    const category = jobCategories.find((item) => item.id === activeCategoryId);
+    const category = jobCategories.find((item) => item.id === query.categoryId);
     if (category) filters.push(category.name);
 
     return filters;
-  }, [query, activeCategoryId]);
+  }, [query]);
+
+  const jobsPath = (nextQuery: JobSearchQuery) => {
+    const params = new URLSearchParams();
+
+    if (nextQuery.keyword.trim()) params.set("keyword", nextQuery.keyword.trim());
+    if (nextQuery.location.trim()) params.set("location", nextQuery.location.trim());
+    if (nextQuery.categoryId) params.set("category", nextQuery.categoryId);
+
+    const search = params.toString();
+    return search ? `/jobs?${search}` : "/jobs";
+  };
 
   const handleSearch = (nextQuery: JobSearchQuery) => {
     setQuery(nextQuery);
-    document
-      .getElementById("latest-jobs")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    navigate(jobsPath(nextQuery));
+  };
+
+  const handleSelectCategory = (categoryId: string | null) => {
+    const nextQuery = { ...query, categoryId: categoryId ?? "" };
+    setQuery(nextQuery);
+    navigate(jobsPath(nextQuery));
   };
 
   const handleClearFilters = () => {
-    setQuery({ keyword: "", location: "" });
-    setActiveCategoryId(null);
+    setQuery({ keyword: "", location: "", categoryId: "" });
   };
 
   return (
@@ -82,8 +95,8 @@ export default function Home() {
         <StatsBand />
         <JobCategories
           categories={jobCategories}
-          activeCategoryId={activeCategoryId}
-          onSelectCategory={setActiveCategoryId}
+          activeCategoryId={query.categoryId || null}
+          onSelectCategory={handleSelectCategory}
         />
         <LatestJobs
           jobs={visibleJobs}
@@ -93,9 +106,8 @@ export default function Home() {
         <HowItWorks />
         <SalaryInsights />
         <Testimonials />
-        <EmployerBanner />
         <FAQ />
-        <CTASection />
+        <AudienceBanners />
       </main>
 
       <Footer />

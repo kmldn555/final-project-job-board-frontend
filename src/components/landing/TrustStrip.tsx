@@ -8,7 +8,7 @@ export default function TrustStrip() {
     >
       <div className="mx-auto max-w-7xl">
         <p className="text-center text-sm font-semibold tracking-wide text-ink-3 uppercase">
-          Sedang merekrut di JobBoard
+          Hiring on HireHub
         </p>
         <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {hiringCompanies.map((company) => (

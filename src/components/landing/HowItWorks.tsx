@@ -6,9 +6,9 @@ export default function HowItWorks() {
     <section id="how-it-works" className="scroll-mt-28 bg-sheet px-4 py-20 sm:py-24">
       <div className="mx-auto max-w-7xl">
         <SectionHeader
-          label="Cara kerja"
-          title="Tiga langkah sampai lamaran terkirim."
-          description="Mulai dari halaman ini. Kamu bisa melihat semua lowongan lebih dulu sebelum memutuskan untuk daftar."
+          label="How it works"
+          title="Three steps to send an application."
+          description="Start on this page. You can browse every job first before deciding to sign up."
         />
 
         <div className="mt-12 grid gap-4 md:grid-cols-3">

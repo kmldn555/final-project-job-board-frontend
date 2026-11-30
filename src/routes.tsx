@@ -5,7 +5,6 @@ import { AdminDashboardPage } from "./pages/AdminDashboardPage";
 import FormReview from "./components/company_review/FormReview";
 import JobsRoute from "./components/jobs/JobsRoute";
 import JobDetailPage from "./pages/JobDetailPage";
-
 import CreateAssessmentPage from "./pages/skill_assessment/developer/CreateAssessmentPage";
 import AssessmentListPage from "./pages/skill_assessment/developer/AssessmentListPage";
 import EditAssessmentPage from "./pages/skill_assessment/developer/EditAssessmentPage";

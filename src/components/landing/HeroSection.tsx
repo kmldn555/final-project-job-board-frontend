@@ -1,4 +1,5 @@
 import { Clock } from "lucide-react";
+import { jobCategories } from "../../data/landingMockData";
 import type { JobSearchQuery } from "../../types/landing";
 import JobSearchBar from "./JobSearchBar";
 
@@ -30,18 +31,19 @@ export default function HeroSection({
       <div className="relative mx-auto max-w-7xl">
         <div className="mx-auto max-w-3xl text-center">
           <h1 className="mt-6 text-4xl font-bold tracking-tight text-ink sm:text-5xl lg:text-6xl">
-            Cari kerja, baca detailnya, lalu lamar.
+            Find the job, read the details, then apply.
           </h1>
 
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-ink-3 sm:text-lg">
-            JobBoard merangkum lowongan dari perusahaan di Indonesia dalam satu
-            halaman. Saring berdasarkan posisi, kota, dan bidang. Semua bisa
-            dilihat sebelum kamu punya akun.
+            HireHub brings openings from companies across Indonesia onto one
+            page. Filter by role, city, and field. Everything is visible before
+            you even have an account.
           </p>
 
           <div className="mt-9">
             <JobSearchBar
               query={query}
+              categories={jobCategories}
               onQueryChange={onQueryChange}
               onSearch={onSearch}
             />
@@ -49,7 +51,7 @@ export default function HeroSection({
 
           <p className="mt-6 flex items-center justify-center gap-2 text-sm text-ink-3">
             <Clock className="h-4 w-4" aria-hidden="true" />
-            Diperbarui hari ini · 1.204 lowongan baru masuk.
+            Updated today · 1,204 new jobs posted.
           </p>
         </div>
       </div>
