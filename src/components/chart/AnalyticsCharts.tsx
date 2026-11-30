@@ -1,191 +1,160 @@
-// [FE] src/components/charts/AnalyticsCharts.tsx
 import {
-  Area,
-  AreaChart,
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Pie,
-  PieChart,
-  XAxis,
-  YAxis,
+    Area,
+    AreaChart,
+    Bar,
+    BarChart,
+    CartesianGrid,
+    Cell,
+    Pie,
+    PieChart,
+    XAxis,
+    YAxis,
 } from "recharts";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
-  ChartTooltip,
-  ChartTooltipContent,
+    ChartContainer,
+    ChartLegend,
+    ChartLegendContent,
+    ChartTooltip,
+    ChartTooltipContent,
 } from "@/components/ui/chart";
 import {
-  MOCK_CATEGORIES,
-  MOCK_DEMOGRAPHICS,
-  MOCK_FUNNEL_DATA,
-  MOCK_SALARY_CATEGORY,
-  MOCK_SALARY_CITY,
-  categoryChartConfig,
-  demographicsChartConfig,
-  funnelChartConfig,
-  salaryChartConfig,
+    GENDER_FILLS,
+    THEME_CHART_COLORS,
+    categoryChartConfig,
+    demographicsChartConfig,
+    funnelChartConfig,
+    salaryChartConfig,
 } from "@/data/mockAnalytics";
 
-export const FunnelAreaCard = () => (
-  <Card className="rounded-2xl border-line bg-sheet shadow-sm">
-    <CardHeader className="pb-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <CardTitle className="text-base font-bold text-ink">
-            Alur Seleksi Kandidat (Pipeline Funnel)
-          </CardTitle>
-          <CardDescription className="mt-1 text-xs text-ink-3">
-            Perjalanan kandidat dari lamaran masuk hingga keputusan akhir
-          </CardDescription>
+import type { ApplicantInterestItem, DemographicsData, FunnelStageItem, SalaryTrendsData } from "@/types/analytics.types";
+import { DemographicsExtras } from "./DemographicsExtras";
+
+const CARD_SURFACE =
+    "rounded-2xl border border-line bg-sheet p-6 shadow-[var(--shadow-card)] transition hover:border-accent";
+const AXIS_TICK = { fill: THEME_CHART_COLORS.ink3, fontSize: 11 };
+
+export const FunnelAreaCard = ({ data }: { data: FunnelStageItem[] }) => (
+    <div className={CARD_SURFACE}>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <h3 className="text-base font-bold text-ink">Alur Seleksi Kandidat (Pipeline Funnel)</h3>
+                <p className="mt-1 text-xs text-ink-3">
+                    Perjalanan kandidat dari lamaran masuk hingga keputusan akhir
+                </p>
+            </div>
+            <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-bold text-accent-ink">
+                5 Tahap Rekrutmen
+            </span>
         </div>
-        <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-ink">
-          5 Tahap Rekrutmen
-        </span>
-      </div>
-    </CardHeader>
-    <CardContent>
-      <ChartContainer config={funnelChartConfig} className="h-64 w-full">
-        <AreaChart data={MOCK_FUNNEL_DATA} margin={{ left: 4, right: 12, top: 8 }}>
-          <CartesianGrid vertical={false} strokeDasharray="3 3" />
-          <XAxis dataKey="stage" tickLine={false} axisLine={false} tickMargin={8} />
-          <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
-          <ChartTooltip content={<ChartTooltipContent indicator="line" />} />
-          <Area
-            type="monotone"
-            dataKey="total"
-            stroke="var(--color-total)"
-            strokeWidth={2.5}
-            fill="var(--color-chart-1)"
-            fillOpacity={0.9}
-          />
-        </AreaChart>
-      </ChartContainer>
-    </CardContent>
-  </Card>
+        <ChartContainer config={funnelChartConfig} className="h-64 w-full">
+            <AreaChart data={data} margin={{ left: 4, right: 12, top: 8 }}>
+                <CartesianGrid vertical={false} strokeDasharray="3 3" stroke={THEME_CHART_COLORS.line} />
+                <XAxis dataKey="stage" tickLine={false} axisLine={false} tickMargin={8} tick={AXIS_TICK} />
+                <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={AXIS_TICK} />
+                <ChartTooltip content={<ChartTooltipContent indicator="line" />} />
+                <Area
+                    type="monotone"
+                    dataKey="total"
+                    stroke={THEME_CHART_COLORS.ink}
+                    strokeWidth={2.5}
+                    fill={THEME_CHART_COLORS.accentSoft}
+                    fillOpacity={0.95}
+                />
+            </AreaChart>
+        </ChartContainer>
+    </div>
 );
 
-export const SalaryComparisonGrid = () => (
-  <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-    <Card className="rounded-2xl border-line bg-sheet shadow-sm">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base font-bold text-ink">
-          Kisaran Gaji per Bidang (IDR)
-        </CardTitle>
-        <CardDescription className="text-xs text-ink-3">
-          Rata-rata ekspektasi pelamar dibanding penawaran perusahaan
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ChartContainer config={salaryChartConfig} className="h-64 w-full">
-          <BarChart data={MOCK_SALARY_CATEGORY}>
-            <CartesianGrid vertical={false} strokeDasharray="3 3" />
-            <XAxis dataKey="category" tickLine={false} axisLine={false} />
-            <YAxis tickFormatter={(v) => `${v}M`} tickLine={false} axisLine={false} />
-            <ChartTooltip content={<ChartTooltipContent />} />
-            <ChartLegend content={<ChartLegendContent />} />
-            <Bar dataKey="expected" fill="var(--color-expected)" radius={[6, 6, 0, 0]} />
-            <Bar dataKey="offered" fill="var(--color-offered)" radius={[6, 6, 0, 0]} />
-          </BarChart>
-        </ChartContainer>
-      </CardContent>
-    </Card>
+export const SalaryComparisonGrid = ({ data }: { data: SalaryTrendsData }) => (
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className={CARD_SURFACE}>
+            <h3 className="text-base font-bold text-ink">Kisaran Gaji per Bidang (IDR)</h3>
+            <p className="mt-1 mb-4 text-xs text-ink-3">
+                Rata-rata ekspektasi pelamar dibanding penawaran perusahaan
+            </p>
+            <ChartContainer config={salaryChartConfig} className="h-64 w-full">
+                <BarChart data={data.byCategory}>
+                    <CartesianGrid vertical={false} strokeDasharray="3 3" stroke={THEME_CHART_COLORS.line} />
+                    <XAxis dataKey="label" tickLine={false} axisLine={false} tick={AXIS_TICK} />
+                    <YAxis tickFormatter={(v) => `${v}Jt`} tickLine={false} axisLine={false} tick={AXIS_TICK} />
+                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <ChartLegend content={<ChartLegendContent />} />
+                    <Bar dataKey="expected" fill={THEME_CHART_COLORS.accent} radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="offered" fill={THEME_CHART_COLORS.ink} radius={[6, 6, 0, 0]} />
+                </BarChart>
+            </ChartContainer>
+        </div>
 
-    <Card className="rounded-2xl border-line bg-sheet shadow-sm">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base font-bold text-ink">
-          Kisaran Gaji per Kota (IDR)
-        </CardTitle>
-        <CardDescription className="text-xs text-ink-3">
-          Perbandingan patokan gaji regional berdasarkan lokasi penempatan
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ChartContainer config={salaryChartConfig} className="h-64 w-full">
-          <BarChart data={MOCK_SALARY_CITY}>
-            <CartesianGrid vertical={false} strokeDasharray="3 3" />
-            <XAxis dataKey="city" tickLine={false} axisLine={false} />
-            <YAxis tickFormatter={(v) => `${v}M`} tickLine={false} axisLine={false} />
-            <ChartTooltip content={<ChartTooltipContent />} />
-            <ChartLegend content={<ChartLegendContent />} />
-            <Bar
-              dataKey="expected"
-              fill="var(--color-chart-1)"
-              stroke="var(--color-chart-3)"
-              strokeWidth={1.5}
-              radius={[6, 6, 0, 0]}
-            />
-            <Bar dataKey="offered" fill="var(--color-chart-3)" radius={[6, 6, 0, 0]} />
-          </BarChart>
-        </ChartContainer>
-      </CardContent>
-    </Card>
-  </div>
+        <div className={CARD_SURFACE}>
+            <h3 className="text-base font-bold text-ink">Kisaran Gaji per Kota (IDR)</h3>
+            <p className="mt-1 mb-4 text-xs text-ink-3">
+                Perbandingan patokan gaji regional berdasarkan lokasi penempatan
+            </p>
+            <ChartContainer config={salaryChartConfig} className="h-64 w-full">
+                <BarChart data={data.byCity}>
+                    <CartesianGrid vertical={false} strokeDasharray="3 3" stroke={THEME_CHART_COLORS.line} />
+                    <XAxis dataKey="label" tickLine={false} axisLine={false} tick={AXIS_TICK} />
+                    <YAxis tickFormatter={(v) => `${v}Jt`} tickLine={false} axisLine={false} tick={AXIS_TICK} />
+                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <ChartLegend content={<ChartLegendContent />} />
+                    <Bar dataKey="expected" fill={THEME_CHART_COLORS.accent} radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="offered" fill={THEME_CHART_COLORS.ink2} radius={[6, 6, 0, 0]} />
+                </BarChart>
+            </ChartContainer>
+        </div>
+    </div>
 );
 
-export const ExtraTabCharts = () => (
-  <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-    <Card className="rounded-2xl border-line bg-sheet shadow-sm">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base font-bold text-ink">
-          Demografi Gender Pelamar
-        </CardTitle>
-        <CardDescription className="text-xs text-ink-3">
-          Proporsi kandidat yang mengirimkan lamaran aktif
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ChartContainer config={demographicsChartConfig} className="h-64 w-full">
-          <PieChart>
-            <ChartTooltip content={<ChartTooltipContent nameKey="label" />} />
-            <Pie
-              data={MOCK_DEMOGRAPHICS}
-              dataKey="count"
-              nameKey="label"
-              innerRadius={52}
-              outerRadius={84}
-              paddingAngle={4}
-            >
-              {MOCK_DEMOGRAPHICS.map((entry) => (
-                <Cell key={entry.gender} fill={entry.fill} />
-              ))}
-            </Pie>
-            <ChartLegend content={<ChartLegendContent nameKey="gender" />} />
-          </PieChart>
-        </ChartContainer>
-      </CardContent>
-    </Card>
+interface ExtraTabChartsProps {
+    demographics: DemographicsData;
+    interests: ApplicantInterestItem[];
+}
 
-    <Card className="rounded-2xl border-line bg-sheet shadow-sm">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base font-bold text-ink">
-          Minat Bidang Pekerjaan
-        </CardTitle>
-        <CardDescription className="text-xs text-ink-3">
-          Kategori lowongan dengan jumlah pelamar terbanyak
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ChartContainer config={categoryChartConfig} className="h-64 w-full">
-          <BarChart data={MOCK_CATEGORIES} layout="vertical" margin={{ left: 12 }}>
-            <CartesianGrid horizontal={false} strokeDasharray="3 3" />
-            <XAxis type="number" allowDecimals={false} tickLine={false} axisLine={false} />
-            <YAxis type="category" dataKey="category" width={90} tickLine={false} axisLine={false} />
-            <ChartTooltip content={<ChartTooltipContent />} />
-            <Bar dataKey="applicants" fill="var(--color-applicants)" radius={[0, 6, 6, 0]} />
-          </BarChart>
-        </ChartContainer>
-      </CardContent>
-    </Card>
-  </div>
+export const ExtraTabCharts = ({ demographics, interests }: ExtraTabChartsProps) => (
+    <div className="space-y-6">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <div className={CARD_SURFACE}>
+                <h3 className="text-base font-bold text-ink">Demografi Gender Pelamar</h3>
+                <p className="mt-1 mb-4 text-xs text-ink-3">
+                    Proporsi kandidat terdaftar berdasarkan jenis kelamin
+                </p>
+                <ChartContainer config={demographicsChartConfig} className="h-64 w-full">
+                    <PieChart>
+                        <ChartTooltip content={<ChartTooltipContent nameKey="label" />} />
+                        <Pie
+                            data={demographics.genderBreakdown}
+                            dataKey="count"
+                            nameKey="label"
+                            innerRadius={52}
+                            outerRadius={84}
+                            paddingAngle={4}
+                        >
+                            {demographics.genderBreakdown.map((entry, idx) => (
+                                <Cell key={entry.gender} fill={GENDER_FILLS[idx % GENDER_FILLS.length]} />
+                            ))}
+                        </Pie>
+                        <ChartLegend content={<ChartLegendContent nameKey="gender" />} />
+                    </PieChart>
+                </ChartContainer>
+            </div>
+
+            <div className={CARD_SURFACE}>
+                <h3 className="text-base font-bold text-ink">Minat Bidang Pekerjaan</h3>
+                <p className="mt-1 mb-4 text-xs text-ink-3">
+                    Kategori lowongan dengan jumlah pelamar terbanyak
+                </p>
+                <ChartContainer config={categoryChartConfig} className="h-64 w-full">
+                    <BarChart data={interests} layout="vertical" margin={{ left: 12 }}>
+                        <CartesianGrid horizontal={false} strokeDasharray="3 3" stroke={THEME_CHART_COLORS.line} />
+                        <XAxis type="number" allowDecimals={false} tickLine={false} axisLine={false} tick={AXIS_TICK} />
+                        <YAxis type="category" dataKey="category" width={115} tickLine={false} axisLine={false} tick={AXIS_TICK} />
+                        <ChartTooltip content={<ChartTooltipContent />} />
+                        <Bar dataKey="applicants" fill={THEME_CHART_COLORS.ink2} radius={[0, 6, 6, 0]} />
+                    </BarChart>
+                </ChartContainer>
+            </div>
+        </div>
+
+        <DemographicsExtras ageGroups={demographics.ageGroups} topCities={demographics.topCities} />
+    </div>
 );

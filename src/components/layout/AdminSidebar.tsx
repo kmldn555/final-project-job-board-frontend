@@ -1,97 +1,88 @@
-import {
-    BriefcaseBusiness,
-    CalendarClock,
-    BarChart3,
-    Users,
-    ClipboardCheck,
-    Building2,
-} from "lucide-react";
-import {
-    Sidebar,
-    SidebarContent,
-    SidebarFooter,
-    SidebarGroup,
-    SidebarGroupLabel,
-    SidebarHeader,
-    SidebarMenu,
-    SidebarMenuButton,
-    SidebarMenuItem,
-} from "@/components/ui/sidebar";
+import { useLocation, useNavigate } from "react-router";
+import { Briefcase, CalendarClock, BarChart3, Building2, X } from "lucide-react";
 
-const WORKSPACE_MENU = [
-    { id: "jobs", label: "Lowongan Kerja", icon: BriefcaseBusiness, active: false },
-    { id: "interviews", label: "Jadwal Interview", icon: CalendarClock, active: false },
-    { id: "analytics", label: "Analitik & Laporan", icon: BarChart3, active: true },
+const WORKSPACE_MENUS = [
+  { path: "/admin/jobs", label: "Lowongan Kerja", icon: Briefcase },
+  { path: "/admin/interviews", label: "Jadwal Interview", icon: CalendarClock },
+  { path: "/admin/analytics", label: "Analitik & Laporan", icon: BarChart3 },
 ];
 
-const SHORTCUT_MENU = [
-    { id: "review", label: "Review Pelamar", icon: Users },
-    { id: "pretest", label: "Pre-Test", icon: ClipboardCheck },
-];
+interface AdminSidebarProps {
+  isOpen: boolean;
+  onCloseMobile: () => void;
+}
 
-export const AppSidebar = () => (
-    <Sidebar className="border-r border-line bg-sheet">
-        <SidebarHeader className="h-16 border-b border-line px-5 flex flex-row items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink text-white shadow-xs">
-                <Building2 className="h-5 w-5 text-accent" />
+export const AdminSidebar = ({ isOpen, onCloseMobile }: AdminSidebarProps) => {
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const handleNavigate = (path: string) => {
+    navigate(path);
+    onCloseMobile();
+  };
+
+  return (
+    <aside
+      className={`fixed inset-y-0 left-0 z-40 shrink-0 overflow-hidden border-r border-line bg-sheet transition-[width,transform] duration-300 ease-in-out will-change-[width,transform] lg:static lg:translate-x-0 ${
+        isOpen
+          ? "w-64 translate-x-0 lg:w-64"
+          : "w-64 -translate-x-full lg:w-0 lg:border-r-0"
+      }`}
+    >
+      <div className="flex h-full w-64 flex-col">
+        <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-5">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink font-extrabold text-accent">
+              CK
             </div>
-            <div className="flex flex-col leading-tight">
-                <span className="text-sm font-bold tracking-tight text-ink">
-                    JobBoard<span className="text-accent-ink">.id</span>
-                </span>
-                <span className="text-[11px] text-ink-3">CariKerja</span>
+            <div className="whitespace-nowrap">
+              <p className="text-sm font-extrabold tracking-tight text-ink">
+                JobBoard<span className="text-accent">.id</span>
+              </p>
+              <p className="text-[11px] font-medium text-ink-3">CariKerja Perusahaan</p>
             </div>
-        </SidebarHeader>
+          </div>
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            className="p-1 text-ink-3 hover:text-ink lg:hidden cursor-pointer"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
 
-        <SidebarContent className="px-3 py-4">
-            <SidebarGroup>
-                <SidebarGroupLabel className="text-[11px] font-bold uppercase tracking-wider text-ink-3">
-                    Workspace Perusahaan
-                </SidebarGroupLabel>
-                <SidebarMenu className="mt-1.5 space-y-1">
-                    {WORKSPACE_MENU.map(({ id, label, icon: Icon, active }) => (
-                        <SidebarMenuItem key={id}>
-                            <SidebarMenuButton
-                                isActive={active}
-                                className={
-                                    active
-                                        ? "rounded-xl bg-ink px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-ink"
-                                        : "rounded-xl px-3.5 py-2.5 text-sm font-medium text-ink-3 transition hover:bg-accent-soft hover:text-ink"
-                                }
-                            >
-                                <Icon className={`h-4 w-4 ${active ? "text-accent" : ""}`} />
-                                <span>{label}</span>
-                            </SidebarMenuButton>
-                        </SidebarMenuItem>
-                    ))}
-                </SidebarMenu>
-            </SidebarGroup>
+        <div className="flex-1 overflow-y-auto px-3 py-4">
+          <p className="whitespace-nowrap px-3 pb-2 text-[11px] font-bold uppercase tracking-wider text-ink-3">
+            Workspace Perusahaan
+          </p>
+          <ul className="space-y-1">
+            {WORKSPACE_MENUS.map(({ path, label, icon: Icon }) => {
+              const active = location.pathname.startsWith(path);
+              return (
+                <li key={path}>
+                  <button
+                    type="button"
+                    onClick={() => handleNavigate(path)}
+                    className={`flex w-full items-center gap-3 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
+                      active ? "bg-ink text-white shadow-xs" : "text-ink-3 hover:bg-paper hover:text-ink"
+                    }`}
+                  >
+                    <Icon className={`h-4 w-4 shrink-0 ${active ? "text-accent" : "text-ink-3"}`} />
+                    <span>{label}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
 
-            <SidebarGroup className="mt-4">
-                <SidebarGroupLabel className="text-[11px] font-bold uppercase tracking-wider text-ink-3">
-                    Pintasan Cepat
-                </SidebarGroupLabel>
-                <SidebarMenu className="mt-1.5 space-y-1">
-                    {SHORTCUT_MENU.map(({ id, label, icon: Icon }) => (
-                        <SidebarMenuItem key={id}>
-                            <SidebarMenuButton className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-ink-3 transition hover:bg-accent-soft hover:text-ink">
-                                <Icon className="h-4 w-4" />
-                                <span>{label}</span>
-                            </SidebarMenuButton>
-                        </SidebarMenuItem>
-                    ))}
-                </SidebarMenu>
-            </SidebarGroup>
-        </SidebarContent>
-
-        <SidebarFooter className="border-t border-line p-4">
-            <div className="rounded-xl border border-line bg-paper p-3">
-                <span className="rounded-full bg-accent px-2.5 py-0.5 text-[10px] font-bold text-ink">
-                    Untuk perusahaan
-                </span>
-                <p className="mt-2 text-xs font-semibold text-ink">Admin</p>
-                <p className="mt-0.5 text-[11px] text-ink-3">Kelola lowongan & pantau pelamar.</p>
-            </div>
-        </SidebarFooter>
-    </Sidebar>
-);
+        <div className="shrink-0 border-t border-line p-4">
+          <div className="flex items-center gap-2.5 rounded-xl bg-paper p-3">
+            <Building2 className="h-4 w-4 shrink-0 text-ink-2" />
+            <p className="truncate text-xs font-semibold text-ink">PT TechCorp Nusantara</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+  );
+};
