@@ -10,7 +10,7 @@ import {
   Scale,
   ShieldCheck,
   Star,
-  TrendingUp
+  TrendingUp,
 } from "lucide-react";
 
 const reviewCategories = [
@@ -45,7 +45,7 @@ export default function Header() {
     <div className="min-w-0 space-y-5 bg-paper p-4 sm:space-y-6 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-[1600px] space-y-5 sm:space-y-6">
         {/* Privacy Banner */}
-        <div className="flex flex-col gap-2 rounded-xl border border-line bg-white p-4 sm:flex-row sm:items-center sm:gap-3">
+        <div className="flex flex-col gap-2 rounded-xl border border-line bg-sheet p-4 sm:flex-row sm:items-center sm:gap-3">
           <div className="flex shrink-0 items-center gap-2 text-ink">
             <ShieldCheck size={20} className="shrink-0 text-accent-ink" />
 
@@ -59,7 +59,7 @@ export default function Header() {
         </div>
 
         {/* Company Profile */}
-        <section className="rounded-2xl border border-line bg-white p-4 shadow-[0_12px_32px_-14px_rgba(11,31,58,0.28)] sm:p-6 lg:p-7">
+        <section className="rounded-2xl border border-line bg-sheet p-4 shadow-card sm:p-6 lg:p-7">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-5">
             {/* Company Image */}
             <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-ink">
@@ -97,27 +97,27 @@ export default function Header() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <MapPin size={16} className="shrink-0" />
+                  <MapPin size={16} className="shrink-0 text-ink-3" />
                   <span>Jakarta, Indonesia</span>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <Phone size={16} className="shrink-0" />
+                  <Phone size={16} className="shrink-0 text-ink-3" />
                   <span>Nomor Telepon</span>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <Globe size={16} className="shrink-0" />
+                  <Globe size={16} className="shrink-0 text-ink-3" />
                   <span>Website</span>
                 </div>
               </div>
             </div>
 
             {/* Write Review Button */}
-            <div className="mt-5">
+            <div className="mt-5 sm:mt-0">
               <button
                 type="button"
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:opacity-90"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-ink shadow-sm transition-colors hover:bg-accent/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <MessageSquarePlus size={17} />
                 Tulis Ulasan
@@ -147,7 +147,7 @@ export default function Header() {
               return (
                 <div
                   key={category.title}
-                  className="min-w-0 rounded-xl border border-line bg-white p-4 shadow-[0_12px_32px_-14px_rgba(11,31,58,0.28)] transition-shadow hover:shadow-lg sm:p-5"
+                  className="min-w-0 rounded-xl border border-line bg-sheet p-4 shadow-card transition-shadow hover:shadow-lg sm:p-5"
                 >
                   {/* Category Header */}
                   <div className="flex min-h-10 items-start gap-2">

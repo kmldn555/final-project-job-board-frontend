@@ -5,6 +5,15 @@ import { AdminDashboardPage } from "./pages/AdminDashboardPage";
 import FormReview from "./components/company_review/FormReview";
 import JobsRoute from "./components/jobs/JobsRoute";
 import JobDetailPage from "./pages/JobDetailPage";
+import CreateAssessmentPage from "./pages/skill_assessment/developer/CreateAssessmentPage";
+import AssessmentListPage from "./pages/skill_assessment/developer/AssessmentListPage";
+import EditAssessmentPage from "./pages/skill_assessment/developer/EditAssessmentPage";
+import AssessmentListingPage from "./pages/skill_assessment/user/AssessmentListPage";
+import AssessmentHistory from "./pages/skill_assessment/user/AssessmentHistoryPage";
+import AssessmentDetailPage from "./pages/skill_assessment/user/AssessmentDetailPage";
+import AssessmentResultPage from "./pages/skill_assessment/user/AssessmentResultPage";
+import CertificateVerificationPage from "./pages/skill_assessment/public/CertificateVerificationPage";
+import AssessmentWorkspacePage from "./pages/skill_assessment/user/AssessmentWorkspacePage";
 
 export const router = createBrowserRouter([
   {
@@ -25,10 +34,49 @@ export const router = createBrowserRouter([
   },
   {
     path: "/admin-dashboard",
-    element: <AdminDashboardPage/>,
-   },
-  { 
+    element: <AdminDashboardPage />,
+  },
+  {
     path: "/form-review",
     element: <FormReview />,
+  },
+  {
+    path: "/create-assessment",
+    element: <CreateAssessmentPage />,
+  },
+  // Developer SKill Assessment
+  {
+    path: "/list-assessment",
+    element: <AssessmentListPage />,
+  },
+  {
+    path: "/edit-assessment",
+    element: <EditAssessmentPage />,
+  },
+  // User Skill Assessment
+  {
+    path: "/user-list-assessment",
+    element: <AssessmentListingPage />,
+  },
+  {
+    path: "/assessment-history",
+    element: <AssessmentHistory />,
+  },
+  {
+    path: "/assessment-detail",
+    element: <AssessmentDetailPage />,
+  },
+  {
+    path: "/assessment-result",
+    element: <AssessmentResultPage />,
+  },
+  {
+    path: "/assessment-workspace",
+    element: <AssessmentWorkspacePage />,
+  },
+  //public
+  {
+    path: "/verification-certificate",
+    element: <CertificateVerificationPage />,
   },
 ]);
