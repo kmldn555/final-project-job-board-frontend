@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, Navigate } from "react-router";
 import Home from "./pages/HomePage";
 import CompanyReviewPage from "./pages/CompanyReviewPage";
 import { AdminDashboardPage } from "./pages/AdminDashboardPage";
@@ -14,6 +14,7 @@ import AssessmentDetailPage from "./pages/skill_assessment/user/AssessmentDetail
 import AssessmentResultPage from "./pages/skill_assessment/user/AssessmentResultPage";
 import CertificateVerificationPage from "./pages/skill_assessment/public/CertificateVerificationPage";
 import AssessmentWorkspacePage from "./pages/skill_assessment/user/AssessmentWorkspacePage";
+import { AdminLayout } from "./components/layout/AdminLayout";
 
 export const router = createBrowserRouter([
   {
@@ -32,10 +33,21 @@ export const router = createBrowserRouter([
     path: "/company-review",
     element: <CompanyReviewPage />,
   },
+ // Company Admin routes wrapped with AdminLayout (includes AdminSidebar & AdminHeader)
   {
-    path: "/admin-dashboard",
-    element: <AdminDashboardPage />,
+    path: "/admin",
+    children: [
+      {
+        element: <AdminLayout />,
+        children: [
+          { index: true, element: <Navigate to="/admin/analytics" replace /> },
+          { path: "jobs/:jobId", element: <JobDetailPage /> },
+          { path: "analytics", element: <AdminDashboardPage /> },
+        ],
+      },
+    ],
   },
+
   {
     path: "/form-review",
     element: <FormReview />,
