@@ -1,5 +1,7 @@
+import { getRoleHomePath } from "@/lib/auth-redirect";
 import { useAuthStore } from "@/stores/authStore";
 import type { AuthUser } from "@/types/auth";
+import { LoaderCircle } from "lucide-react";
 import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router";
 
@@ -18,31 +20,28 @@ export default function ProtectedRoute({
 
   const location = useLocation();
 
-  // Tunggu sampai pemeriksaan session selesai
+  // Tunggu sampai pengecekan session / refresh token selesai
   if (!isInitialized) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p className="text-sm text-slate-500">Checking authentication...</p>
+      <div className="flex min-h-screen items-center justify-center bg-white">
+        <div className="flex items-center gap-2 text-sm text-slate-500">
+          <LoaderCircle className="h-4 w-4 animate-spin" />
+          Checking authentication...
+        </div>
       </div>
     );
   }
 
-  // Guest diarahkan ke login
+  // Belum login -> simpan halaman tujuan supaya bisa kembali setelah login
   if (!isAuthenticated || !user) {
-    return <Navigate to="/login" replace state={{ from: location }} />;
+    const from = `${location.pathname}${location.search}${location.hash}`;
+
+    return <Navigate to="/login" replace state={{ from }} />;
   }
 
-  // User tidak memiliki izin untuk halaman tersebut
+  // Sudah login tapi role tidak sesuai -> arahkan ke halaman utama role-nya
   if (!allowedRoles.includes(user.role)) {
-    if (user.role === "ADMIN") {
-      return <Navigate to="/admin/analytics" replace />;
-    }
-
-    if (user.role === "DEVELOPER") {
-      return <Navigate to="/list-assessment" replace />;
-    }
-
-    return <Navigate to="/" replace />;
+    return <Navigate to={getRoleHomePath(user.role)} replace />;
   }
 
   return <>{children}</>;

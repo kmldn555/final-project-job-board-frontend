@@ -1,7 +1,10 @@
+import GoogleLoginButton from "@/components/auth/GoogleLoginButton";
 import { useLogin } from "@/hooks/useAuth";
-import { AlertCircle, Eye, EyeOff } from "lucide-react";
+import { loginSchema } from "@/schema/auth";
+import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
+import { toast } from "sonner";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -10,8 +13,8 @@ export default function LoginPage() {
     password: "",
   });
 
-  const navigate = useNavigate();
   const loginMutation = useLogin();
+  const googleEnabled = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData((prev) => ({
@@ -23,17 +26,17 @@ export default function LoginPage() {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    loginMutation.mutate(formData, {
-      onSuccess: (data) => {
-        if (data.user.role === "ADMIN") {
-          navigate("/admin-dashboard", { replace: true });
-        } else if (data.user.role === "DEVELOPER") {
-          navigate("/developer-dashboard", { replace: true });
-        } else {
-          navigate("/", { replace: true });
-        }
-      },
-    });
+    const validation = loginSchema.safeParse(formData);
+
+    if (!validation.success) {
+      toast.error(
+        validation.error.issues[0]?.message ??
+          "Periksa kembali email dan password kamu.",
+      );
+      return;
+    }
+
+    loginMutation.mutate(validation.data);
   };
 
   return (
@@ -102,17 +105,7 @@ export default function LoginPage() {
             </p>
           </div>
 
-          {loginMutation.isError && (
-            <div className="mb-5 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>
-                {loginMutation.error.response?.data?.message ||
-                  "Login gagal. Periksa email dan password kamu."}
-              </span>
-            </div>
-          )}
-
-          <form className="space-y-5" onSubmit={handleSubmit}>
+          <form className="space-y-5" onSubmit={handleSubmit} noValidate>
             <div className="space-y-4">
               <div>
                 <label
@@ -179,6 +172,20 @@ export default function LoginPage() {
               {loginMutation.isPending ? "Signing in..." : "Sign In"}
             </button>
           </form>
+
+          {googleEnabled && (
+            <>
+              <div className="my-6 flex items-center gap-3">
+                <div className="h-px flex-1 bg-slate-200" />
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  or
+                </span>
+                <div className="h-px flex-1 bg-slate-200" />
+              </div>
+
+              <GoogleLoginButton disabled={loginMutation.isPending} />
+            </>
+          )}
 
           <div className="mt-10 text-center">
             <p className="text-sm text-slate-500">

@@ -35,14 +35,6 @@ export default function VerifyEmailPage() {
     });
   };
 
-  const errorMessage =
-    verifyMutation.error?.response?.data?.message ||
-    "Terjadi kesalahan saat memverifikasi email.";
-
-  const resendError =
-    resendMutation.error?.response?.data?.message ||
-    "Gagal mengirim permintaan. Silakan coba lagi nanti.";
-
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
       <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-lg">
@@ -79,7 +71,7 @@ export default function VerifyEmailPage() {
                 verification email.
               </p>
 
-              <form onSubmit={handleResend} className="space-y-3">
+              <form onSubmit={handleResend} className="space-y-3" noValidate>
                 <input
                   type="email"
                   value={email}
@@ -102,17 +94,6 @@ export default function VerifyEmailPage() {
                     : "Resend Verification Email"}
                 </button>
               </form>
-
-              {resendMutation.isSuccess && (
-                <p className="mt-4 text-sm leading-relaxed text-green-700">
-                  If the account requires verification, a verification email
-                  will be sent. Please check your inbox and spam folder.
-                </p>
-              )}
-
-              {resendMutation.isError && (
-                <p className="mt-4 text-sm text-red-600">{resendError}</p>
-              )}
             </div>
           </>
         ) : verifyMutation.isPending ? (
@@ -157,7 +138,8 @@ export default function VerifyEmailPage() {
             </h1>
 
             <p className="mb-6 leading-relaxed text-slate-600">
-              {errorMessage}
+              We couldn't verify your email. The link may be invalid or expired.
+              Please request a new verification email.
             </p>
 
             <Link

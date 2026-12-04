@@ -18,6 +18,8 @@ import { AdminLayout } from "./components/layout/AdminLayout";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import VerifyEmailPage from "./pages/VerifyEmailPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 
 export const router = createBrowserRouter([
@@ -38,6 +40,14 @@ export const router = createBrowserRouter([
     element: <VerifyEmailPage />,
   },
   {
+    path: "/forgot-password",
+    element: <ForgotPasswordPage />,
+  },
+  {
+    path: "/reset-password",
+    element: <ResetPasswordPage />,
+  },
+  {
     path: "/jobs",
     element: <JobsRoute />,
   },
@@ -54,7 +64,7 @@ export const router = createBrowserRouter([
     path: "/admin-dashboard",
     element: (
       <ProtectedRoute allowedRoles={["ADMIN"]}>
-        <AdminDashboardPage />
+        <Navigate to="/admin/analytics" replace />
       </ProtectedRoute>
     ),
   },
@@ -83,9 +93,21 @@ export const router = createBrowserRouter([
 
   {
     path: "/form-review",
-    element: <FormReview />,
+    element: (
+      <ProtectedRoute allowedRoles={["USER"]}>
+        <FormReview />
+      </ProtectedRoute>
+    ),
   },
   // Developer SKill Assessment
+  {
+    path: "/developer-dashboard",
+    element: (
+      <ProtectedRoute allowedRoles={["DEVELOPER"]}>
+        <Navigate to="/list-assessment" replace />
+      </ProtectedRoute>
+    ),
+  },
   {
     path: "/create-assessment",
     element: (
@@ -113,23 +135,43 @@ export const router = createBrowserRouter([
   // User Skill Assessment
   {
     path: "/user-list-assessment",
-    element: <AssessmentListingPage />,
+    element: (
+      <ProtectedRoute allowedRoles={["USER"]}>
+        <AssessmentListingPage />
+      </ProtectedRoute>
+    ),
   },
   {
     path: "/assessment-history",
-    element: <AssessmentHistory />,
+    element: (
+      <ProtectedRoute allowedRoles={["USER"]}>
+        <AssessmentHistory />
+      </ProtectedRoute>
+    ),
   },
   {
     path: "/assessment-detail",
-    element: <AssessmentDetailPage />,
+    element: (
+      <ProtectedRoute allowedRoles={["USER"]}>
+        <AssessmentDetailPage />
+      </ProtectedRoute>
+    ),
   },
   {
     path: "/assessment-result",
-    element: <AssessmentResultPage />,
+    element: (
+      <ProtectedRoute allowedRoles={["USER"]}>
+        <AssessmentResultPage />
+      </ProtectedRoute>
+    ),
   },
   {
     path: "/assessment-workspace",
-    element: <AssessmentWorkspacePage />,
+    element: (
+      <ProtectedRoute allowedRoles={["USER"]}>
+        <AssessmentWorkspacePage />
+      </ProtectedRoute>
+    ),
   },
   //public
   {

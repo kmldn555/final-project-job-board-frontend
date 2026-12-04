@@ -23,6 +23,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       accessToken,
       user,
       isAuthenticated: true,
+      isInitialized: true,
     }),
 
   clearAuth: () =>

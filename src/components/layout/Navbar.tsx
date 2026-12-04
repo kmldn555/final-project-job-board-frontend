@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import { BriefcaseBusiness, LogOut, Menu, X } from "lucide-react";
+import ConfirmDialog from "@/components/ui/confirm-dialog";
 import { useAuthStore } from "@/stores/authStore";
 import { useLogout } from "@/hooks/useAuth";
 
@@ -26,21 +27,24 @@ const secondaryLinks: NavItem[] = [
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const navigate = useNavigate();
+  const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
 
   const user = useAuthStore((state) => state.user);
   const logoutMutation = useLogout();
 
-  const handleLogout = () => {
-    logoutMutation.mutate(undefined, {
-      onSettled: () => {
-        closeMenu();
-        navigate("/login", { replace: true });
-      },
-    });
+  const closeMenu = () => setIsMenuOpen(false);
+
+  const openLogoutDialog = () => {
+    closeMenu();
+    setIsLogoutDialogOpen(true);
   };
 
-  const closeMenu = () => setIsMenuOpen(false);
+  const closeLogoutDialog = () => setIsLogoutDialogOpen(false);
+
+  const handleConfirmLogout = () => {
+    setIsLogoutDialogOpen(false);
+    logoutMutation.mutate();
+  };
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-white/95 shadow-sm backdrop-blur">
@@ -93,7 +97,7 @@ export default function Navbar() {
 
               <button
                 type="button"
-                onClick={handleLogout}
+                onClick={openLogoutDialog}
                 disabled={logoutMutation.isPending}
                 className="flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
               >
@@ -175,7 +179,7 @@ export default function Navbar() {
 
                 <button
                   type="button"
-                  onClick={handleLogout}
+                  onClick={openLogoutDialog}
                   disabled={logoutMutation.isPending}
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-50 px-3 py-3 text-sm font-semibold text-red-600 disabled:opacity-50"
                 >
@@ -205,6 +209,18 @@ export default function Navbar() {
           </div>
         </nav>
       )}
+
+      <ConfirmDialog
+        open={isLogoutDialogOpen}
+        title="Keluar dari akun?"
+        description="Kamu akan keluar dari sesi ini dan perlu login kembali untuk mengakses fitur akun."
+        confirmLabel="Ya, logout"
+        cancelLabel="Batal"
+        tone="danger"
+        isPending={logoutMutation.isPending}
+        onConfirm={handleConfirmLogout}
+        onCancel={closeLogoutDialog}
+      />
     </header>
   );
 }

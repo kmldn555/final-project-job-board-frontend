@@ -42,6 +42,7 @@ export type AuthUser = {
   role: "USER" | "ADMIN" | "DEVELOPER";
   fullName?: string | null;
   isEmailVerified: boolean;
+  profilePic?: string | null;
 };
 
 export type LoginResponse = {

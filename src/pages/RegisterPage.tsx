@@ -1,13 +1,13 @@
 import { useRegister } from "@/hooks/useAuth";
 import { Eye, EyeOff } from "lucide-react";
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router";
+import { useState, type ChangeEvent, type FormEvent } from "react";
+import { Link } from "react-router";
+import { toast } from "sonner";
 import { registerSchema } from "../schema/auth";
 
 type Role = "USER" | "ADMIN";
 
 export default function RegisterPage() {
-  const navigate = useNavigate();
   const [role, setRole] = useState<Role>("USER");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -21,13 +21,7 @@ export default function RegisterPage() {
     phone: "",
   });
 
-  const [errors, setErrors] = useState<Record<string, string>>({});
-
   const registerMutation = useRegister();
-
-  useEffect(() => {
-    setErrors({});
-  }, []);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
@@ -36,23 +30,16 @@ export default function RegisterPage() {
       ...prev,
       [id]: value,
     }));
-
-    setErrors((prev) => ({
-      ...prev,
-      [id]: "",
-    }));
   };
 
   const handleRoleChange = (newRole: Role) => {
     setRole(newRole);
-    setErrors({});
     registerMutation.reset();
   };
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    setErrors({});
     registerMutation.reset();
 
     const payload =
@@ -76,45 +63,15 @@ export default function RegisterPage() {
     const validation = registerSchema.safeParse(payload);
 
     if (!validation.success) {
-      const fieldErrors: Record<string, string> = {};
-
-      validation.error.issues.forEach((issue) => {
-        const field = String(issue.path[0]);
-
-        if (!fieldErrors[field]) {
-          fieldErrors[field] = issue.message;
-        }
-      });
-
-      setErrors(fieldErrors);
+      toast.error(
+        validation.error.issues[0]?.message ??
+          "Periksa kembali data registrasi kamu.",
+      );
       return;
     }
 
-    registerMutation.mutate(validation.data, {
-      onSuccess: (data) => {
-        navigate("/verify-email", {
-          replace: true,
-          state: {
-            email: data.user.email,
-            verificationEmailSent: data.verificationEmailSent,
-          },
-        });
-
-        setFormData({
-          email: "",
-          password: "",
-          confirmPassword: "",
-          fullName: "",
-          companyName: "",
-          phone: "",
-        });
-      },
-    });
+    registerMutation.mutate(validation.data);
   };
-
-  const serverError =
-    registerMutation.error?.response?.data?.message ||
-    (registerMutation.isError ? "Registration failed. Please try again." : "");
 
   return (
     <div className="flex min-h-screen w-screen items-stretch overflow-hidden bg-white">
@@ -175,12 +132,6 @@ export default function RegisterPage() {
             </h2>
           </div>
 
-          {serverError && (
-            <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-600">
-              {serverError}
-            </div>
-          )}
-
           <div className="mb-5 flex gap-2 rounded-xl bg-slate-100 p-1">
             <button
               type="button"
@@ -203,7 +154,7 @@ export default function RegisterPage() {
             </button>
           </div>
 
-          <form className="space-y-3" onSubmit={handleSubmit}>
+          <form className="space-y-3" onSubmit={handleSubmit} noValidate>
             {role === "USER" ? (
               <div>
                 <label
@@ -222,10 +173,6 @@ export default function RegisterPage() {
                   className="block w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs outline-none focus:border-[#f5b301]"
                   placeholder="Enter name"
                 />
-
-                {errors.fullName && (
-                  <p className="mt-1 text-xs text-red-600">{errors.fullName}</p>
-                )}
               </div>
             ) : (
               <>
@@ -246,12 +193,6 @@ export default function RegisterPage() {
                     className="block w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs outline-none focus:border-[#f5b301]"
                     placeholder="Company name"
                   />
-
-                  {errors.companyName && (
-                    <p className="mt-1 text-xs text-red-600">
-                      {errors.companyName}
-                    </p>
-                  )}
                 </div>
 
                 <div>
@@ -271,10 +212,6 @@ export default function RegisterPage() {
                     className="block w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs outline-none focus:border-[#f5b301]"
                     placeholder="0812..."
                   />
-
-                  {errors.phone && (
-                    <p className="mt-1 text-xs text-red-600">{errors.phone}</p>
-                  )}
                 </div>
               </>
             )}
@@ -296,10 +233,6 @@ export default function RegisterPage() {
                 className="block w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs outline-none focus:border-[#f5b301]"
                 placeholder="name@email.com"
               />
-
-              {errors.email && (
-                <p className="mt-1 text-xs text-red-600">{errors.email}</p>
-              )}
             </div>
 
             <div>
@@ -329,10 +262,6 @@ export default function RegisterPage() {
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
-
-              {errors.password && (
-                <p className="mt-1 text-xs text-red-600">{errors.password}</p>
-              )}
             </div>
 
             <div>
@@ -366,12 +295,6 @@ export default function RegisterPage() {
                   )}
                 </button>
               </div>
-
-              {errors.confirmPassword && (
-                <p className="mt-1 text-xs text-red-600">
-                  {errors.confirmPassword}
-                </p>
-              )}
             </div>
 
             <button

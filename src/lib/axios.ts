@@ -20,6 +20,26 @@ type RetryConfig = InternalAxiosRequestConfig & {
   _retry?: boolean;
 };
 
+const PUBLIC_AUTH_PATHS = [
+  "/auth/login",
+  "/auth/register",
+  "/auth/verify-email",
+  "/auth/resend-verification",
+  "/auth/google",
+  "/auth/forgot-password",
+  "/auth/reset-password",
+  "/auth/refresh",
+  "/auth/logout",
+];
+
+const isPublicAuthRequest = (url?: string) => {
+  if (!url) return false;
+
+  const pathname = url.split("?")[0];
+
+  return PUBLIC_AUTH_PATHS.includes(pathname);
+};
+
 let isRefreshing = false;
 
 let failedQueue: {
@@ -44,12 +64,12 @@ axiosInstance.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config as RetryConfig;
 
+    // Jangan coba refresh untuk endpoint auth publik / endpoint refresh itu sendiri.
     if (
       error.response?.status !== 401 ||
       !originalRequest ||
       originalRequest._retry ||
-      originalRequest.url?.includes("/auth/login") ||
-      originalRequest.url?.includes("/auth/refresh")
+      isPublicAuthRequest(originalRequest.url)
     ) {
       return Promise.reject(error);
     }
@@ -67,10 +87,15 @@ axiosInstance.interceptors.response.use(
     isRefreshing = true;
 
     try {
+      // Refresh token dikirim otomatis lewat httpOnly cookie (withCredentials).
       const response = await axiosInstance.post("/auth/refresh");
 
-      const newAccessToken = response.data.accessToken;
+      const newAccessToken = response.data.accessToken as string | undefined;
       const user = response.data.user;
+
+      if (!newAccessToken) {
+        throw new Error("Refresh response tidak berisi access token");
+      }
 
       useAuthStore.getState().setAuth(newAccessToken, user);
 
