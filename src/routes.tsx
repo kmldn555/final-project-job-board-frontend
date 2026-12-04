@@ -15,11 +15,27 @@ import AssessmentResultPage from "./pages/skill_assessment/user/AssessmentResult
 import CertificateVerificationPage from "./pages/skill_assessment/public/CertificateVerificationPage";
 import AssessmentWorkspacePage from "./pages/skill_assessment/user/AssessmentWorkspacePage";
 import { AdminLayout } from "./components/layout/AdminLayout";
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import VerifyEmailPage from "./pages/VerifyEmailPage";
+import ProtectedRoute from "./components/auth/ProtectedRoute";
 
 export const router = createBrowserRouter([
   {
     path: "/",
     element: <Home />,
+  },
+  {
+    path: "/login",
+    element: <LoginPage />,
+  },
+  {
+    path: "/register",
+    element: <RegisterPage />,
+  },
+  {
+    path: "/verify-email",
+    element: <VerifyEmailPage />,
   },
   {
     path: "/jobs",
@@ -33,17 +49,34 @@ export const router = createBrowserRouter([
     path: "/company-review",
     element: <CompanyReviewPage />,
   },
- // Company Admin routes wrapped with AdminLayout (includes AdminSidebar & AdminHeader)
+  // Company Admin routes wrapped with AdminLayout (includes AdminSidebar & AdminHeader)
+  {
+    path: "/admin-dashboard",
+    element: (
+      <ProtectedRoute allowedRoles={["ADMIN"]}>
+        <AdminDashboardPage />
+      </ProtectedRoute>
+    ),
+  },
   {
     path: "/admin",
+    element: (
+      <ProtectedRoute allowedRoles={["ADMIN"]}>
+        <AdminLayout />
+      </ProtectedRoute>
+    ),
     children: [
       {
-        element: <AdminLayout />,
-        children: [
-          { index: true, element: <Navigate to="/admin/analytics" replace /> },
-          { path: "jobs/:jobId", element: <JobDetailPage /> },
-          { path: "analytics", element: <AdminDashboardPage /> },
-        ],
+        index: true,
+        element: <Navigate to="/admin/analytics" replace />,
+      },
+      {
+        path: "jobs/:jobId",
+        element: <JobDetailPage />,
+      },
+      {
+        path: "analytics",
+        element: <AdminDashboardPage />,
       },
     ],
   },
@@ -52,18 +85,30 @@ export const router = createBrowserRouter([
     path: "/form-review",
     element: <FormReview />,
   },
-  {
-    path: "/create-assessment",
-    element: <CreateAssessmentPage />,
-  },
   // Developer SKill Assessment
   {
+    path: "/create-assessment",
+    element: (
+      <ProtectedRoute allowedRoles={["DEVELOPER"]}>
+        <CreateAssessmentPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
     path: "/list-assessment",
-    element: <AssessmentListPage />,
+    element: (
+      <ProtectedRoute allowedRoles={["DEVELOPER"]}>
+        <AssessmentListPage />
+      </ProtectedRoute>
+    ),
   },
   {
     path: "/edit-assessment",
-    element: <EditAssessmentPage />,
+    element: (
+      <ProtectedRoute allowedRoles={["DEVELOPER"]}>
+        <EditAssessmentPage />
+      </ProtectedRoute>
+    ),
   },
   // User Skill Assessment
   {
