@@ -1,5 +1,4 @@
 import {
-  BadgeCheck,
   Building2,
   Gift,
   Globe,
@@ -12,49 +11,58 @@ import {
   Star,
   TrendingUp,
 } from "lucide-react";
+import { useState } from "react";
+import type { Company, CompanyReviewSummary } from "../types/reviewTypes";
+import FormReview from "./FormReview";
 
 const reviewCategories = [
   {
     icon: Handshake,
-    title: "BUDAYA KERJA",
-    rating: "4.8",
-    description: "Kolaboratif & Suportif",
+    title: "WORK CULTURE",
+    rating: "avgRatingCulture",
+    description: "Collaborative & Supportive",
   },
   {
     icon: Scale,
-    title: "KESEIMBANGAN KERJA & HIDUP",
-    rating: "4.5",
-    description: "Fleksibilitas & Jam Teratur",
+    title: "WORK-LIFE BALANCE",
+    rating: "avgRatingWorkLife",
+    description: "Flexibility & Regular Working Hours",
   },
   {
     icon: Gift,
-    title: "FASILITAS & TUNJANGAN",
-    rating: "4.7",
-    description: "Asuransi & Tunjangan Lengkap",
+    title: "FACILITIES & BENEFITS",
+    rating: "avgRatingFacilities",
+    description: "Comprehensive Insurance & Benefits",
   },
   {
     icon: TrendingUp,
-    title: "Peluang Karier & Pembelajaran",
-    rating: "4.6",
-    description: "Mentorship & Pengembangan",
+    title: "CAREER GROWTH",
+    rating: "avgRatingCareer",
+    description: "Mentorship & Professional Development",
   },
-];
+] as const;
 
-export default function Header() {
+interface HeaderProps {
+  company: Company;
+  summary: CompanyReviewSummary;
+}
+export default function Header({ company, summary }: HeaderProps) {
+  const [isReviewOpen, setIsReviewOpen] = useState(false);
+
   return (
     <div className="min-w-0 space-y-5 bg-paper p-4 sm:space-y-6 sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-[1600px] space-y-5 sm:space-y-6">
+      <div className="mx-auto max-w-300 space-y-5 sm:space-y-6">
         {/* Privacy Banner */}
         <div className="flex flex-col gap-2 rounded-xl border border-line bg-sheet p-4 sm:flex-row sm:items-center sm:gap-3">
           <div className="flex shrink-0 items-center gap-2 text-ink">
             <ShieldCheck size={20} className="shrink-0 text-accent-ink" />
 
-            <span className="text-sm font-semibold">Privasi Terlindungi:</span>
+            <span className="text-sm font-semibold">Your Privacy Matters:</span>
           </div>
 
           <p className="text-xs leading-relaxed text-ink-3 sm:text-sm">
-            Identitas pribadi Anda aman dan ulasan ditampilkan berdasarkan
-            posisi jabatan.
+            Your personal identity remains protected, and reviews are displayed
+            based on job positions.
           </p>
         </div>
 
@@ -71,19 +79,13 @@ export default function Header() {
               {/* Company Name */}
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-lg font-bold text-ink sm:text-xl">
-                  Nama Company
+                  {company.name}
                 </h1>
-
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent-soft px-2.5 py-1 text-[11px] font-medium text-accent-ink sm:text-xs">
-                  <BadgeCheck size={14} />
-                  Terverifikasi
-                </span>
               </div>
 
               {/* Company Description */}
               <p className="mt-2 max-w-3xl text-xs leading-relaxed text-ink-3 sm:text-sm">
-                Solusi Teknologi Finansial, Infrastruktur Cloud & Ekosistem
-                Digital Terintegrasi di Asia Tenggara
+                {company.description}
               </p>
 
               {/* Company Details */}
@@ -93,22 +95,25 @@ export default function Header() {
                     size={16}
                     className="shrink-0 fill-accent text-accent"
                   />
-                  <span>4.8 (120 ulasan)</span>
+                  <span>
+                    {summary.overallRating.toFixed(1)} ({summary.totalReviews}{" "}
+                    reviews)
+                  </span>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <MapPin size={16} className="shrink-0 text-ink-3" />
-                  <span>Jakarta, Indonesia</span>
+                  <span>{company.city ?? "Not Provided"}</span>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <Phone size={16} className="shrink-0 text-ink-3" />
-                  <span>Nomor Telepon</span>
+                  <span>{company.phone ?? "Not Provided"}</span>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <Globe size={16} className="shrink-0 text-ink-3" />
-                  <span>Website</span>
+                  <span>{company.website ?? "Not Provided"}</span>
                 </div>
               </div>
             </div>
@@ -117,25 +122,30 @@ export default function Header() {
             <div className="mt-5 sm:mt-0">
               <button
                 type="button"
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-ink shadow-sm transition-colors hover:bg-accent/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                onClick={() => setIsReviewOpen(true)}
+                className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent bg-accent font-bold text-ink hover:bg-accent-ink shadow-sm hover:text-white transition"
               >
                 <MessageSquarePlus size={17} />
-                Tulis Ulasan
+                Write a Review
               </button>
             </div>
           </div>
+
+          {isReviewOpen && (
+            <FormReview onClose={() => setIsReviewOpen(false)} />
+          )}
         </section>
 
         {/* Review Summary */}
         <section>
           {/* Section Heading */}
           <div className="mb-4">
-            <h2 className="text-base font-bold text-ink sm:text-lg">
-              Ringkasan Ulasan Karyawan
+            <h2 className="text-xl font-bold text-ink sm:text-2xl">
+              Review Summary
             </h2>
 
             <p className="mt-1 text-xs leading-relaxed text-ink-3 sm:text-sm">
-              Penilaian berdasarkan pengalaman karyawan di berbagai aspek.
+              Ratings based on employees' experiences across various aspects.
             </p>
           </div>
 
@@ -143,6 +153,7 @@ export default function Header() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
             {reviewCategories.map((category) => {
               const Icon = category.icon;
+              const rating = summary[category.rating];
 
               return (
                 <div
@@ -166,17 +177,42 @@ export default function Header() {
                   <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1">
                     <div className="flex items-baseline gap-1">
                       <span className="text-3xl font-bold tabular-nums text-ink">
-                        {category.rating}
+                        {rating.toFixed(1)}
                       </span>
 
                       <span className="text-xs text-ink-3">/ 5</span>
                     </div>
 
                     {/* Rating Stars */}
-                    <div className="flex gap-0.5 text-accent">
-                      {Array.from({ length: 5 }).map((_, index) => (
-                        <Star key={index} size={14} fill="currentColor" />
-                      ))}
+                    <div className="flex gap-0.5">
+                      {Array.from({ length: 5 }).map((_, index) => {
+                        const filled = rating - index;
+
+                        return (
+                          <span key={index} className="relative">
+                            <Star size={14} className="text-line" />
+
+                            {filled >= 1 && (
+                              <Star
+                                size={14}
+                                className="absolute inset-0 fill-accent text-accent"
+                              />
+                            )}
+
+                            {filled > 0 && filled < 1 && (
+                              <span
+                                className="absolute inset-0 overflow-hidden"
+                                style={{ width: "50%" }}
+                              >
+                                <Star
+                                  size={14}
+                                  className="max-w-none fill-accent text-accent"
+                                />
+                              </span>
+                            )}
+                          </span>
+                        );
+                      })}
                     </div>
                   </div>
 

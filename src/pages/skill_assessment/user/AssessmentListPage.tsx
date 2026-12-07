@@ -281,16 +281,16 @@ export default function AssessmentListingPage() {
   // ==============================
 
   return (
-    <main className="min-h-screen min-w-0 bg-[#f4f7fb] p-4 sm:p-6 lg:p-8">
+    <main className="min-h-screen min-w-0 bg-paper p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-[1600px] space-y-6">
         {/* HEADER */}
         <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-[#0b1f3a]">
+            <h1 className="text-2xl font-bold tracking-tight text-ink">
               Uji Kompetensi
             </h1>
 
-            <p className="mt-1 text-sm text-[#526a85]">
+            <p className="mt-1 text-sm text-ink-3">
               Uji kemampuan Anda dan raih sertifikat kompetensi.
             </p>
           </div>
@@ -299,7 +299,7 @@ export default function AssessmentListingPage() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#dbe4ee] bg-[#ffffff] px-4 py-2.5 text-sm font-semibold text-[#1b3a5c] transition-colors hover:border-accent hover:bg-[#fff5d6] hover:text-[#8a5a00]"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-sheet px-4 py-2.5 text-sm font-semibold text-ink-2 transition-colors hover:border-accent hover:bg-accent-soft hover:text-accent-ink"
             >
               <History size={17} />
               Riwayat Saya
@@ -307,7 +307,7 @@ export default function AssessmentListingPage() {
 
             <button
               type="button"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#dbe4ee] bg-[#ffffff] px-4 py-2.5 text-sm font-semibold text-[#1b3a5c] transition-colors hover:border-accent hover:bg-[#fff5d6] hover:text-[#8a5a00]"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-sheet px-4 py-2.5 text-sm font-semibold text-ink-2 transition-colors hover:border-accent hover:bg-accent-soft hover:text-accent-ink"
             >
               <Award size={17} />
               Sertifikat Saya
@@ -318,24 +318,24 @@ export default function AssessmentListingPage() {
         {/* ==========================
             PENCARIAN & FILTER
         ========================== */}
-        <section className="rounded-2xl border border-[#dbe4ee] bg-[#ffffff] p-5 shadow-card sm:p-6">
+        <section className="rounded-2xl border border-line bg-sheet p-5 shadow-card sm:p-6">
           <div className="flex items-center gap-3">
             {/* Pencarian */}
-            <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[#dbe4ee] bg-[#ffffff] px-3.5 py-3 transition-colors focus-within:border-accent">
-              <Search size={18} className="shrink-0 text-[#526a85]" />
+            <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-sheet px-3.5 py-3 transition-colors focus-within:border-accent">
+              <Search size={18} className="shrink-0 text-ink-3" />
 
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder="Cari nama ujian atau keahlian..."
-                className="min-w-0 flex-1 bg-transparent text-sm text-[#0b1f3a] outline-none placeholder:text-[#526a85]"
+                className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-3"
               />
 
               <button
                 type="button"
                 onClick={handleReset}
-                className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-[#526a85] transition-colors hover:text-[#8a5a00]"
+                className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-ink-3 transition-colors hover:text-accent-ink"
               >
                 <RotateCcw size={14} />
                 Atur Ulang
@@ -343,10 +343,10 @@ export default function AssessmentListingPage() {
             </div>
 
             {/* Filter Keahlian */}
-            <div className="flex shrink-0 items-center gap-3 rounded-xl border border-[#dbe4ee] bg-[#ffffff] px-3.5 py-3">
+            <div className="flex shrink-0 items-center gap-3 rounded-xl border border-line bg-sheet px-3.5 py-3">
               <label
                 htmlFor="skill-filter"
-                className="shrink-0 text-xs font-medium text-[#526a85]"
+                className="shrink-0 text-xs font-medium text-ink-3"
               >
                 Keahlian
               </label>
@@ -355,7 +355,7 @@ export default function AssessmentListingPage() {
                 id="skill-filter"
                 value={selectedSkill}
                 onChange={(e) => handleSkillChange(e.target.value)}
-                className="min-w-0 cursor-pointer bg-transparent text-sm font-medium text-[#0b1f3a] outline-none"
+                className="min-w-0 cursor-pointer bg-transparent text-sm font-medium text-ink outline-none"
               >
                 <option value="Semua Keahlian">Semua Keahlian</option>
 
@@ -373,19 +373,19 @@ export default function AssessmentListingPage() {
             DAFTAR UJI KOMPETENSI
         ========================== */}
 
-        <section className="rounded-2xl border border-[#dbe4ee] bg-[#ffffff] p-4 shadow-card sm:p-6">
+        <section className="rounded-2xl border border-line bg-sheet p-4 shadow-card sm:p-6">
           {hasNoPublishedAssessments ? (
             /* Belum Ada Ujian */
             <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
-              <div className="mb-5 flex size-16 items-center justify-center rounded-2xl bg-[#fff5d6]">
-                <Award size={30} className="text-[#8a5a00]" />
+              <div className="mb-5 flex size-16 items-center justify-center rounded-2xl bg-accent-soft">
+                <Award size={30} className="text-accent-ink" />
               </div>
 
-              <h3 className="text-lg font-bold text-[#0b1f3a]">
+              <h3 className="text-lg font-bold text-ink">
                 Belum Ada Ujian Tersedia
               </h3>
 
-              <p className="mt-2 max-w-md text-sm leading-relaxed text-[#526a85]">
+              <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-3">
                 Saat ini belum ada ujian kompetensi yang tersedia. Silakan
                 periksa kembali nanti.
               </p>
@@ -393,15 +393,15 @@ export default function AssessmentListingPage() {
           ) : hasNoSearchResults ? (
             /* Hasil Pencarian Kosong */
             <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
-              <div className="mb-5 flex size-16 items-center justify-center rounded-2xl bg-[#fff5d6]">
-                <Search size={30} className="text-[#8a5a00]" />
+              <div className="mb-5 flex size-16 items-center justify-center rounded-2xl bg-accent-soft">
+                <Search size={30} className="text-accent-ink" />
               </div>
 
-              <h3 className="text-lg font-bold text-[#0b1f3a]">
+              <h3 className="text-lg font-bold text-ink">
                 Ujian Tidak Ditemukan
               </h3>
 
-              <p className="mt-2 max-w-md text-sm leading-relaxed text-[#526a85]">
+              <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-3">
                 Tidak ditemukan ujian yang sesuai dengan pencarian Anda. Silakan
                 ubah kata kunci atau filter keahlian.
               </p>
@@ -409,7 +409,7 @@ export default function AssessmentListingPage() {
               <button
                 type="button"
                 onClick={handleReset}
-                className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#f5b301] px-4 py-2.5 text-sm font-semibold text-[#0b1f3a] transition-colors hover:bg-[#f5b301]/90"
+                className="mt-6 inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-accent/90"
               >
                 <RotateCcw size={16} />
                 Atur Ulang Filter
@@ -422,12 +422,12 @@ export default function AssessmentListingPage() {
                 {paginatedAssessments.map((assessment) => (
                   <div
                     key={assessment.id}
-                    className="flex h-full flex-col rounded-xl border border-[#dbe4ee] bg-[#ffffff] p-5 shadow-card transition-all duration-200 hover:-translate-y-1 hover:border-accent/50 hover:shadow-md"
+                    className="flex h-full flex-col rounded-xl border border-line bg-sheet p-5 shadow-card transition-all duration-200 hover:-translate-y-1 hover:border-accent/50 hover:shadow-md"
                   >
                     {/* Informasi Ujian */}
                     <div className="flex items-center gap-3">
                       {/* Ikon Lencana */}
-                      <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#fff5d6]">
+                      <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-accent-soft">
                         {assessment.badgeIconUrl ? (
                           <img
                             src={assessment.badgeIconUrl}
@@ -435,35 +435,35 @@ export default function AssessmentListingPage() {
                             className="size-full object-contain"
                           />
                         ) : (
-                          <Award size={25} className="text-[#8a5a00]" />
+                          <Award size={25} className="text-accent-ink" />
                         )}
                       </div>
 
                       {/* Judul Ujian */}
-                      <h3 className="line-clamp-2 min-w-0 text-sm font-bold leading-snug text-[#0b1f3a] sm:text-base">
+                      <h3 className="line-clamp-2 min-w-0 text-sm font-bold leading-snug text-ink sm:text-base">
                         {assessment.title}
                       </h3>
                     </div>
 
                     {/* Label Keahlian */}
                     <div className="mt-4">
-                      <span className="inline-flex max-w-full truncate rounded-full bg-[#fff5d6] px-3 py-1.5 text-xs font-semibold text-[#8a5a00]">
+                      <span className="inline-flex max-w-full truncate rounded-full bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent-ink">
                         {assessment.skillName}
                       </span>
                     </div>
 
                     {/* Detail Ujian */}
-                    <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#1b3a5c]">
+                    <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-2">
                       <div className="inline-flex items-center gap-1.5">
                         <FileQuestion
                           size={15}
-                          className="shrink-0 text-[#526a85]"
+                          className="shrink-0 text-ink-3"
                         />
                         <span>{assessment.questionsCount} Soal</span>
                       </div>
 
                       <div className="inline-flex items-center gap-1.5">
-                        <Clock3 size={15} className="shrink-0 text-[#526a85]" />
+                        <Clock3 size={15} className="shrink-0 text-ink-3" />
                         <span>30 Menit</span>
                       </div>
                     </div>
@@ -472,7 +472,7 @@ export default function AssessmentListingPage() {
                     <div className="mt-auto pt-6">
                       <button
                         type="button"
-                        className="flex w-full items-center justify-end gap-2 border-t border-[#dbe4ee] pt-4 text-sm font-semibold text-[#8a5a00] transition-colors hover:text-[#0b1f3a]"
+                        className="flex w-full items-center justify-end gap-2 border-t border-line pt-4 text-sm font-semibold text-accent-ink transition-colors hover:text-ink"
                       >
                         <span>Lihat Detail</span>
                         <ArrowRight
@@ -488,16 +488,16 @@ export default function AssessmentListingPage() {
               {/* PAGINATION */}
 
               {totalPages > 0 && (
-                <div className="mt-6 flex flex-col gap-4 border-t border-[#dbe4ee] pt-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="mt-6 flex flex-col gap-4 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
                   {/* Informasi Pagination */}
-                  <div className="text-xs text-[#526a85] sm:text-sm">
+                  <div className="text-xs text-ink-3 sm:text-sm">
                     Menampilkan{" "}
-                    <span className="font-semibold text-[#0b1f3a]">
+                    <span className="font-semibold text-ink">
                       {startIndex + 1}-
                       {Math.min(currentPage * PAGE_SIZE, totalItems)}
                     </span>{" "}
                     dari{" "}
-                    <span className="font-semibold text-[#0b1f3a]">{totalItems}</span>{" "}
+                    <span className="font-semibold text-ink">{totalItems}</span>{" "}
                     ujian
                     <span className="ml-2">
                       (Halaman {currentPage} dari {totalPages})
@@ -512,7 +512,7 @@ export default function AssessmentListingPage() {
                       disabled={currentPage === 1}
                       onClick={() => handlePageChange(currentPage - 1)}
                       aria-label="Halaman sebelumnya"
-                      className="flex size-9 items-center justify-center rounded-lg border border-[#dbe4ee] text-[#1b3a5c] transition-colors hover:bg-[#fff5d6] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="flex size-9 items-center justify-center rounded-lg border border-line text-ink-2 transition-colors hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <ChevronLeft size={17} />
                     </button>
@@ -530,8 +530,8 @@ export default function AssessmentListingPage() {
                         aria-label={`Halaman ${page}`}
                         className={`flex size-9 items-center justify-center rounded-lg border text-sm font-semibold transition-colors ${
                           currentPage === page
-                            ? "border-accent bg-[#f5b301] text-[#0b1f3a]"
-                            : "border-[#dbe4ee] text-[#1b3a5c] hover:bg-[#fff5d6]"
+                            ? "border-accent bg-accent text-ink"
+                            : "border-line text-ink-2 hover:bg-accent-soft"
                         }`}
                       >
                         {page}
@@ -544,7 +544,7 @@ export default function AssessmentListingPage() {
                       disabled={currentPage === totalPages}
                       onClick={() => handlePageChange(currentPage + 1)}
                       aria-label="Halaman berikutnya"
-                      className="flex size-9 items-center justify-center rounded-lg border border-[#dbe4ee] text-[#1b3a5c] transition-colors hover:bg-[#fff5d6] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="flex size-9 items-center justify-center rounded-lg border border-line text-ink-2 transition-colors hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <ChevronRight size={17} />
                     </button>

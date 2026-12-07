@@ -1,18 +1,17 @@
 import { createBrowserRouter } from "react-router";
-import Home from "./pages/HomePage";
-import CompanyReviewPage from "./pages/CompanyReviewPage";
-import { AdminDashboardPage } from "./pages/AdminDashboardPage";
-import FormReview from "./components/company_review/FormReview";
+import CompanyReviewPage from "./company_review/pages/CompanyReviewPage";
 import JobsRoute from "./components/jobs/JobsRoute";
+import { AdminDashboardPage } from "./pages/AdminDashboardPage";
+import Home from "./pages/HomePage";
 import JobDetailPage from "./pages/JobDetailPage";
-import CreateAssessmentPage from "./pages/skill_assessment/developer/CreateAssessmentPage";
 import AssessmentListPage from "./pages/skill_assessment/developer/AssessmentListPage";
+import CreateAssessmentPage from "./pages/skill_assessment/developer/CreateAssessmentPage";
 import EditAssessmentPage from "./pages/skill_assessment/developer/EditAssessmentPage";
-import AssessmentListingPage from "./pages/skill_assessment/user/AssessmentListPage";
-import AssessmentHistory from "./pages/skill_assessment/user/AssessmentHistoryPage";
-import AssessmentDetailPage from "./pages/skill_assessment/user/AssessmentDetailPage";
-import AssessmentResultPage from "./pages/skill_assessment/user/AssessmentResultPage";
 import CertificateVerificationPage from "./pages/skill_assessment/public/CertificateVerificationPage";
+import AssessmentDetailPage from "./pages/skill_assessment/user/AssessmentDetailPage";
+import AssessmentHistory from "./pages/skill_assessment/user/AssessmentHistoryPage";
+import AssessmentListingPage from "./pages/skill_assessment/user/AssessmentListPage";
+import AssessmentResultPage from "./pages/skill_assessment/user/AssessmentResultPage";
 import AssessmentWorkspacePage from "./pages/skill_assessment/user/AssessmentWorkspacePage";
 
 export const router = createBrowserRouter([
@@ -29,16 +28,12 @@ export const router = createBrowserRouter([
     element: <JobDetailPage />,
   },
   {
-    path: "/company-review",
+    path: "/companies/:slug/reviews",
     element: <CompanyReviewPage />,
   },
   {
     path: "/admin-dashboard",
     element: <AdminDashboardPage />,
-  },
-  {
-    path: "/form-review",
-    element: <FormReview />,
   },
   {
     path: "/create-assessment",
