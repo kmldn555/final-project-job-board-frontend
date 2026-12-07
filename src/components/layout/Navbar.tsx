@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { BriefcaseBusiness, Menu, X } from "lucide-react";
+import { BriefcaseBusiness, LogOut, Menu, X } from "lucide-react";
+import ConfirmDialog from "@/components/ui/confirm-dialog";
+import { useAuthStore } from "@/stores/authStore";
+import { useLogout } from "@/hooks/useAuth";
 
 interface NavItem {
   label: string;
@@ -24,8 +27,24 @@ const secondaryLinks: NavItem[] = [
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
+
+  const user = useAuthStore((state) => state.user);
+  const logoutMutation = useLogout();
 
   const closeMenu = () => setIsMenuOpen(false);
+
+  const openLogoutDialog = () => {
+    closeMenu();
+    setIsLogoutDialogOpen(true);
+  };
+
+  const closeLogoutDialog = () => setIsLogoutDialogOpen(false);
+
+  const handleConfirmLogout = () => {
+    setIsLogoutDialogOpen(false);
+    logoutMutation.mutate();
+  };
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-white/95 shadow-sm backdrop-blur">
@@ -70,18 +89,39 @@ export default function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
-          <Link
-            to="/login"
-            className="rounded-xl px-4 py-2 text-sm font-semibold text-ink-2 transition hover:bg-paper hover:text-ink"
-          >
-            Login
-          </Link>
-          <Link
-            to="/register"
-            className="rounded-xl bg-accent px-4 py-2 text-sm font-bold text-ink shadow-sm transition hover:bg-accent-ink hover:text-white"
-          >
-            Register
-          </Link>
+          {user ? (
+            <>
+              <span className="text-sm font-medium text-ink">
+                {user.fullName || user.email}
+              </span>
+
+              <button
+                type="button"
+                onClick={openLogoutDialog}
+                disabled={logoutMutation.isPending}
+                className="flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+              >
+                <LogOut className="h-4 w-4" />
+                {logoutMutation.isPending ? "Logging out..." : "Logout"}
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="rounded-xl px-4 py-2 text-sm font-semibold text-ink-2 transition hover:bg-paper hover:text-ink"
+              >
+                Login
+              </Link>
+
+              <Link
+                to="/register"
+                className="rounded-xl bg-accent px-4 py-2 text-sm font-bold text-ink shadow-sm transition hover:bg-accent-ink hover:text-white"
+              >
+                Register
+              </Link>
+            </>
+          )}
         </div>
 
         <button
@@ -130,24 +170,57 @@ export default function Navbar() {
             )}
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-2 border-t border-line pt-4">
-            <Link
-              to="/login"
-              onClick={closeMenu}
-              className="rounded-xl border border-line px-3 py-3 text-center text-sm font-semibold text-ink"
-            >
-              Login
-            </Link>
-            <Link
-              to="/register"
-              onClick={closeMenu}
-              className="rounded-xl bg-accent px-3 py-3 text-center text-sm font-bold text-ink"
-            >
-              Register
-            </Link>
+          <div className="mt-4 border-t border-line pt-4">
+            {user ? (
+              <div className="space-y-3">
+                <p className="px-3 text-sm font-medium text-ink">
+                  {user.fullName || user.email}
+                </p>
+
+                <button
+                  type="button"
+                  onClick={openLogoutDialog}
+                  disabled={logoutMutation.isPending}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-50 px-3 py-3 text-sm font-semibold text-red-600 disabled:opacity-50"
+                >
+                  <LogOut className="h-4 w-4" />
+                  {logoutMutation.isPending ? "Logging out..." : "Logout"}
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <Link
+                  to="/login"
+                  onClick={closeMenu}
+                  className="rounded-xl border border-line px-3 py-3 text-center text-sm font-semibold text-ink"
+                >
+                  Login
+                </Link>
+
+                <Link
+                  to="/register"
+                  onClick={closeMenu}
+                  className="rounded-xl bg-accent px-3 py-3 text-center text-sm font-bold text-ink"
+                >
+                  Register
+                </Link>
+              </div>
+            )}
           </div>
         </nav>
       )}
+
+      <ConfirmDialog
+        open={isLogoutDialogOpen}
+        title="Keluar dari akun?"
+        description="Kamu akan keluar dari sesi ini dan perlu login kembali untuk mengakses fitur akun."
+        confirmLabel="Ya, logout"
+        cancelLabel="Batal"
+        tone="danger"
+        isPending={logoutMutation.isPending}
+        onConfirm={handleConfirmLogout}
+        onCancel={closeLogoutDialog}
+      />
     </header>
   );
 }

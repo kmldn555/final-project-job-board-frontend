@@ -81,8 +81,6 @@ export default function CreateAssessmentPage() {
     );
   };
 
-  const completedQuestions = questions.filter(isQuestionComplete).length;
-
   // Add Question
   const handleAddQuestion = () => {
     if (questions.length >= 25) return;
@@ -239,6 +237,8 @@ export default function CreateAssessmentPage() {
                   <input
                     id="assessment-title"
                     type="text"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
                     placeholder="e.g. Frontend Development Fundamentals"
                     className="w-full rounded-xl border border-line bg-sheet px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
                   />
@@ -257,6 +257,8 @@ export default function CreateAssessmentPage() {
                   <textarea
                     id="assessment-description"
                     rows={4}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
                     placeholder="Describe what users will learn or demonstrate through this assessment..."
                     className="w-full resize-y rounded-xl border border-line bg-sheet px-4 py-3 text-sm leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
                   />
@@ -275,6 +277,8 @@ export default function CreateAssessmentPage() {
                   <input
                     id="assessment-skill-name"
                     type="text"
+                    value={skillName}
+                    onChange={(e) => setSkillName(e.target.value)}
                     placeholder="e.g. React.js"
                     className="w-full rounded-xl border border-line bg-sheet px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
                   />
