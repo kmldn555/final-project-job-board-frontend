@@ -275,7 +275,7 @@ export default function AssessmentWorkspacePage() {
   const renderSaveStatus = () => {
     if (saveStatus === "saving") {
       return (
-        <div className="flex items-center gap-1.5 text-xs text-text-[#526a85]">
+        <div className="flex items-center gap-1.5 text-xs text-text-ink-3">
           <Save size={14} className="animate-pulse" />
           Saving...
         </div>
@@ -308,12 +308,12 @@ export default function AssessmentWorkspacePage() {
   // ============================================
 
   return (
-    <div className="min-h-screen bg-[#f4f7fb]">
+    <div className="min-h-screen bg-paper">
       {/* ======================================
           HEADER
       ====================================== */}
 
-      <header className="border-b border-[#dbe4ee] bg-[#ffffff]">
+      <header className="border-b border-line bg-sheet">
         <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6">
           <div className="flex items-center justify-between gap-4">
             {/* Exit Button */}
@@ -321,7 +321,7 @@ export default function AssessmentWorkspacePage() {
             <button
               type="button"
               onClick={() => setShowExitDialog(true)}
-              className="inline-flex items-center gap-2 text-sm font-medium text-text-[#1b3a5c] transition-colors hover:text-[#0b1f3a]"
+              className="inline-flex items-center gap-2 text-sm font-medium text-text-ink-2 transition-colors hover:text-ink"
             >
               <ArrowLeft size={18} />
               Exit
@@ -331,18 +331,18 @@ export default function AssessmentWorkspacePage() {
 
           <div className=" flex items-center justify-between gap-2 mt-5">
             <div>
-              <h1 className="text-xl font-bold text-[#0b1f3a] sm:text-2xl">
+              <h1 className="text-xl font-bold text-ink sm:text-2xl">
                 {MOCK_ASSESSMENT.title}
               </h1>
-              <p className=" mt-1 text-sm text-text-[#526a85]">
+              <p className=" mt-1 text-sm text-text-ink-3">
                 {MOCK_ASSESSMENT.skillName}
               </p>
             </div>
             {/* Timer */}
-            <div className="flex items-center gap-2 rounded-lg border border-[#dbe4ee] bg-[#f4f7fb] px-3 py-2">
-              <Clock3 size={17} className="text-text-[#1b3a5c]" />
+            <div className="flex items-center gap-2 rounded-lg border border-line bg-paper px-3 py-2">
+              <Clock3 size={17} className="text-text-ink-2" />
 
-              <span className="text-sm font-semibold tabular-nums text-[#0b1f3a]">
+              <span className="text-sm font-semibold tabular-nums text-ink">
                 {formatTime(remainingSeconds)}
               </span>
             </div>
@@ -360,17 +360,17 @@ export default function AssessmentWorkspacePage() {
               LEFT: QUESTION CARD
           ================================== */}
 
-          <section className="min-w-0 rounded-2xl border border-[#dbe4ee] bg-[#ffffff] p-5 shadow-card sm:p-7">
+          <section className="min-w-0 rounded-2xl border border-line bg-sheet p-5 shadow-card sm:p-7">
             {/* Question Header */}
 
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-sm font-semibold text-[#0b1f3a]">
+                <p className="text-sm font-semibold text-ink">
                   Question {currentQuestionIndex + 1} of {totalQuestions}
                 </p>
               </div>
 
-              <span className="rounded-md bg-[#fff5d6] px-2.5 py-1 text-xs font-semibold text-[#8a5a00]">
+              <span className="rounded-md bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent-ink">
                 4 Points
               </span>
             </div>
@@ -378,7 +378,7 @@ export default function AssessmentWorkspacePage() {
             {/* Question Content */}
 
             <div className="mt-7">
-              <h2 className="text-base font-semibold leading-relaxed text-[#0b1f3a] sm:text-lg">
+              <h2 className="text-base font-semibold leading-relaxed text-ink sm:text-lg">
                 {currentQuestion.questionText}
               </h2>
 
@@ -402,8 +402,8 @@ export default function AssessmentWorkspacePage() {
                       }
                       className={`flex w-full items-start gap-3 rounded-xl border p-4 text-left transition-all duration-200 ${
                         isSelected
-                          ? "border-accent bg-[#fff5d6]"
-                          : "border-[#dbe4ee] bg-[#ffffff] hover:border-accent/60 hover:bg-[#f4f7fb]"
+                          ? "border-accent bg-accent-soft"
+                          : "border-line bg-sheet hover:border-accent/60 hover:bg-paper"
                       }`}
                     >
                       {/* Radio Indicator */}
@@ -412,7 +412,7 @@ export default function AssessmentWorkspacePage() {
                         className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border ${
                           isSelected
                             ? "border-ink bg-ink"
-                            : "border-slate-300 bg-[#ffffff]"
+                            : "border-slate-300 bg-sheet"
                         }`}
                       >
                         {isSelected && (
@@ -423,11 +423,11 @@ export default function AssessmentWorkspacePage() {
                       {/* Option Label */}
 
                       <span className="min-w-0 flex-1">
-                        <span className="mr-2 font-semibold text-text-[#1b3a5c]">
+                        <span className="mr-2 font-semibold text-text-ink-2">
                           {optionLabel}.
                         </span>
 
-                        <span className="text-sm leading-relaxed text-text-[#1b3a5c]">
+                        <span className="text-sm leading-relaxed text-text-ink-2">
                           {option.optionText}
                         </span>
                       </span>
@@ -445,12 +445,12 @@ export default function AssessmentWorkspacePage() {
 
             {/* Question Navigation Buttons */}
 
-            <div className="mt-5 flex items-center justify-between border-t border-[#dbe4ee] pt-5">
+            <div className="mt-5 flex items-center justify-between border-t border-line pt-5">
               <button
                 type="button"
                 disabled={isFirstQuestion}
                 onClick={handlePrevious}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#dbe4ee] px-4 py-2.5 text-sm font-medium text-text-[#1b3a5c] transition-colors hover:bg-[#f4f7fb] disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-text-ink-2 transition-colors hover:bg-paper disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronLeft size={17} />
                 Previous
@@ -472,13 +472,13 @@ export default function AssessmentWorkspacePage() {
               RIGHT: QUESTION NAVIGATOR
           ================================== */}
 
-          <aside className="min-w-0 rounded-2xl border border-[#dbe4ee] bg-[#ffffff] p-5 shadow-card">
+          <aside className="min-w-0 rounded-2xl border border-line bg-sheet p-5 shadow-card">
             {/* Navigator Header */}
 
             <div>
-              <h2 className="font-semibold text-[#0b1f3a]">Question Navigator</h2>
+              <h2 className="font-semibold text-ink">Question Navigator</h2>
 
-              <p className="mt-1 text-xs text-text-[#526a85]">
+              <p className="mt-1 text-xs text-text-ink-3">
                 Select a question to navigate
               </p>
             </div>
@@ -503,7 +503,7 @@ export default function AssessmentWorkspacePage() {
                         ? "border-ink bg-ink text-white"
                         : isAnswered
                           ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:border-emerald-400"
-                          : "border-[#dbe4ee] bg-[#f4f7fb] text-text-[#1b3a5c] hover:border-accent hover:bg-[#fff5d6]"
+                          : "border-line bg-paper text-text-ink-2 hover:border-accent hover:bg-accent-soft"
                     }`}
                   >
                     {index + 1}
@@ -514,31 +514,31 @@ export default function AssessmentWorkspacePage() {
 
             {/* Navigator Legend */}
 
-            <div className="mt-5 space-y-2 border-t border-[#dbe4ee] pt-4">
+            <div className="mt-5 space-y-2 border-t border-line pt-4">
               <div className="flex items-center gap-2">
                 <span className="size-3 rounded-sm bg-ink" />
-                <span className="text-xs text-text-[#526a85]">
+                <span className="text-xs text-text-ink-3">
                   Current question
                 </span>
               </div>
 
               <div className="flex items-center gap-2">
                 <span className="size-3 rounded-sm border border-emerald-200 bg-emerald-50" />
-                <span className="text-xs text-text-[#526a85]">Answered</span>
+                <span className="text-xs text-text-ink-3">Answered</span>
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="size-3 rounded-sm border border-[#dbe4ee] bg-[#f4f7fb]" />
-                <span className="text-xs text-text-[#526a85]">Unanswered</span>
+                <span className="size-3 rounded-sm border border-line bg-paper" />
+                <span className="text-xs text-text-ink-3">Unanswered</span>
               </div>
             </div>
 
             {/* Answer Summary */}
 
-            <div className="mt-5 flex items-center justify-between rounded-lg bg-[#f4f7fb] p-3">
-              <span className="text-sm text-text-[#1b3a5c]">Answered</span>
+            <div className="mt-5 flex items-center justify-between rounded-lg bg-paper p-3">
+              <span className="text-sm text-text-ink-2">Answered</span>
 
-              <span className="text-sm font-bold tabular-nums text-[#0b1f3a]">
+              <span className="text-sm font-bold tabular-nums text-ink">
                 {answeredCount}/{totalQuestions}
               </span>
             </div>
@@ -548,7 +548,7 @@ export default function AssessmentWorkspacePage() {
             <button
               type="button"
               onClick={() => setShowSubmitDialog(true)}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-[#f5b301] px-4 py-3 text-sm font-bold text-[#8a5a00] transition-colors hover:bg-[#f5b301]/90"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-3 text-sm font-bold text-accent-ink transition-colors hover:bg-accent/90"
             >
               Submit Assessment
             </button>
@@ -566,18 +566,18 @@ export default function AssessmentWorkspacePage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="exit-dialog-title"
-            className="w-full max-w-md rounded-2xl bg-[#ffffff] p-6 shadow-xl"
+            className="w-full max-w-md rounded-2xl bg-sheet p-6 shadow-xl"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2
                   id="exit-dialog-title"
-                  className="text-lg font-bold text-[#0b1f3a]"
+                  className="text-lg font-bold text-ink"
                 >
                   Leave Assessment?
                 </h2>
 
-                <p className="mt-2 text-sm leading-relaxed text-text-[#526a85]">
+                <p className="mt-2 text-sm leading-relaxed text-text-ink-3">
                   Your progress has been saved. You can return and continue this
                   assessment before the time expires.
                 </p>
@@ -587,7 +587,7 @@ export default function AssessmentWorkspacePage() {
                 type="button"
                 onClick={() => setShowExitDialog(false)}
                 aria-label="Close dialog"
-                className="rounded-lg p-1 text-text-[#526a85] hover:bg-[#f4f7fb]"
+                className="rounded-lg p-1 text-text-ink-3 hover:bg-paper"
               >
                 <X size={20} />
               </button>
@@ -597,7 +597,7 @@ export default function AssessmentWorkspacePage() {
               <button
                 type="button"
                 onClick={() => setShowExitDialog(false)}
-                className="rounded-lg border border-[#dbe4ee] px-4 py-2.5 text-sm font-semibold text-text-[#1b3a5c] hover:bg-[#f4f7fb]"
+                className="rounded-lg border border-line px-4 py-2.5 text-sm font-semibold text-text-ink-2 hover:bg-paper"
               >
                 Continue Assessment
               </button>
@@ -624,18 +624,18 @@ export default function AssessmentWorkspacePage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="submit-dialog-title"
-            className="w-full max-w-md rounded-2xl bg-[#ffffff] p-6 shadow-xl"
+            className="w-full max-w-md rounded-2xl bg-sheet p-6 shadow-xl"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2
                   id="submit-dialog-title"
-                  className="text-lg font-bold text-[#0b1f3a]"
+                  className="text-lg font-bold text-ink"
                 >
                   Submit Assessment?
                 </h2>
 
-                <p className="mt-2 text-sm leading-relaxed text-text-[#526a85]">
+                <p className="mt-2 text-sm leading-relaxed text-text-ink-3">
                   Are you sure you want to submit your assessment? You won't be
                   able to change your answers after submission.
                 </p>
@@ -645,7 +645,7 @@ export default function AssessmentWorkspacePage() {
                 type="button"
                 onClick={() => setShowSubmitDialog(false)}
                 aria-label="Close dialog"
-                className="rounded-lg p-1 text-text-[#526a85] hover:bg-[#f4f7fb]"
+                className="rounded-lg p-1 text-text-ink-3 hover:bg-paper"
               >
                 <X size={20} />
               </button>
@@ -655,7 +655,7 @@ export default function AssessmentWorkspacePage() {
               <button
                 type="button"
                 onClick={() => setShowSubmitDialog(false)}
-                className="rounded-lg border border-[#dbe4ee] px-4 py-2.5 text-sm font-semibold text-text-[#1b3a5c] hover:bg-[#f4f7fb]"
+                className="rounded-lg border border-line px-4 py-2.5 text-sm font-semibold text-text-ink-2 hover:bg-paper"
               >
                 Continue Assessment
               </button>

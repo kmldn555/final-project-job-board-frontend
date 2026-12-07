@@ -307,22 +307,22 @@ export default function AssessmentHistory() {
   // ==============================
 
   return (
-    <main className="min-h-screen min-w-0 bg-[#f4f7fb] p-4 sm:p-6 lg:p-8">
+    <main className="min-h-screen min-w-0 bg-paper p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-[1600px] space-y-6">
         {/* PAGE HEADER */}
         <section className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-[#0b1f3a]">
+            <h1 className="text-2xl font-bold text-ink">
               Riwayat Uji Kompetensi
             </h1>
-            <p className="mt-1 text-sm text-[#0b1f3a]-3">
+            <p className="mt-1 text-sm text-ink-3">
               Lihat hasil uji kompetensi yang pernah Anda kerjakan.
             </p>
           </div>
 
           <button
             type="button"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[#dbe4ee] bg-[#ffffff] px-4 py-3 text-sm font-semibold text-[#0b1f3a] transition-colors hover:bg-[#f5b301]-soft"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-line bg-sheet px-4 py-3 text-sm font-semibold text-ink transition-colors hover:bg-accent-soft"
           >
             <ArrowLeft size={17} />
             Kembali ke Uji Kompetensi
@@ -332,15 +332,15 @@ export default function AssessmentHistory() {
         {/* SUMMARY CARDS */}
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {/* Total Ujian */}
-          <div className="rounded-2xl border border-[#dbe4ee] bg-[#ffffff] p-5 shadow-card sm:p-6">
+          <div className="rounded-2xl border border-line bg-sheet p-5 shadow-card sm:p-6">
             <div className="flex items-center gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#f5b301]-soft text-[#8a5a00]">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-ink">
                 <ClipboardList size={23} />
               </div>
 
               <div className="min-w-0">
-                <p className="text-sm font-medium text-[#0b1f3a]-3">Total Ujian</p>
-                <p className="mt-1 text-3xl font-bold tracking-tight text-[#0b1f3a]">
+                <p className="text-sm font-medium text-ink-3">Total Ujian</p>
+                <p className="mt-1 text-3xl font-bold tracking-tight text-ink">
                   {totalAttempts}
                 </p>
               </div>
@@ -348,15 +348,15 @@ export default function AssessmentHistory() {
           </div>
 
           {/* Lulus */}
-          <div className="rounded-2xl border border-[#dbe4ee] bg-[#ffffff] p-5 shadow-card sm:p-6">
+          <div className="rounded-2xl border border-line bg-sheet p-5 shadow-card sm:p-6">
             <div className="flex items-center gap-4">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600">
                 <BadgeCheck size={23} />
               </div>
 
               <div className="min-w-0">
-                <p className="text-sm font-medium text-[#0b1f3a]-3">Lulus</p>
-                <p className="mt-1 text-3xl font-bold tracking-tight text-[#0b1f3a]">
+                <p className="text-sm font-medium text-ink-3">Lulus</p>
+                <p className="mt-1 text-3xl font-bold tracking-tight text-ink">
                   {passedAttempts}
                 </p>
               </div>
@@ -364,15 +364,15 @@ export default function AssessmentHistory() {
           </div>
 
           {/* Tidak Lulus */}
-          <div className="rounded-2xl border border-[#dbe4ee] bg-[#ffffff] p-5 shadow-card sm:p-6">
+          <div className="rounded-2xl border border-line bg-sheet p-5 shadow-card sm:p-6">
             <div className="flex items-center gap-4">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-red-500/10 text-red-600">
                 <CircleX size={23} />
               </div>
 
               <div className="min-w-0">
-                <p className="text-sm font-medium text-[#0b1f3a]-3">Tidak Lulus</p>
-                <p className="mt-1 text-3xl font-bold tracking-tight text-[#0b1f3a]">
+                <p className="text-sm font-medium text-ink-3">Tidak Lulus</p>
+                <p className="mt-1 text-3xl font-bold tracking-tight text-ink">
                   {failedAttempts}
                 </p>
               </div>
@@ -381,34 +381,34 @@ export default function AssessmentHistory() {
         </section>
 
         {/* TOOLBAR */}
-        <section className="rounded-2xl border border-[#dbe4ee] bg-[#ffffff] p-5 shadow-card sm:p-6">
+        <section className="rounded-2xl border border-line bg-sheet p-5 shadow-card sm:p-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             {/* Search */}
-            <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[#dbe4ee] bg-[#ffffff] px-3.5 py-3 transition-colors focus-within:border-accent">
-              <Search size={18} className="shrink-0 text-[#0b1f3a]-3" />
+            <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-sheet px-3.5 py-3 transition-colors focus-within:border-accent">
+              <Search size={18} className="shrink-0 text-ink-3" />
 
               <input
                 type="text"
                 value={search}
                 onChange={(e) => handleSearch(e.target.value)}
                 placeholder="Cari nama ujian atau keahlian..."
-                className="min-w-0 flex-1 bg-transparent text-sm text-[#0b1f3a] outline-none placeholder:text-[#0b1f3a]-3"
+                className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-3"
               />
 
               <button
                 type="button"
                 onClick={handleReset}
-                className="shrink-0 text-xs font-medium text-[#0b1f3a]-3 transition-colors hover:text-[#8a5a00]"
+                className="shrink-0 text-xs font-medium text-ink-3 transition-colors hover:text-accent-ink"
               >
                 Atur Ulang
               </button>
             </div>
 
             {/* Status Filter */}
-            <div className="flex shrink-0 items-center gap-3 rounded-xl border border-[#dbe4ee] bg-[#ffffff] px-3.5 py-2.5">
+            <div className="flex shrink-0 items-center gap-3 rounded-xl border border-line bg-sheet px-3.5 py-2.5">
               <label
                 htmlFor="status"
-                className="shrink-0 text-xs font-medium text-[#0b1f3a]-3"
+                className="shrink-0 text-xs font-medium text-ink-3"
               >
                 Status
               </label>
@@ -417,7 +417,7 @@ export default function AssessmentHistory() {
                 id="status"
                 value={statusFilter}
                 onChange={(e) => handleStatusFilter(e.target.value)}
-                className="min-w-0 flex-1 bg-transparent text-sm font-medium text-[#0b1f3a] outline-none lg:w-40"
+                className="min-w-0 flex-1 bg-transparent text-sm font-medium text-ink outline-none lg:w-40"
               >
                 {STATUS_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -432,23 +432,23 @@ export default function AssessmentHistory() {
         {/* HISTORY LIST */}
         {mockHistory.length === 0 ? (
           /* EMPTY STATE: BELUM ADA RIWAYAT */
-          <section className="flex flex-col items-center justify-center rounded-2xl border border-[#dbe4ee] bg-[#ffffff] px-5 py-16 text-center shadow-card">
-            <div className="flex size-16 items-center justify-center rounded-2xl bg-[#f5b301]-soft">
-              <ClipboardList size={30} className="text-[#8a5a00]" />
+          <section className="flex flex-col items-center justify-center rounded-2xl border border-line bg-sheet px-5 py-16 text-center shadow-card">
+            <div className="flex size-16 items-center justify-center rounded-2xl bg-accent-soft">
+              <ClipboardList size={30} className="text-accent-ink" />
             </div>
 
-            <h2 className="mt-5 text-lg font-bold text-[#0b1f3a]">
+            <h2 className="mt-5 text-lg font-bold text-ink">
               Belum Ada Riwayat Uji Kompetensi
             </h2>
 
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-[#0b1f3a]-3">
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-3">
               Anda belum pernah mengerjakan uji kompetensi. Mulai ujian pertama
               Anda sekarang!
             </p>
 
             <button
               type="button"
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#f5b301] px-5 py-3 text-sm font-semibold text-[#0b1f3a] transition-colors hover:bg-[#f5b301]/90"
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-accent/90"
             >
               Lihat Daftar Ujian
               <ArrowRight size={17} />
@@ -456,28 +456,28 @@ export default function AssessmentHistory() {
           </section>
         ) : totalItems === 0 ? (
           /* EMPTY STATE: SEARCH / FILTER */
-          <section className="flex flex-col items-center justify-center rounded-2xl border border-[#dbe4ee] bg-[#ffffff] px-5 py-16 text-center shadow-card">
-            <div className="flex size-16 items-center justify-center rounded-2xl bg-[#f5b301]-soft">
-              <Search size={30} className="text-[#8a5a00]" />
+          <section className="flex flex-col items-center justify-center rounded-2xl border border-line bg-sheet px-5 py-16 text-center shadow-card">
+            <div className="flex size-16 items-center justify-center rounded-2xl bg-accent-soft">
+              <Search size={30} className="text-accent-ink" />
             </div>
 
-            <h2 className="mt-5 text-lg font-bold text-[#0b1f3a]">
+            <h2 className="mt-5 text-lg font-bold text-ink">
               Riwayat Tidak Ditemukan
             </h2>
 
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-[#0b1f3a]-3">
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-3">
               Tidak ada riwayat yang sesuai dengan pencarian atau filter Anda.
             </p>
           </section>
         ) : (
           /* HISTORY TABLE */
           <>
-            <section className="overflow-hidden rounded-2xl border border-[#dbe4ee] bg-[#ffffff] shadow-card">
+            <section className="overflow-hidden rounded-2xl border border-line bg-sheet shadow-card">
               {/* Table */}
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[850px] text-left">
-                  <thead className="border-b border-[#dbe4ee] bg-[#f4f7fb]">
-                    <tr className="text-xs font-semibold uppercase tracking-wide text-[#0b1f3a]-3">
+                <table className="w-full min-w-212.5 text-left">
+                  <thead className="border-b border-line bg-paper">
+                    <tr className="text-xs font-semibold uppercase tracking-wide text-ink-3">
                       <th className="px-5 py-4">Assessment</th>
                       <th className="px-5 py-4">Status</th>
                       <th className="px-5 py-4">Nilai</th>
@@ -494,20 +494,20 @@ export default function AssessmentHistory() {
                       return (
                         <tr
                           key={item.id}
-                          className="transition-colors hover:bg-[#f5b301]-soft/30"
+                          className="transition-colors hover:bg-accent-soft/30"
                         >
                           {/* ASSESSMENT */}
                           <td className="px-5 py-4">
                             <div className="flex min-w-0 items-center gap-3">
-                              <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#f5b301]-soft">
-                                <Icon size={20} className="text-[#8a5a00]" />
+                              <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent-soft">
+                                <Icon size={20} className="text-accent-ink" />
                               </div>
 
                               <div className="min-w-0">
-                                <p className="truncate text-sm font-semibold text-[#0b1f3a]">
+                                <p className="truncate text-sm font-semibold text-ink">
                                   {item.title}
                                 </p>
-                                <p className="mt-1 text-xs text-[#0b1f3a]-3">
+                                <p className="mt-1 text-xs text-ink-3">
                                   {item.skillName}
                                 </p>
                               </div>
@@ -543,9 +543,9 @@ export default function AssessmentHistory() {
                           {/* SCORE */}
                           <td className="px-5 py-4">
                             {isInProgress ? (
-                              <span className="text-sm text-[#0b1f3a]-3">-</span>
+                              <span className="text-sm text-ink-3">-</span>
                             ) : (
-                              <span className="text-sm font-bold text-[#0b1f3a]">
+                              <span className="text-sm font-bold text-ink">
                                 {item.score}/100
                               </span>
                             )}
@@ -554,14 +554,14 @@ export default function AssessmentHistory() {
                           {/* DATE */}
                           <td className="px-5 py-4">
                             <div>
-                              <p className="text-sm font-medium text-[#0b1f3a]">
+                              <p className="text-sm font-medium text-ink">
                                 {formatDate(
                                   isInProgress
                                     ? item.startedAt
                                     : item.submittedAt!,
                                 )}
                               </p>
-                              <p className="mt-1 text-xs text-[#0b1f3a]-3">
+                              <p className="mt-1 text-xs text-ink-3">
                                 {isInProgress
                                   ? "Tanggal Mulai"
                                   : "Tanggal Selesai"}
@@ -574,7 +574,7 @@ export default function AssessmentHistory() {
                             {isInProgress ? (
                               <button
                                 type="button"
-                                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#f5b301] px-3.5 py-2.5 text-xs font-semibold text-[#0b1f3a] transition-colors hover:bg-[#f5b301]/90"
+                                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-accent px-3.5 py-2.5 text-xs font-semibold text-ink transition-colors hover:bg-accent/90"
                               >
                                 Lanjutkan Ujian
                                 <ArrowRight size={15} />
@@ -582,7 +582,7 @@ export default function AssessmentHistory() {
                             ) : (
                               <button
                                 type="button"
-                                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-[#dbe4ee] px-3.5 py-2.5 text-xs font-semibold text-[#0b1f3a] transition-colors hover:bg-[#f5b301]-soft"
+                                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-line px-3.5 py-2.5 text-xs font-semibold text-ink transition-colors hover:bg-accent-soft"
                               >
                                 <Eye size={15} />
                                 Lihat Hasil
@@ -598,19 +598,19 @@ export default function AssessmentHistory() {
 
               {/* Pagination */}
               {totalItems > 0 && (
-                <div className="flex flex-col gap-3 border-t border-[#dbe4ee] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <div className="flex flex-col gap-3 border-t border-line px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                   {/* Pagination Information */}
-                  <p className="text-sm text-[#0b1f3a]-3">
+                  <p className="text-sm text-ink-3">
                     Menampilkan{" "}
-                    <span className="font-medium text-[#0b1f3a]">
+                    <span className="font-medium text-ink">
                       {startIndex + 1}
                     </span>
                     {" - "}
-                    <span className="font-medium text-[#0b1f3a]">
+                    <span className="font-medium text-ink">
                       {Math.min(currentPage * PAGE_SIZE, totalItems)}
                     </span>
                     {" dari "}
-                    <span className="font-medium text-[#0b1f3a]">
+                    <span className="font-medium text-ink">
                       {totalItems}
                     </span>{" "}
                     riwayat
@@ -623,7 +623,7 @@ export default function AssessmentHistory() {
                       disabled={currentPage === 1}
                       onClick={() => handlePageChange(currentPage - 1)}
                       aria-label="Halaman sebelumnya"
-                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#dbe4ee] text-[#0b1f3a]-2 transition-colors hover:bg-[#f4f7fb] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-line text-ink-2 transition-colors hover:bg-paper disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <ChevronLeft size={17} />
                     </button>
@@ -640,8 +640,8 @@ export default function AssessmentHistory() {
                         aria-label={`Halaman ${page}`}
                         className={`flex h-9 min-w-9 items-center justify-center rounded-lg px-2 text-sm font-medium transition-colors ${
                           currentPage === page
-                            ? "bg-[#f5b301] text-[#0b1f3a]"
-                            : "text-[#0b1f3a]-2 hover:bg-[#f4f7fb]"
+                            ? "bg-accent text-ink"
+                            : "text-ink-2 hover:bg-paper"
                         }`}
                       >
                         {page}
@@ -653,7 +653,7 @@ export default function AssessmentHistory() {
                       disabled={currentPage === totalPages}
                       onClick={() => handlePageChange(currentPage + 1)}
                       aria-label="Halaman berikutnya"
-                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#dbe4ee] text-[#0b1f3a]-2 transition-colors hover:bg-[#f4f7fb] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-line text-ink-2 transition-colors hover:bg-paper disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <ChevronRight size={17} />
                     </button>

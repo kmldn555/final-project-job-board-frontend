@@ -1,26 +1,25 @@
 import { createBrowserRouter, Navigate } from "react-router";
-import Home from "./pages/HomePage";
-import CompanyReviewPage from "./pages/CompanyReviewPage";
-import { AdminDashboardPage } from "./pages/AdminDashboardPage";
-import FormReview from "./components/company_review/FormReview";
+import CompanyReviewPage from "./company_review/pages/CompanyReviewPage";
+import ProtectedRoute from "./components/auth/ProtectedRoute";
 import JobsRoute from "./components/jobs/JobsRoute";
-import JobDetailPage from "./pages/JobDetailPage";
-import CreateAssessmentPage from "./pages/skill_assessment/developer/CreateAssessmentPage";
-import AssessmentListPage from "./pages/skill_assessment/developer/AssessmentListPage";
-import EditAssessmentPage from "./pages/skill_assessment/developer/EditAssessmentPage";
-import AssessmentListingPage from "./pages/skill_assessment/user/AssessmentListPage";
-import AssessmentHistory from "./pages/skill_assessment/user/AssessmentHistoryPage";
-import AssessmentDetailPage from "./pages/skill_assessment/user/AssessmentDetailPage";
-import AssessmentResultPage from "./pages/skill_assessment/user/AssessmentResultPage";
-import CertificateVerificationPage from "./pages/skill_assessment/public/CertificateVerificationPage";
-import AssessmentWorkspacePage from "./pages/skill_assessment/user/AssessmentWorkspacePage";
 import { AdminLayout } from "./components/layout/AdminLayout";
+import { AdminDashboardPage } from "./pages/AdminDashboardPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import Home from "./pages/HomePage";
+import JobDetailPage from "./pages/JobDetailPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
-import VerifyEmailPage from "./pages/VerifyEmailPage";
-import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
-import ProtectedRoute from "./components/auth/ProtectedRoute";
+import AssessmentListPage from "./pages/skill_assessment/developer/AssessmentListPage";
+import CreateAssessmentPage from "./pages/skill_assessment/developer/CreateAssessmentPage";
+import EditAssessmentPage from "./pages/skill_assessment/developer/EditAssessmentPage";
+import CertificateVerificationPage from "./pages/skill_assessment/public/CertificateVerificationPage";
+import AssessmentDetailPage from "./pages/skill_assessment/user/AssessmentDetailPage";
+import AssessmentHistory from "./pages/skill_assessment/user/AssessmentHistoryPage";
+import AssessmentListingPage from "./pages/skill_assessment/user/AssessmentListPage";
+import AssessmentResultPage from "./pages/skill_assessment/user/AssessmentResultPage";
+import AssessmentWorkspacePage from "./pages/skill_assessment/user/AssessmentWorkspacePage";
+import VerifyEmailPage from "./pages/VerifyEmailPage";
 
 export const router = createBrowserRouter([
   {
@@ -56,7 +55,7 @@ export const router = createBrowserRouter([
     element: <JobDetailPage />,
   },
   {
-    path: "/company-review",
+    path: "/companies/:slug/reviews",
     element: <CompanyReviewPage />,
   },
   // Company Admin routes wrapped with AdminLayout (includes AdminSidebar & AdminHeader)
@@ -91,14 +90,6 @@ export const router = createBrowserRouter([
     ],
   },
 
-  {
-    path: "/form-review",
-    element: (
-      <ProtectedRoute allowedRoles={["USER"]}>
-        <FormReview />
-      </ProtectedRoute>
-    ),
-  },
   // Developer SKill Assessment
   {
     path: "/developer-dashboard",
