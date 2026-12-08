@@ -260,36 +260,36 @@ export default function EditAssessmentPage() {
   };
 
   return (
-    <main className="min-w-0 bg-[#f4f7fb] p-4 sm:p-6 lg:p-8">
+    <main className="min-w-0 bg-paper p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-225">
         {/* Page Heading */}
         <div className="mb-6">
-          <h1 className="text-xl font-bold text-[#0b1f3a] sm:text-2xl">
+          <h1 className="text-xl font-bold text-ink sm:text-2xl">
             Edit Assessment
           </h1>
 
-          <p className="mt-1 text-sm leading-relaxed text-[#526a85]">
+          <p className="mt-1 text-sm leading-relaxed text-ink-3">
             Update assessment information, badge configuration, and questions.
           </p>
         </div>
 
         {/* Main Form Card */}
-        <div className="overflow-hidden rounded-2xl border border-[#dbe4ee] bg-[#ffffff] shadow-card">
+        <div className="overflow-hidden rounded-2xl border border-line bg-sheet shadow-card">
           <div className="space-y-8 p-4 sm:p-6 lg:p-8">
             {/* Section 01 - Basic Information */}
             <section>
               <div className="mb-5">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold tracking-widest text-[#8a5a00]">
+                  <span className="text-xs font-bold tracking-widest text-accent-ink">
                     01 /
                   </span>
 
-                  <h2 className="text-sm font-bold tracking-wide text-[#0b1f3a] sm:text-base">
+                  <h2 className="text-sm font-bold tracking-wide text-ink sm:text-base">
                     BASIC INFORMATION
                   </h2>
                 </div>
 
-                <p className="mt-1 text-xs text-[#526a85] sm:text-sm">
+                <p className="mt-1 text-xs text-ink-3 sm:text-sm">
                   Update the basic details of your skill assessment.
                 </p>
               </div>
@@ -299,9 +299,9 @@ export default function EditAssessmentPage() {
                 <div>
                   <label
                     htmlFor="assessment-title"
-                    className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#0b1f3a]"
+                    className="mb-2 flex items-center gap-2 text-sm font-semibold text-ink"
                   >
-                    <FileText size={16} className="text-[#8a5a00]" />
+                    <FileText size={16} className="text-accent-ink" />
                     Assessment Title
                   </label>
 
@@ -311,7 +311,7 @@ export default function EditAssessmentPage() {
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="e.g. Frontend Development Fundamentals"
-                    className="w-full rounded-xl border border-[#dbe4ee] bg-[#ffffff] px-4 py-3 text-sm text-[#0b1f3a] outline-none transition-colors placeholder:text-[#526a85] focus:border-accent"
+                    className="w-full rounded-xl border border-line bg-sheet px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
                   />
                 </div>
 
@@ -319,9 +319,9 @@ export default function EditAssessmentPage() {
                 <div>
                   <label
                     htmlFor="assessment-description"
-                    className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#0b1f3a]"
+                    className="mb-2 flex items-center gap-2 text-sm font-semibold text-ink"
                   >
-                    <Text size={16} className="text-[#8a5a00]" />
+                    <Text size={16} className="text-accent-ink" />
                     Description
                   </label>
 
@@ -331,7 +331,7 @@ export default function EditAssessmentPage() {
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="Describe what users will learn or demonstrate through this assessment..."
-                    className="w-full resize-y rounded-xl border border-[#dbe4ee] bg-[#ffffff] px-4 py-3 text-sm leading-relaxed text-[#0b1f3a] outline-none transition-colors placeholder:text-[#526a85] focus:border-accent"
+                    className="w-full resize-y rounded-xl border border-line bg-sheet px-4 py-3 text-sm leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
                   />
                 </div>
 
@@ -339,9 +339,9 @@ export default function EditAssessmentPage() {
                 <div>
                   <label
                     htmlFor="assessment-skill-name"
-                    className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#0b1f3a]"
+                    className="mb-2 flex items-center gap-2 text-sm font-semibold text-ink"
                   >
-                    <Brain size={16} className="text-[#8a5a00]" />
+                    <Brain size={16} className="text-accent-ink" />
                     Skill Name
                   </label>
 
@@ -351,7 +351,7 @@ export default function EditAssessmentPage() {
                     value={skillName}
                     onChange={(e) => setSkillName(e.target.value)}
                     placeholder="e.g. React.js"
-                    className="w-full rounded-xl border border-[#dbe4ee] bg-[#ffffff] px-4 py-3 text-sm text-[#0b1f3a] outline-none transition-colors placeholder:text-[#526a85] focus:border-accent"
+                    className="w-full rounded-xl border border-line bg-sheet px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
                   />
                 </div>
               </div>
@@ -361,16 +361,16 @@ export default function EditAssessmentPage() {
             <section>
               <div className="mb-5">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold tracking-widest text-[#8a5a00]">
+                  <span className="text-xs font-bold tracking-widest text-accent-ink">
                     02 /
                   </span>
 
-                  <h2 className="text-sm font-bold tracking-wide text-[#0b1f3a] sm:text-base">
+                  <h2 className="text-sm font-bold tracking-wide text-ink sm:text-base">
                     BADGE CONFIGURATION
                   </h2>
                 </div>
 
-                <p className="mt-1 text-xs text-[#526a85] sm:text-sm">
+                <p className="mt-1 text-xs text-ink-3 sm:text-sm">
                   Update the badge awarded to users who pass this assessment.
                 </p>
               </div>
@@ -380,9 +380,9 @@ export default function EditAssessmentPage() {
                 <div>
                   <label
                     htmlFor="badge-name"
-                    className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#0b1f3a]"
+                    className="mb-2 flex items-center gap-2 text-sm font-semibold text-ink"
                   >
-                    <Medal size={16} className="text-[#8a5a00]" />
+                    <Medal size={16} className="text-accent-ink" />
                     Badge Name
                   </label>
 
@@ -392,14 +392,14 @@ export default function EditAssessmentPage() {
                     value={badgeName}
                     onChange={(e) => setBadgeName(e.target.value)}
                     placeholder="e.g. Basic React"
-                    className="w-full rounded-xl border border-[#dbe4ee] bg-[#ffffff] px-4 py-3 text-sm text-[#0b1f3a] outline-none transition-colors placeholder:text-[#526a85] focus:border-accent"
+                    className="w-full rounded-xl border border-line bg-sheet px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
                   />
                 </div>
 
                 {/* Badge Icon */}
                 <div>
-                  <label className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#0b1f3a]">
-                    <Image size={16} className="text-[#8a5a00]" />
+                  <label className="mb-2 flex items-center gap-2 text-sm font-semibold text-ink">
+                    <Image size={16} className="text-accent-ink" />
                     Badge Icon
                   </label>
 
@@ -407,15 +407,15 @@ export default function EditAssessmentPage() {
                     {!badgeFile && !existingBadgeFileName && (
                       <label
                         htmlFor="badge-upload"
-                        className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#dbe4ee] bg-[#f4f7fb] px-5 py-8 text-center transition-colors hover:border-accent hover:bg-[#fff5d6]/30"
+                        className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-line bg-paper px-5 py-8 text-center transition-colors hover:border-accent hover:bg-accent-soft/30"
                       >
-                        <Upload size={22} className="mb-3 text-[#8a5a00]" />
+                        <Upload size={22} className="mb-3 text-accent-ink" />
 
-                        <span className="text-sm font-semibold text-[#0b1f3a]">
+                        <span className="text-sm font-semibold text-ink">
                           Click to upload badge icon
                         </span>
 
-                        <span className="mt-1 text-xs text-[#526a85]">
+                        <span className="mt-1 text-xs text-ink-3">
                           PNG, JPG, or SVG (Max. 2 MB)
                         </span>
                       </label>
@@ -423,13 +423,13 @@ export default function EditAssessmentPage() {
 
                     {/* Existing Badge File */}
                     {existingBadgeFileName && !badgeFile && (
-                      <div className="flex items-center justify-between gap-3 rounded-xl border border-[#dbe4ee] bg-[#f4f7fb] p-3">
+                      <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-paper p-3">
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-[#0b1f3a]">
+                          <p className="truncate text-sm font-medium text-ink">
                             {existingBadgeFileName}
                           </p>
 
-                          <p className="mt-1 text-xs text-[#526a85]">
+                          <p className="mt-1 text-xs text-ink-3">
                             Existing badge icon
                           </p>
                         </div>
@@ -437,7 +437,7 @@ export default function EditAssessmentPage() {
                         <button
                           type="button"
                           onClick={() => setExistingBadgeFileName("")}
-                          className="shrink-0 rounded-lg p-2 text-[#526a85] transition-colors hover:bg-[#fff5d6] hover:text-[#8a5a00]"
+                          className="shrink-0 rounded-lg p-2 text-ink-3 transition-colors hover:bg-accent-soft hover:text-accent-ink"
                           title="Remove file"
                         >
                           <X size={16} />
@@ -447,13 +447,13 @@ export default function EditAssessmentPage() {
 
                     {/* Newly Uploaded Badge */}
                     {badgeFile && (
-                      <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-[#dbe4ee] bg-[#f4f7fb] p-3">
+                      <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-line bg-paper p-3">
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-[#0b1f3a]">
+                          <p className="truncate text-sm font-medium text-ink">
                             {badgeFile.name}
                           </p>
 
-                          <p className="mt-1 text-xs text-[#526a85]">
+                          <p className="mt-1 text-xs text-ink-3">
                             {(badgeFile.size / 1024).toFixed(0)} KB
                           </p>
                         </div>
@@ -464,7 +464,7 @@ export default function EditAssessmentPage() {
                             setBadgeFile(null);
                             setExistingBadgeFileName("");
                           }}
-                          className="shrink-0 rounded-lg p-2 text-[#526a85] transition-colors hover:bg-[#fff5d6] hover:text-[#8a5a00]"
+                          className="shrink-0 rounded-lg p-2 text-ink-3 transition-colors hover:bg-accent-soft hover:text-accent-ink"
                           title="Remove uploaded file"
                         >
                           <X size={16} />
@@ -491,72 +491,72 @@ export default function EditAssessmentPage() {
             <section>
               <div className="mb-5">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold tracking-widest text-[#8a5a00]">
+                  <span className="text-xs font-bold tracking-widest text-accent-ink">
                     03 /
                   </span>
 
-                  <h2 className="text-sm font-bold tracking-wide text-[#0b1f3a] sm:text-base">
+                  <h2 className="text-sm font-bold tracking-wide text-ink sm:text-base">
                     ASSESSMENT QUESTIONS
                   </h2>
                 </div>
 
-                <p className="mt-1 text-xs text-[#526a85] sm:text-sm">
+                <p className="mt-1 text-xs text-ink-3 sm:text-sm">
                   Update the multiple-choice questions for this assessment.
                 </p>
               </div>
 
               {/* Assessment Question Rules */}
               <div>
-                <h3 className="mb-4 text-sm font-semibold text-[#0b1f3a]">
+                <h3 className="mb-4 text-sm font-semibold text-ink">
                   Assessment Question Rules
                 </h3>
 
                 <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   {/* Total Questions */}
-                  <div className="flex items-center gap-3 rounded-xl border border-[#dbe4ee] bg-[#f4f7fb] p-4">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#fff5d6] text-[#8a5a00]">
+                  <div className="flex items-center gap-3 rounded-xl border border-line bg-paper p-4">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-ink">
                       <ClipboardList size={17} />
                     </div>
 
                     <div>
-                      <p className="text-sm font-bold text-[#0b1f3a]">25 Questions</p>
-                      <p className="text-xs text-[#526a85]">Total Questions</p>
+                      <p className="text-sm font-bold text-ink">25 Questions</p>
+                      <p className="text-xs text-ink-3">Total Questions</p>
                     </div>
                   </div>
 
                   {/* Duration */}
-                  <div className="flex items-center gap-3 rounded-xl border border-[#dbe4ee] bg-[#f4f7fb] p-4">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#fff5d6] text-[#8a5a00]">
+                  <div className="flex items-center gap-3 rounded-xl border border-line bg-paper p-4">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-ink">
                       <Clock size={17} />
                     </div>
 
                     <div>
-                      <p className="text-sm font-bold text-[#0b1f3a]">30 Minutes</p>
-                      <p className="text-xs text-[#526a85]">Duration</p>
+                      <p className="text-sm font-bold text-ink">30 Minutes</p>
+                      <p className="text-xs text-ink-3">Duration</p>
                     </div>
                   </div>
 
                   {/* Passing Score */}
-                  <div className="flex items-center gap-3 rounded-xl border border-[#dbe4ee] bg-[#f4f7fb] p-4">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#fff5d6] text-[#8a5a00]">
+                  <div className="flex items-center gap-3 rounded-xl border border-line bg-paper p-4">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-ink">
                       <Target size={17} />
                     </div>
 
                     <div>
-                      <p className="text-sm font-bold text-[#0b1f3a]">75 Points</p>
-                      <p className="text-xs text-[#526a85]">Passing Score</p>
+                      <p className="text-sm font-bold text-ink">75 Points</p>
+                      <p className="text-xs text-ink-3">Passing Score</p>
                     </div>
                   </div>
 
                   {/* Points */}
-                  <div className="flex items-center gap-3 rounded-xl border border-[#dbe4ee] bg-[#f4f7fb] p-4">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#fff5d6] text-[#8a5a00]">
+                  <div className="flex items-center gap-3 rounded-xl border border-line bg-paper p-4">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-ink">
                       <Award size={17} />
                     </div>
 
                     <div>
-                      <p className="text-sm font-bold text-[#0b1f3a]">4 Points</p>
-                      <p className="text-xs text-[#526a85]">Per Question</p>
+                      <p className="text-sm font-bold text-ink">4 Points</p>
+                      <p className="text-xs text-ink-3">Per Question</p>
                     </div>
                   </div>
                 </div>
@@ -564,16 +564,16 @@ export default function EditAssessmentPage() {
 
               {/* Question Counter */}
               <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <h3 className="text-sm font-semibold text-[#0b1f3a]">
+                <h3 className="text-sm font-semibold text-ink">
                   Question List
                 </h3>
 
                 <div className="flex items-center gap-2">
-                  <div className="rounded-lg bg-[#fff5d6] px-3 py-2 text-xs font-bold text-[#8a5a00]">
+                  <div className="rounded-lg bg-accent-soft px-3 py-2 text-xs font-bold text-accent-ink">
                     {questions.length} / 25 Questions
                   </div>
 
-                  <div className="rounded-lg bg-[#f4f7fb] px-3 py-2 text-xs font-medium text-[#526a85]">
+                  <div className="rounded-lg bg-paper px-3 py-2 text-xs font-medium text-ink-3">
                     {completedQuestions} Complete
                   </div>
                 </div>
@@ -589,33 +589,33 @@ export default function EditAssessmentPage() {
                   return (
                     <div
                       key={question.id}
-                      className="overflow-hidden rounded-xl border border-[#dbe4ee] bg-[#ffffff] transition-colors hover:border-accent/50"
+                      className="overflow-hidden rounded-xl border border-line bg-sheet transition-colors hover:border-accent/50"
                     >
                       {/* Question Header */}
-                      <div className="flex items-center gap-3 bg-[#f4f7fb] p-4">
+                      <div className="flex items-center gap-3 bg-paper p-4">
                         <button
                           type="button"
                           onClick={() => toggleQuestion(question.id)}
                           className="flex min-w-0 flex-1 items-center gap-3 text-left"
                         >
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#dbe4ee] bg-[#ffffff] text-sm font-bold text-[#0b1f3a]">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-sheet text-sm font-bold text-ink">
                             {index + 1}
                           </div>
 
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-semibold text-[#0b1f3a]">
+                            <p className="truncate text-sm font-semibold text-ink">
                               {question.questionText.trim() ||
                                 `Question ${index + 1}`}
                             </p>
 
                             <div className="mt-1">
                               {isComplete ? (
-                                <span className="inline-flex items-center gap-1 text-xs font-medium text-[#8a5a00]">
+                                <span className="inline-flex items-center gap-1 text-xs font-medium text-accent-ink">
                                   <Check size={13} />
                                   Complete
                                 </span>
                               ) : (
-                                <span className="text-xs text-[#526a85]">
+                                <span className="text-xs text-ink-3">
                                   Incomplete
                                 </span>
                               )}
@@ -625,12 +625,12 @@ export default function EditAssessmentPage() {
                           {isExpanded ? (
                             <ChevronUp
                               size={17}
-                              className="shrink-0 text-[#526a85]"
+                              className="shrink-0 text-ink-3"
                             />
                           ) : (
                             <ChevronDown
                               size={17}
-                              className="shrink-0 text-[#526a85]"
+                              className="shrink-0 text-ink-3"
                             />
                           )}
                         </button>
@@ -638,7 +638,7 @@ export default function EditAssessmentPage() {
                         <button
                           type="button"
                           onClick={() => handleDeleteQuestion(question.id)}
-                          className="shrink-0 rounded-lg p-2 text-[#526a85] transition-colors hover:bg-red-500/10 hover:text-red-500"
+                          className="shrink-0 rounded-lg p-2 text-ink-3 transition-colors hover:bg-red-500/10 hover:text-red-500"
                           title="Delete question"
                         >
                           <Trash2 size={16} />
@@ -647,10 +647,10 @@ export default function EditAssessmentPage() {
 
                       {/* Question Body */}
                       {isExpanded && (
-                        <div className="space-y-5 border-t border-[#dbe4ee] p-4 sm:p-5">
+                        <div className="space-y-5 border-t border-line p-4 sm:p-5">
                           {/* Question Text */}
                           <div>
-                            <label className="mb-2 block text-sm font-semibold text-[#0b1f3a]">
+                            <label className="mb-2 block text-sm font-semibold text-ink">
                               Question Text
                             </label>
 
@@ -665,13 +665,13 @@ export default function EditAssessmentPage() {
                                 )
                               }
                               placeholder="Enter your question..."
-                              className="w-full resize-y rounded-xl border border-[#dbe4ee] bg-[#ffffff] px-4 py-3 text-sm leading-relaxed text-[#0b1f3a] outline-none transition-colors placeholder:text-[#526a85] focus:border-accent"
+                              className="w-full resize-y rounded-xl border border-line bg-sheet px-4 py-3 text-sm leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
                             />
                           </div>
 
                           {/* Answer Options */}
                           <div>
-                            <label className="mb-3 block text-sm font-semibold text-[#0b1f3a]">
+                            <label className="mb-3 block text-sm font-semibold text-ink">
                               Answer Options
                             </label>
 
@@ -684,7 +684,7 @@ export default function EditAssessmentPage() {
                                   >
                                     <label
                                       htmlFor={`option-${question.id}-${option}`}
-                                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#fff5d6] text-sm font-bold text-[#8a5a00]"
+                                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-sm font-bold text-accent-ink"
                                     >
                                       {option}
                                     </label>
@@ -701,7 +701,7 @@ export default function EditAssessmentPage() {
                                         )
                                       }
                                       placeholder={`Enter answer option ${option}`}
-                                      className="min-w-0 flex-1 rounded-xl border border-[#dbe4ee] bg-[#ffffff] px-4 py-3 text-sm text-[#0b1f3a] outline-none transition-colors placeholder:text-[#526a85] focus:border-accent"
+                                      className="min-w-0 flex-1 rounded-xl border border-line bg-sheet px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
                                     />
                                   </div>
                                 ),
@@ -711,7 +711,7 @@ export default function EditAssessmentPage() {
 
                           {/* Correct Answer */}
                           <div>
-                            <label className="mb-3 block text-sm font-semibold text-[#0b1f3a]">
+                            <label className="mb-3 block text-sm font-semibold text-ink">
                               Correct Answer
                             </label>
 
@@ -722,8 +722,8 @@ export default function EditAssessmentPage() {
                                     key={option}
                                     className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-medium transition-colors ${
                                       question.correctAnswer === option
-                                        ? "border-accent bg-[#fff5d6] text-[#8a5a00]"
-                                        : "border-[#dbe4ee] bg-[#ffffff] text-[#1b3a5c] hover:bg-[#f4f7fb]"
+                                        ? "border-accent bg-accent-soft text-accent-ink"
+                                        : "border-line bg-sheet text-ink-2 hover:bg-paper"
                                     }`}
                                   >
                                     <input
@@ -761,7 +761,7 @@ export default function EditAssessmentPage() {
                 type="button"
                 onClick={handleAddQuestion}
                 disabled={questions.length >= 25}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#dbe4ee] bg-[#ffffff] px-4 py-3 text-sm font-semibold text-[#1b3a5c] transition-colors hover:border-accent hover:bg-[#fff5d6]/30 hover:text-[#8a5a00] disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-sheet px-4 py-3 text-sm font-semibold text-ink-2 transition-colors hover:border-accent hover:bg-accent-soft/30 hover:text-accent-ink disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Plus size={17} />
 
@@ -771,10 +771,10 @@ export default function EditAssessmentPage() {
               </button>
 
               {/* Question Helper */}
-              <div className="mt-4 flex items-start gap-2 rounded-lg bg-[#f4f7fb] p-3">
-                <Info size={15} className="mt-0.5 shrink-0 text-[#8a5a00]" />
+              <div className="mt-4 flex items-start gap-2 rounded-lg bg-paper p-3">
+                <Info size={15} className="mt-0.5 shrink-0 text-accent-ink" />
 
-                <p className="text-xs leading-relaxed text-[#526a85]">
+                <p className="text-xs leading-relaxed text-ink-3">
                   Each question has 3 answer options (A, B, C) and exactly one
                   correct answer. Every question is worth 4 points. Add exactly
                   25 complete questions to publish this assessment.
@@ -784,11 +784,11 @@ export default function EditAssessmentPage() {
           </div>
 
           {/* Form Footer */}
-          <div className="flex flex-col-reverse gap-3 border-t border-[#dbe4ee] bg-[#f4f7fb] p-4 sm:flex-row sm:justify-end sm:p-6">
+          <div className="flex flex-col-reverse gap-3 border-t border-line bg-paper p-4 sm:flex-row sm:justify-end sm:p-6">
             {/* Cancel */}
             <button
               type="button"
-              className="w-full rounded-xl border border-[#dbe4ee] bg-[#ffffff] px-5 py-3 text-sm font-semibold text-[#1b3a5c] transition-colors hover:bg-[#f4f7fb] sm:w-auto"
+              className="w-full rounded-xl border border-line bg-sheet px-5 py-3 text-sm font-semibold text-ink-2 transition-colors hover:bg-paper sm:w-auto"
             >
               Cancel
             </button>
@@ -797,7 +797,7 @@ export default function EditAssessmentPage() {
             <button
               type="button"
               onClick={handleSaveChanges}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#dbe4ee] bg-[#ffffff] px-5 py-3 text-sm font-semibold text-[#1b3a5c] transition-colors hover:bg-[#f4f7fb] sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-sheet px-5 py-3 text-sm font-semibold text-ink-2 transition-colors hover:bg-paper sm:w-auto"
             >
               <Save size={16} />
               Save Changes
@@ -807,7 +807,7 @@ export default function EditAssessmentPage() {
             <button
               type="button"
               onClick={handlePublish}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#f5b301] px-5 py-3 text-sm font-bold text-[#0b1f3a] shadow-sm transition-colors hover:bg-[#f5b301]/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-bold text-ink shadow-sm transition-colors hover:bg-accent/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-auto"
             >
               <Check size={16} />
               Update & Publish
