@@ -37,7 +37,7 @@ export const AdminSidebar = ({ isOpen, onCloseMobile }: AdminSidebarProps) => {
             </div>
             <div className="whitespace-nowrap">
               <p className="text-sm font-extrabold tracking-tight text-ink">
-                JobBoard<span className="text-accent">.id</span>
+                HireHub
               </p>
               <p className="text-[11px] font-medium text-ink-3">CariKerja Perusahaan</p>
             </div>
@@ -79,7 +79,7 @@ export const AdminSidebar = ({ isOpen, onCloseMobile }: AdminSidebarProps) => {
         <div className="shrink-0 border-t border-line p-4">
           <div className="flex items-center gap-2.5 rounded-xl bg-paper p-3">
             <Building2 className="h-4 w-4 shrink-0 text-ink-2" />
-            <p className="truncate text-xs font-semibold text-ink">PT TechCorp Nusantara</p>
+            <p className="truncate text-xs font-semibold text-ink">HireHub</p>
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { createBrowserRouter, Navigate } from "react-router";
 import Home from "./pages/HomePage";
 import CompanyReviewPage from "./pages/CompanyReviewPage";
-import { AdminDashboardPage } from "./pages/AdminDashboardPage";
+import { AdminDashboardPage } from "./pages/admin-dashboard/AdminDashboardPage";
 import FormReview from "./components/company_review/FormReview";
 import JobsRoute from "./components/jobs/JobsRoute";
 import JobDetailPage from "./pages/JobDetailPage";
@@ -15,6 +15,7 @@ import AssessmentResultPage from "./pages/skill_assessment/user/AssessmentResult
 import CertificateVerificationPage from "./pages/skill_assessment/public/CertificateVerificationPage";
 import AssessmentWorkspacePage from "./pages/skill_assessment/user/AssessmentWorkspacePage";
 import { AdminLayout } from "./components/layout/AdminLayout";
+import { JobListPage } from "./pages/admin-dashboard/JobListPage";
 
 export const router = createBrowserRouter([
   {
@@ -43,6 +44,8 @@ export const router = createBrowserRouter([
           { index: true, element: <Navigate to="/admin/analytics" replace /> },
           { path: "jobs/:jobId", element: <JobDetailPage /> },
           { path: "analytics", element: <AdminDashboardPage /> },
+          { path: "jobs", element: <JobListPage /> },
+          { path: "jobs/:jobId", element: <JobDetailPage /> },
         ],
       },
     ],
