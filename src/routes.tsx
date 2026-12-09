@@ -20,6 +20,7 @@ import AssessmentResultPage from "./pages/skill_assessment/user/AssessmentResult
 import AssessmentWorkspacePage from "./pages/skill_assessment/user/AssessmentWorkspacePage";
 import VerifyEmailPage from "./pages/VerifyEmailPage";
 import { AdminDashboardPage } from "./pages/admin-dashboard/AdminDashboardPage";
+import { JobListPage } from "./pages/admin-dashboard/JobListPage";
 
 export const router = createBrowserRouter([
   {
@@ -60,14 +61,6 @@ export const router = createBrowserRouter([
   },
   // Company Admin routes wrapped with AdminLayout (includes AdminSidebar & AdminHeader)
   {
-    path: "/admin-dashboard",
-    element: (
-      <ProtectedRoute allowedRoles={["ADMIN"]}>
-        <Navigate to="/admin/analytics" replace />
-      </ProtectedRoute>
-    ),
-  },
-  {
     path: "/admin",
     element: (
       <ProtectedRoute allowedRoles={["ADMIN"]}>
@@ -78,6 +71,10 @@ export const router = createBrowserRouter([
       {
         index: true,
         element: <Navigate to="/admin/analytics" replace />,
+      },
+      {
+        path: "jobs",
+        element: <JobListPage />,
       },
       {
         path: "jobs/:jobId",
