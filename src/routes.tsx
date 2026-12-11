@@ -21,6 +21,8 @@ import AssessmentWorkspacePage from "./pages/skill_assessment/user/AssessmentWor
 import VerifyEmailPage from "./pages/VerifyEmailPage";
 import { AdminDashboardPage } from "./pages/admin-dashboard/AdminDashboardPage";
 import { JobListPage } from "./pages/admin-dashboard/JobListPage";
+import { PreTestBuilderPage } from "./pages/admin-dashboard/PreTestBuilderPage";
+import { ApplicantPreTestPage } from "./pages/admin-dashboard/ApplicantPreTestPage";
 
 export const router = createBrowserRouter([
   {
@@ -84,7 +86,19 @@ export const router = createBrowserRouter([
         path: "analytics",
         element: <AdminDashboardPage />,
       },
+      {
+        path: "jobs/:jobId/pre-test",
+        element: <PreTestBuilderPage />,
+      },
     ],
+  },
+  {
+    path: "/jobs/:jobId/pre-test",
+    element: (
+      <ProtectedRoute allowedRoles={["USER", "ADMIN"]}>
+        <ApplicantPreTestPage />
+      </ProtectedRoute>
+    ),
   },
 
   // Developer SKill Assessment
