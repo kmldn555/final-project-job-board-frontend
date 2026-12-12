@@ -7,12 +7,16 @@ interface HeroSectionProps {
   query: JobSearchQuery;
   onQueryChange: (query: JobSearchQuery) => void;
   onSearch: (query: JobSearchQuery) => void;
+  onUseMyLocation?: () => void;
+  isLocating?: boolean;
 }
 
 export default function HeroSection({
   query,
   onQueryChange,
   onSearch,
+  onUseMyLocation,
+  isLocating,
 }: HeroSectionProps) {
   return (
     <section
@@ -46,6 +50,8 @@ export default function HeroSection({
               categories={jobCategories}
               onQueryChange={onQueryChange}
               onSearch={onSearch}
+              onUseMyLocation={onUseMyLocation}
+              isLocating={isLocating}
             />
           </div>
 

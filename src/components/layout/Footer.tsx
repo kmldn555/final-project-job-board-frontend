@@ -12,16 +12,16 @@ const currentYear = new Date().getFullYear();
 
 const exploreLinks: FooterLink[] = [
   { label: "Home", to: "/" },
-  { label: "Find Jobs", href: "#latest-jobs" },
-  { label: "Categories", href: "#categories" },
-  { label: "Companies", href: "#companies" },
-  { label: "How it works", href: "#how-it-works" },
+  { label: "Find Jobs", href: "/#latest-jobs" },
+  { label: "Categories", href: "/#categories" },
+  { label: "Companies", href: "/#companies" },
+  { label: "How it works", href: "/#how-it-works" },
 ];
 
 const helpLinks: FooterLink[] = [
-  { label: "Salary guide", href: "#salary-guide" },
-  { label: "FAQ", href: "#faq" },
-  { label: "For employers", href: "#employers" },
+  { label: "Salary guide", href: "/#salary-guide" },
+  { label: "FAQ", href: "/#faq" },
+  { label: "For employers", href: "/#employers" },
   { label: "Login", to: "/login" },
   { label: "Register", to: "/register" },
 ];
@@ -89,7 +89,7 @@ export default function Footer() {
               {jobCategories.slice(0, 5).map((category) => (
                 <li key={category.id}>
                   <a
-                    href="#categories"
+                    href="/#categories"
                     className="text-sm text-blue-100 transition hover:text-accent"
                   >
                     {category.name}

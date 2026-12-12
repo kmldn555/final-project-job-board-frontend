@@ -1,32 +1,39 @@
 import { useLocation, useNavigate } from "react-router";
-import { Briefcase, CalendarClock, BarChart3, Building2, X } from "lucide-react";
+import { BarChart3, Briefcase, Building2, X } from "lucide-react";
 
 const WORKSPACE_MENUS = [
   { path: "/admin/jobs", label: "Lowongan Kerja", icon: Briefcase },
-  { path: "/admin/interviews", label: "Jadwal Interview", icon: CalendarClock },
   { path: "/admin/analytics", label: "Analitik & Laporan", icon: BarChart3 },
+  {
+    path: "/admin/company-profile",
+    label: "Profil Perusahaan",
+    icon: Building2,
+  },
 ];
 
 interface AdminSidebarProps {
   isOpen: boolean;
-  onCloseMobile: () => void;
+  onClose: () => void;
 }
 
-export const AdminSidebar = ({ isOpen, onCloseMobile }: AdminSidebarProps) => {
+export const AdminSidebar = ({ isOpen, onClose }: AdminSidebarProps) => {
   const location = useLocation();
   const navigate = useNavigate();
 
   const handleNavigate = (path: string) => {
     navigate(path);
-    onCloseMobile();
+    // Hanya tutup sidebar di mobile (< 1024px = lg breakpoint)
+    if (window.innerWidth < 1024) {
+      onClose();
+    }
   };
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-40 shrink-0 overflow-hidden border-r border-line bg-sheet transition-[width,transform] duration-300 ease-in-out will-change-[width,transform] lg:static lg:translate-x-0 ${
+      className={`fixed inset-y-0 left-0 z-40 shrink-0 overflow-hidden border-r border-line bg-sheet transition-[width,transform] duration-300 ease-in-out will-change-[width,transform] lg:sticky lg:top-0 lg:h-screen lg:self-start ${
         isOpen
           ? "w-64 translate-x-0 lg:w-64"
-          : "w-64 -translate-x-full lg:w-0 lg:border-r-0"
+          : "w-64 -translate-x-full lg:w-0 lg:border-r-0 lg:-translate-x-full"
       }`}
     >
       <div className="flex h-full w-64 flex-col">
@@ -39,12 +46,14 @@ export const AdminSidebar = ({ isOpen, onCloseMobile }: AdminSidebarProps) => {
               <p className="text-sm font-extrabold tracking-tight text-ink">
                 HireHub
               </p>
-              <p className="text-[11px] font-medium text-ink-3">CariKerja Perusahaan</p>
+              <p className="text-[11px] font-medium text-ink-3">
+                CariKerja Perusahaan
+              </p>
             </div>
           </div>
           <button
             type="button"
-            onClick={onCloseMobile}
+            onClick={onClose}
             className="p-1 text-ink-3 hover:text-ink lg:hidden cursor-pointer"
           >
             <X className="h-5 w-5" />
@@ -64,10 +73,16 @@ export const AdminSidebar = ({ isOpen, onCloseMobile }: AdminSidebarProps) => {
                     type="button"
                     onClick={() => handleNavigate(path)}
                     className={`flex w-full items-center gap-3 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
-                      active ? "bg-ink text-white shadow-xs" : "text-ink-3 hover:bg-paper hover:text-ink"
+                      active
+                        ? "bg-ink text-white shadow-xs"
+                        : "text-ink-3 hover:bg-paper hover:text-ink"
                     }`}
                   >
-                    <Icon className={`h-4 w-4 shrink-0 ${active ? "text-accent" : "text-ink-3"}`} />
+                    <Icon
+                      className={`h-4 w-4 shrink-0 ${
+                        active ? "text-accent" : "text-ink-3"
+                      }`}
+                    />
                     <span>{label}</span>
                   </button>
                 </li>

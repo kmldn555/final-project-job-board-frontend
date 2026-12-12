@@ -1,12 +1,19 @@
 import { ArrowRight, BriefcaseBusiness, Clock, MapPin } from "lucide-react";
 import type { Job } from "../../types/landing";
+import { formatDistanceKm } from "../../lib/geo";
 
 interface JobCardProps {
   job: Job;
   className?: string;
+  /** Perkiraan jarak lowongan dari lokasi user. */
+  distanceKm?: number | null;
 }
 
-export default function JobCard({ job, className = "" }: JobCardProps) {
+export default function JobCard({
+  job,
+  className = "",
+  distanceKm = null,
+}: JobCardProps) {
   return (
     <article
       className={`group h-full rounded-2xl border border-line bg-sheet p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-accent hover:shadow-lg sm:p-6 ${className}`}
@@ -39,6 +46,11 @@ export default function JobCard({ job, className = "" }: JobCardProps) {
             <span className="inline-flex items-center gap-1.5">
               <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
               {job.location}
+              {distanceKm !== null && (
+                <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-ink">
+                  {formatDistanceKm(distanceKm)}
+                </span>
+              )}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <BriefcaseBusiness className="h-4 w-4 shrink-0" aria-hidden="true" />
