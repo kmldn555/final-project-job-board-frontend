@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { BriefcaseBusiness, LogOut, Menu, X } from "lucide-react";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
+import { getRoleHomePath } from "@/lib/auth-redirect";
 import { useAuthStore } from "@/stores/authStore";
 import { useLogout } from "@/hooks/useAuth";
+import type { AuthUser } from "@/types/auth";
 
 interface NavItem {
   label: string;
@@ -11,26 +13,69 @@ interface NavItem {
   href?: string;
 }
 
-const primaryLinks: NavItem[] = [
+const guestLinks: NavItem[] = [
   { label: "Home", to: "/" },
   { label: "Find Jobs", to: "/jobs" },
-  { label: "Categories", href: "#categories" },
-  { label: "Companies", href: "#companies" },
-  { label: "Salary Guide", href: "#salary-guide" },
-  { label: "For Employers", href: "#employers" },
+  { label: "Categories", href: "/#categories" },
+  { label: "Companies", href: "/#companies" },
+  { label: "Salary Guide", href: "/#salary-guide" },
+  { label: "For Employers", href: "/#employers" },
 ];
 
-const secondaryLinks: NavItem[] = [
-  { label: "How it works", href: "#how-it-works" },
-  { label: "Help", href: "#faq" },
+const guestSecondaryLinks: NavItem[] = [
+  { label: "How it works", href: "/#how-it-works" },
+  { label: "Help", href: "/#faq" },
 ];
+
+const roleLinks: Record<AuthUser["role"], NavItem[]> = {
+  USER: [
+    { label: "Beranda", to: "/" },
+    { label: "Cari Lowongan", to: "/jobs" },
+    { label: "Assessment", to: "/user-list-assessment" },
+    { label: "Riwayat", to: "/assessment-history" },
+  ],
+  ADMIN: [
+    { label: "Dashboard", to: "/admin/analytics" },
+    { label: "Cari Lowongan", to: "/jobs" },
+    { label: "Profil Perusahaan", to: "/admin/company-profile" },
+  ],
+  DEVELOPER: [
+    { label: "Daftar Assessment", to: "/list-assessment" },
+    { label: "Buat Assessment", to: "/create-assessment" },
+    { label: "Cari Lowongan", to: "/jobs" },
+  ],
+};
+
+const isActivePath = (pathname: string, to: string) =>
+  pathname === to || pathname.startsWith(`${to}/`);
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
 
+  const { pathname } = useLocation();
   const user = useAuthStore((state) => state.user);
   const logoutMutation = useLogout();
+
+  const links = user ? roleLinks[user.role] : guestLinks;
+  const secondaryLinks = user ? [] : guestSecondaryLinks;
+
+  const profilePath =
+    user?.role === "USER"
+      ? "/profile"
+      : user?.role === "ADMIN"
+        ? "/admin/company-profile"
+        : null;
+
+  const initials =
+    user?.fullName
+      ?.split(" ")
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join("")
+      .toUpperCase() ||
+    user?.email?.[0]?.toUpperCase() ||
+    "U";
 
   const closeMenu = () => setIsMenuOpen(false);
 
@@ -46,11 +91,63 @@ export default function Navbar() {
     logoutMutation.mutate();
   };
 
+  const renderDesktopLink = (link: NavItem) => {
+    const active = link.to ? isActivePath(pathname, link.to) : false;
+    const className = `text-sm font-medium transition ${
+      active ? "text-ink font-semibold" : "text-ink-2 hover:text-accent-ink"
+    }`;
+
+    return link.to ? (
+      <Link
+        key={link.label}
+        to={link.to}
+        aria-current={active ? "page" : undefined}
+        className={className}
+      >
+        {link.label}
+      </Link>
+    ) : (
+      <a key={link.label} href={link.href} className={className}>
+        {link.label}
+      </a>
+    );
+  };
+
+  const renderMobileLink = (link: NavItem) => {
+    const active = link.to ? isActivePath(pathname, link.to) : false;
+    const className = `flex min-h-11 items-center rounded-lg px-3 text-sm font-medium transition ${
+      active
+        ? "bg-accent-soft text-ink"
+        : "text-ink-2 hover:bg-paper hover:text-ink"
+    }`;
+
+    return link.to ? (
+      <Link
+        key={link.label}
+        to={link.to}
+        onClick={closeMenu}
+        aria-current={active ? "page" : undefined}
+        className={className}
+      >
+        {link.label}
+      </Link>
+    ) : (
+      <a
+        key={link.label}
+        href={link.href}
+        onClick={closeMenu}
+        className={className}
+      >
+        {link.label}
+      </a>
+    );
+  };
+
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-white/95 shadow-sm backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
-          to="/"
+          to={user ? getRoleHomePath(user.role) : "/"}
           onClick={closeMenu}
           className="flex items-center gap-2.5"
           aria-label="HireHub — home"
@@ -67,42 +164,51 @@ export default function Navbar() {
           className="hidden items-center gap-6 lg:flex xl:gap-8"
           aria-label="Main navigation"
         >
-          {primaryLinks.map((link) =>
-            link.to ? (
-              <Link
-                key={link.label}
-                to={link.to}
-                className="text-sm font-medium text-ink-2 transition hover:text-accent-ink"
-              >
-                {link.label}
-              </Link>
-            ) : (
-              <a
-                key={link.label}
-                href={link.href}
-                className="text-sm font-medium text-ink-2 transition hover:text-accent-ink"
-              >
-                {link.label}
-              </a>
-            ),
-          )}
+          {links.map(renderDesktopLink)}
         </nav>
 
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="hidden items-center gap-2.5 lg:flex">
           {user ? (
             <>
-              <span className="text-sm font-medium text-ink">
-                {user.fullName || user.email}
-              </span>
+              <Link
+                to={getRoleHomePath(user.role)}
+                className="rounded-xl border border-line px-3.5 py-2 text-sm font-semibold text-ink transition hover:border-accent hover:bg-accent-soft"
+              >
+                Dashboard
+              </Link>
+
+              {profilePath && (
+                <Link
+                  to={profilePath}
+                  className="flex items-center gap-2 rounded-xl border border-transparent py-1 pl-1 pr-2 transition hover:border-line hover:bg-paper"
+                  title="Buka profil akun"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-ink text-[11px] font-bold text-accent">
+                    {user.profilePic ? (
+                      <img
+                        src={user.profilePic}
+                        alt={user.fullName ?? user.email}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      initials
+                    )}
+                  </span>
+                  <span className="max-w-[140px] truncate text-sm font-semibold text-ink xl:block">
+                    {user.fullName || user.email}
+                  </span>
+                </Link>
+              )}
 
               <button
                 type="button"
                 onClick={openLogoutDialog}
                 disabled={logoutMutation.isPending}
-                className="flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                aria-label="Logout"
+                title="Logout"
+                className="flex h-11 w-11 items-center justify-center rounded-xl text-red-600 transition hover:bg-red-50 disabled:opacity-50"
               >
-                <LogOut className="h-4 w-4" />
-                {logoutMutation.isPending ? "Logging out..." : "Logout"}
+                <LogOut className="h-4 w-4" aria-hidden="true" />
               </button>
             </>
           ) : (
@@ -130,7 +236,7 @@ export default function Navbar() {
           aria-expanded={isMenuOpen}
           aria-controls="mobile-menu"
           aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-line text-ink transition hover:bg-paper lg:hidden"
+          className="flex h-11 w-11 items-center justify-center rounded-xl border border-line text-ink transition hover:bg-paper lg:hidden"
         >
           {isMenuOpen ? (
             <X className="h-5 w-5" aria-hidden="true" />
@@ -147,35 +253,55 @@ export default function Navbar() {
           aria-label="Mobile navigation"
         >
           <div className="flex flex-col">
-            {[...primaryLinks, ...secondaryLinks].map((link) =>
-              link.to ? (
-                <Link
-                  key={link.label}
-                  to={link.to}
-                  onClick={closeMenu}
-                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-ink-2 transition hover:bg-paper hover:text-ink"
-                >
-                  {link.label}
-                </Link>
-              ) : (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  onClick={closeMenu}
-                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-ink-2 transition hover:bg-paper hover:text-ink"
-                >
-                  {link.label}
-                </a>
-              ),
-            )}
+            {[...links, ...secondaryLinks].map(renderMobileLink)}
           </div>
 
           <div className="mt-4 border-t border-line pt-4">
             {user ? (
               <div className="space-y-3">
-                <p className="px-3 text-sm font-medium text-ink">
-                  {user.fullName || user.email}
-                </p>
+                <div className="flex items-center gap-3 rounded-xl bg-paper px-3 py-2.5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-ink text-xs font-bold text-accent">
+                    {user.profilePic ? (
+                      <img
+                        src={user.profilePic}
+                        alt={user.fullName ?? user.email}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      initials
+                    )}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-ink">
+                      {user.fullName || user.email}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-ink-3">
+                      {user.role === "USER"
+                        ? "Kandidat"
+                        : user.role === "ADMIN"
+                          ? "Admin Perusahaan"
+                          : "Developer"}
+                    </p>
+                  </div>
+                </div>
+
+                <Link
+                  to={getRoleHomePath(user.role)}
+                  onClick={closeMenu}
+                  className="block rounded-xl border border-line px-3 py-3 text-center text-sm font-semibold text-ink"
+                >
+                  Dashboard
+                </Link>
+
+                {profilePath && (
+                  <Link
+                    to={profilePath}
+                    onClick={closeMenu}
+                    className="block rounded-xl border border-line px-3 py-3 text-center text-sm font-semibold text-ink"
+                  >
+                    Profil Saya
+                  </Link>
+                )}
 
                 <button
                   type="button"

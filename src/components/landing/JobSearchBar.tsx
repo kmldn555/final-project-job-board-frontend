@@ -1,6 +1,7 @@
 import type { FormEvent } from "react";
-import { ArrowRight, LayoutGrid, MapPin, Search } from "lucide-react";
+import { ArrowRight, LayoutGrid, LocateFixed, LoaderCircle, Search } from "lucide-react";
 import { popularSearches } from "../../data/landingMockData";
+import CityCombobox from "../location/CityCombobox";
 import type { JobCategory, JobSearchQuery } from "../../types/landing";
 
 interface JobSearchBarProps {
@@ -8,6 +9,8 @@ interface JobSearchBarProps {
   categories: JobCategory[];
   onQueryChange: (query: JobSearchQuery) => void;
   onSearch: (query: JobSearchQuery) => void;
+  onUseMyLocation?: () => void;
+  isLocating?: boolean;
 }
 
 export default function JobSearchBar({
@@ -15,6 +18,8 @@ export default function JobSearchBar({
   categories,
   onQueryChange,
   onSearch,
+  onUseMyLocation,
+  isLocating = false,
 }: JobSearchBarProps) {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -32,7 +37,7 @@ export default function JobSearchBar({
   };
 
   return (
-    <div className="mx-auto w-full max-w-3xl">
+    <div className="mx-auto w-full max-w-4xl">
       <form
         onSubmit={handleSubmit}
         className="flex flex-col gap-2 rounded-2xl border border-line bg-sheet p-3 shadow-xl shadow-ink/10 sm:flex-row sm:items-center"
@@ -53,19 +58,42 @@ export default function JobSearchBar({
 
         <div className="hidden h-8 w-px bg-line sm:block" aria-hidden="true" />
 
-        <label className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-3 py-2 transition focus-within:bg-paper">
-          <MapPin className="h-5 w-5 shrink-0 text-ink-3" aria-hidden="true" />
-          <span className="sr-only">Job location</span>
-          <input
-            type="text"
-            value={query.location}
-            onChange={(event) =>
-              onQueryChange({ ...query, location: event.target.value })
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <CityCombobox
+            value={null}
+            onSelect={(city) =>
+              onQueryChange({ ...query, location: city.shortName })
             }
-            placeholder="City or remote"
-            className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-ink-3"
+            placeholder={query.location || "Kota atau remote"}
+            buttonClassName="border-0 bg-transparent px-3 py-2 hover:border-0 hover:bg-paper"
+            className="min-w-0 flex-1"
           />
-        </label>
+          {onUseMyLocation && (
+            <button
+              type="button"
+              onClick={onUseMyLocation}
+              disabled={isLocating}
+              title="Gunakan lokasi saya"
+              aria-label="Gunakan lokasi saya"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-3 transition hover:bg-accent-soft hover:text-accent-ink disabled:cursor-wait disabled:opacity-60"
+            >
+              {isLocating ? (
+                <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <LocateFixed className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          )}
+          {query.location && (
+            <button
+              type="button"
+              onClick={() => onQueryChange({ ...query, location: "" })}
+              className="shrink-0 text-xs font-semibold text-ink-3 underline underline-offset-2 hover:text-ink"
+            >
+              Hapus
+            </button>
+          )}
+        </div>
 
         <div className="hidden h-8 w-px bg-line sm:block" aria-hidden="true" />
 

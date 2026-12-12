@@ -1,19 +1,23 @@
 import { RotateCcw } from "lucide-react";
+import type { ReactNode } from "react";
 import {
   EMPLOYMENT_TYPES,
   POSTED_WITHIN_OPTIONS,
   WORK_MODES,
   type JobListingFilters,
 } from "../../lib/jobListing";
+import { RADIUS_OPTIONS } from "../../lib/geo";
 import type { JobCategory } from "../../types/landing";
 
 interface FilterPanelProps {
   filters: JobListingFilters;
   categories: JobCategory[];
-  locations: string[];
   activeFilterCount: number;
   onChange: (patch: Partial<JobListingFilters>) => void;
   onClear: () => void;
+  /** Kontrol lokasi (GPS + pilih kota) yang dipakai bersama. */
+  locationControl: ReactNode;
+  locationMode: "nearby" | "city" | null;
 }
 
 const labelClass =
@@ -25,10 +29,11 @@ const selectClass =
 export default function FilterPanel({
   filters,
   categories,
-  locations,
   activeFilterCount,
   onChange,
   onClear,
+  locationControl,
+  locationMode,
 }: FilterPanelProps) {
   return (
     <div className="rounded-2xl border border-line bg-sheet p-5 shadow-sm">
@@ -58,21 +63,26 @@ export default function FilterPanel({
           </select>
         </label>
 
-        <label className={labelClass}>
-          Location
-          <select
-            value={filters.location}
-            onChange={(event) => onChange({ location: event.target.value })}
-            className={selectClass}
-          >
-            <option value="">All locations</option>
-            {locations.map((location) => (
-              <option key={location} value={location}>
-                {location}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div>{locationControl}</div>
+
+        {locationMode === "nearby" && (
+          <label className={labelClass}>
+            Radius
+            <select
+              value={filters.radiusKm}
+              onChange={(event) =>
+                onChange({ radiusKm: Number(event.target.value) })
+              }
+              className={selectClass}
+            >
+              {RADIUS_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
 
         <label className={labelClass}>
           Employment type

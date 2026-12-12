@@ -1,16 +1,22 @@
 import { Link } from "react-router";
 import { Clock, MapPin } from "lucide-react";
 import type { Job } from "../../types/landing";
+import { formatDistanceKm, type Coordinates } from "../../lib/geo";
+import { jobDistanceKm } from "../../lib/jobListing";
 
 interface JobListingCardProps {
   job: Job;
   categoryName: string;
+  /** Bila diisi, kartu menampilkan perkiraan jarak ke lokasi user. */
+  coords?: Coordinates | null;
 }
 
 export default function JobListingCard({
   job,
   categoryName,
+  coords = null,
 }: JobListingCardProps) {
+  const distanceKm = jobDistanceKm(job, coords);
   return (
     <article className="group rounded-2xl border border-line bg-sheet p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-accent hover:shadow-lg sm:p-6">
       <Link
@@ -58,6 +64,11 @@ export default function JobListingCard({
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
                 {job.location}
+                {distanceKm !== null && (
+                  <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-ink">
+                    {formatDistanceKm(distanceKm)}
+                  </span>
+                )}
               </span>
             </div>
           </div>
