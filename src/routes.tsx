@@ -28,6 +28,7 @@ import { JobListPage } from "./pages/admin-dashboard/JobListPage";
 import { AdminDashboardPage } from "./pages/admin-dashboard/AdminDashboardPage";
 import { PreTestBuilderPage } from "./pages/admin-dashboard/PreTestBuilderPage";
 import { ApplicantPreTestPage } from "./pages/admin-dashboard/ApplicantPreTestPage";
+import { AdminJobDetailPage } from "./pages/admin-dashboard/AdminJobDetailPage";
 
 export const router = createBrowserRouter([
   {
@@ -112,10 +113,6 @@ export const router = createBrowserRouter([
         element: <JobListPage />,
       },
       {
-        path: "jobs/:jobId",
-        element: <JobDetailPage />,
-      },
-      {
         path: "analytics",
         element: <AdminDashboardPage />,
       },
@@ -126,6 +123,10 @@ export const router = createBrowserRouter([
       {
         path: "jobs/:jobId/pre-test",
         element: <PreTestBuilderPage />,
+      },
+      {
+        path: "jobs/:jobId",
+        element: <AdminJobDetailPage />,
       },
     ],
   },
