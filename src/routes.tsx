@@ -7,21 +7,21 @@ import Home from "./pages/HomePage";
 import JobDetailPage from "./pages/JobDetailPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
-import AssessmentListPage from "./pages/skill_assessment/developer/AssessmentListPage";
-import CreateAssessmentPage from "./pages/skill_assessment/developer/CreateAssessmentPage";
-import EditAssessmentPage from "./pages/skill_assessment/developer/EditAssessmentPage";
-import CertificateVerificationPage from "./pages/skill_assessment/public/CertificateVerificationPage";
-import AssessmentDetailPage from "./pages/skill_assessment/user/AssessmentDetailPage";
-import AssessmentHistory from "./pages/skill_assessment/user/AssessmentHistoryPage";
-import AssessmentListingPage from "./pages/skill_assessment/user/AssessmentListPage";
-import AssessmentResultPage from "./pages/skill_assessment/user/AssessmentResultPage";
-import AssessmentWorkspacePage from "./pages/skill_assessment/user/AssessmentWorkspacePage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
+import AssessmentListPage from "./skill_assessment/pages/developer/AssessmentListPage";
+import CreateAssessmentPage from "./skill_assessment/pages/developer/CreateAssessmentPage";
+import EditAssessmentPage from "./skill_assessment/pages/developer/EditAssessmentPage";
+import CertificateVerificationPage from "./skill_assessment/pages/public/CertificateVerificationPage";
+import AssessmentDetailPage from "./skill_assessment/pages/user/AssessmentDetailPage";
+import AssessmentHistory from "./skill_assessment/pages/user/AssessmentHistoryPage";
+import AssessmentListingPage from "./skill_assessment/pages/user/AssessmentListPage";
+import AssessmentResultPage from "./skill_assessment/pages/user/AssessmentResultPage";
+import AssessmentWorkspacePage from "./skill_assessment/pages/user/AssessmentWorkspacePage";
 import VerifyEmailPage from "./pages/VerifyEmailPage";
 import { UserLayout } from "./components/layout/UserLayout";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import UserDashboardPage from "./pages/UserDashboardPage";
 import ProfilePage from "./pages/ProfilePage";
-import ResetPasswordPage from "./pages/ResetPasswordPage";
 import AppShell from "./components/layout/AppShell";
 import CompanyProfilePage from "./pages/CompanyProfilePage";
 import { JobListPage } from "./pages/admin-dashboard/JobListPage";
@@ -165,7 +165,7 @@ export const router = createBrowserRouter([
     ),
   },
   {
-    path: "/edit-assessment",
+    path: "/edit-assessment/:id",
     element: (
       <ProtectedRoute allowedRoles={["DEVELOPER"]}>
         <EditAssessmentPage />

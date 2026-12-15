@@ -1,4 +1,15 @@
 import {
+  useAssessmentDetail,
+  useUpdateAssessment,
+} from "@/skill_assessment/hooks/useSkillAssessments";
+import {
+  editAssessmentSchema,
+  publishEditAssessmentSchema,
+  type EditAssessmentFormData,
+} from "@/skill_assessment/schemas/editAssessmentSchema";
+import type { UpdateAssessmentRequest } from "@/skill_assessment/types/skillAssessmentTypes";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
   Award,
   Brain,
   Check,
@@ -11,111 +22,77 @@ import {
   Info,
   Medal,
   Plus,
-  Save,
   Target,
   Text,
   Trash2,
   Upload,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useFieldArray, useForm, type Resolver } from "react-hook-form";
+import { useNavigate, useParams } from "react-router";
+import { toast } from "sonner";
 
 type AnswerOption = "A" | "B" | "C";
 
-type AssessmentQuestion = {
-  id: number;
-  questionText: string;
-  options: Record<AnswerOption, string>;
-  correctAnswer: AnswerOption | "";
-};
-
-type AssessmentStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
-
-type AssessmentData = {
-  title: string;
-  description: string;
-  skillName: string;
-  badgeName: string;
-  badgeFileName: string;
-  status: AssessmentStatus;
-  questions: AssessmentQuestion[];
-};
-
-const initialAssessment: AssessmentData = {
-  title: "Frontend Development Fundamentals",
-  description:
-    "Evaluate fundamental frontend development knowledge, including HTML, CSS, JavaScript, and React basics.",
-  skillName: "Frontend Development",
-  badgeName: "Frontend Explorer",
-  badgeFileName: "frontend-badge.svg",
-  status: "PUBLISHED",
-  questions: [
-    {
-      id: 1,
-      questionText: "What is the primary purpose of HTML?",
-      options: {
-        A: "To structure content on a web page",
-        B: "To manage database connections",
-        C: "To handle server-side authentication",
-      },
-      correctAnswer: "A",
-    },
-    {
-      id: 2,
-      questionText: "Which CSS property controls the text color?",
-      options: {
-        A: "font-style",
-        B: "color",
-        C: "background-color",
-      },
-      correctAnswer: "B",
-    },
-    {
-      id: 3,
-      questionText: "Which keyword declares a block-scoped variable?",
-      options: {
-        A: "var",
-        B: "const",
-        C: "Both let and const",
-      },
-      correctAnswer: "C",
-    },
-  ],
-};
-
-const createEmptyQuestion = (id: number): AssessmentQuestion => ({
-  id,
-  questionText: "",
-  options: {
-    A: "",
-    B: "",
-    C: "",
-  },
-  correctAnswer: "",
-});
+type AssessmentStatus = "DRAFT" | "PUBLISHED";
 
 export default function EditAssessmentPage() {
-  const [title, setTitle] = useState(initialAssessment.title);
-  const [description, setDescription] = useState(initialAssessment.description);
-  const [skillName, setSkillName] = useState(initialAssessment.skillName);
+  const { id } = useParams<{ id: string }>();
 
-  const [badgeName, setBadgeName] = useState(initialAssessment.badgeName);
-  const [badgeFile, setBadgeFile] = useState<File | null>(null);
-  const [existingBadgeFileName, setExistingBadgeFileName] = useState(
-    initialAssessment.badgeFileName,
-  );
+  const navigate = useNavigate();
 
-  const [questions, setQuestions] = useState<AssessmentQuestion[]>(
-    initialAssessment.questions,
-  );
+  const {
+    data: assessment,
+    isLoading,
+    isError,
+  } = useAssessmentDetail(id ?? "");
 
-  const [expandedQuestions, setExpandedQuestions] = useState<number[]>([1]);
+  const updateAssessmentMutation = useUpdateAssessment();
 
-  const [assessmentStatus, setAssessmentStatus] = useState<AssessmentStatus>(
-    initialAssessment.status,
-  );
+  const activeSchemaRef = useRef<
+    typeof editAssessmentSchema | typeof publishEditAssessmentSchema
+  >(editAssessmentSchema);
 
-  // Badge Upload
+  const dynamicResolver: Resolver<EditAssessmentFormData> = (
+    values,
+    context,
+    options,
+  ) => {
+    return zodResolver(activeSchemaRef.current)(values, context, options);
+  };
+
+  const {
+    register,
+    control,
+    handleSubmit,
+    watch,
+    setValue,
+    reset,
+    formState: { errors },
+  } = useForm<EditAssessmentFormData>({
+    resolver: dynamicResolver,
+    defaultValues: {
+      title: "",
+      description: "",
+      skillName: "",
+      badgeName: "",
+      badgeFile: null,
+      existingBadgeIconUrl: null,
+      removeBadge: false,
+      questions: [],
+    },
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "questions",
+    keyName: "fieldId",
+  });
+
+  const badgeFile = watch("badgeFile");
+  const existingBadgeIconUrl = watch("existingBadgeIconUrl");
+
   const handleBadgeUpload = (file?: File) => {
     if (!file) return;
 
@@ -131,133 +108,188 @@ export default function EditAssessmentPage() {
       return;
     }
 
-    setBadgeFile(file);
-    setExistingBadgeFileName("");
+    setValue("badgeFile", file, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+
+    setValue("removeBadge", false, {
+      shouldDirty: true,
+    });
   };
 
+  const watchedQuestions = watch("questions") ?? [];
+
+  const [expandedQuestions, setExpandedQuestions] = useState<string[]>([]);
+
+  const [assessmentStatus, setAssessmentStatus] =
+    useState<AssessmentStatus>("DRAFT");
+
+  useEffect(() => {
+    if (!assessment) return;
+
+    reset({
+      title: assessment.title,
+      description: assessment.description,
+      skillName: assessment.skillName,
+      badgeName: assessment.badgeName ?? "",
+      badgeFile: null,
+      existingBadgeIconUrl: assessment.badgeIconUrl,
+      removeBadge: false,
+
+      questions: assessment.assessmentQuestions.map((question) => ({
+        id: question.id,
+        questionText: question.questionText,
+
+        options: {
+          A: {
+            id: question.assessmentOptions.find(
+              (option) => option.label === "A",
+            )?.id,
+            optionText:
+              question.assessmentOptions.find((option) => option.label === "A")
+                ?.optionText ?? "",
+          },
+          B: {
+            id: question.assessmentOptions.find(
+              (option) => option.label === "B",
+            )?.id,
+            optionText:
+              question.assessmentOptions.find((option) => option.label === "B")
+                ?.optionText ?? "",
+          },
+          C: {
+            id: question.assessmentOptions.find(
+              (option) => option.label === "C",
+            )?.id,
+            optionText:
+              question.assessmentOptions.find((option) => option.label === "C")
+                ?.optionText ?? "",
+          },
+        },
+
+        correctAnswer:
+          question.assessmentOptions.find((option) => option.isCorrect)
+            ?.label ?? "",
+      })),
+    });
+
+    setExpandedQuestions([]);
+
+    setAssessmentStatus(assessment.status);
+  }, [assessment, reset]);
+
   // Question Completion
-  const isQuestionComplete = (question: AssessmentQuestion) => {
+  const isQuestionComplete = (
+    question: EditAssessmentFormData["questions"][number],
+  ) => {
     return (
       question.questionText.trim() !== "" &&
-      question.options.A.trim() !== "" &&
-      question.options.B.trim() !== "" &&
-      question.options.C.trim() !== "" &&
+      question.options.A.optionText.trim() !== "" &&
+      question.options.B.optionText.trim() !== "" &&
+      question.options.C.optionText.trim() !== "" &&
       question.correctAnswer !== ""
     );
   };
 
-  const completedQuestions = questions.filter(isQuestionComplete).length;
+  const completedQuestions = watchedQuestions.filter(isQuestionComplete).length;
 
   // Add Question
   const handleAddQuestion = () => {
-    if (questions.length >= 25) return;
+    if (fields.length >= 25) return;
 
-    const newId = Date.now();
-
-    setQuestions((prev) => [...prev, createEmptyQuestion(newId)]);
-
-    setExpandedQuestions((prev) => [...prev, newId]);
-  };
-
-  // Update Question
-  const updateQuestion = (
-    id: number,
-    field: "questionText" | "correctAnswer",
-    value: string,
-  ) => {
-    setQuestions((prev) =>
-      prev.map((question) =>
-        question.id === id ? { ...question, [field]: value } : question,
-      ),
-    );
-  };
-
-  // Update Answer Option
-  const updateOption = (id: number, option: AnswerOption, value: string) => {
-    setQuestions((prev) =>
-      prev.map((question) =>
-        question.id === id
-          ? {
-              ...question,
-              options: {
-                ...question.options,
-                [option]: value,
-              },
-            }
-          : question,
-      ),
-    );
+    append({
+      id: "",
+      questionText: "",
+      options: {
+        A: { optionText: "" },
+        B: { optionText: "" },
+        C: { optionText: "" },
+      },
+      correctAnswer: "",
+    });
   };
 
   // Delete Question
-  const handleDeleteQuestion = (id: number) => {
-    setQuestions((prev) => prev.filter((question) => question.id !== id));
-
-    setExpandedQuestions((prev) =>
-      prev.filter((questionId) => questionId !== id),
-    );
+  const handleDeleteQuestion = (index: number) => {
+    remove(index);
   };
 
   // Toggle Question
-  const toggleQuestion = (id: number) => {
+  const toggleQuestion = (fieldId: string) => {
     setExpandedQuestions((prev) =>
-      prev.includes(id)
-        ? prev.filter((questionId) => questionId !== id)
-        : [...prev, id],
+      prev.includes(fieldId)
+        ? prev.filter((id) => id !== fieldId)
+        : [...prev, fieldId],
     );
   };
 
-  // Form Data
-  const getFormData = () => ({
-    title,
-    description,
-    skillName,
-    badgeName,
-    badgeFile,
-    existingBadgeFileName,
-    questions,
-  });
-
   // Save Changes
   const handleSaveChanges = () => {
-    console.log({
-      ...getFormData(),
-      status: assessmentStatus,
-    });
+    activeSchemaRef.current =
+      assessmentStatus === "PUBLISHED"
+        ? publishEditAssessmentSchema
+        : editAssessmentSchema;
 
-    alert("Assessment changes saved!");
+    handleSubmit((formData) => {
+      if (!id) return;
+
+      const { existingBadgeIconUrl, ...formValues } = formData;
+
+      const data: UpdateAssessmentRequest = {
+        ...formValues,
+        status: assessmentStatus,
+        questions: formValues.questions.map(({ id, ...question }) => ({
+          ...question,
+          ...(id ? { id } : {}),
+        })),
+      };
+
+      updateAssessmentMutation.mutate({
+        id,
+        data,
+      });
+    })();
   };
 
   // Update & Publish
   const handlePublish = () => {
-    const basicInfoComplete =
-      title.trim() !== "" &&
-      skillName.trim() !== "" &&
-      badgeName.trim() !== "" &&
-      (badgeFile !== null || existingBadgeFileName !== "");
+    activeSchemaRef.current = publishEditAssessmentSchema;
 
-    const questionsComplete =
-      questions.length === 25 && questions.every(isQuestionComplete);
+    handleSubmit((formData) => {
+      if (!id) return;
 
-    if (!basicInfoComplete) {
-      alert("Please complete all required information.");
-      return;
-    }
+      const { existingBadgeIconUrl, ...formValues } = formData;
 
-    if (!questionsComplete) {
-      alert("Please complete all 25 questions.");
-      return;
-    }
+      const data: UpdateAssessmentRequest = {
+        ...formValues,
+        status: "PUBLISHED",
+        questions: formValues.questions.map(({ id, ...question }) => ({
+          ...question,
+          ...(id ? { id } : {}),
+        })),
+      };
 
-    setAssessmentStatus("PUBLISHED");
-
-    console.log({
-      ...getFormData(),
-      status: "PUBLISHED",
-    });
-
-    alert("Assessment updated and published!");
+      updateAssessmentMutation.mutate({
+        id,
+        data,
+      });
+    })();
   };
+
+  // Cancel
+  const handleCancel = () => {
+    navigate("/list-assessment");
+    toast.info("Changes discarded.");
+  };
+
+  if (isLoading) {
+    return <div className="p-8">Loading assessment...</div>;
+  }
+
+  if (isError || !assessment) {
+    return <div className="p-8">Failed to load assessment.</div>;
+  }
 
   return (
     <main className="min-w-0 bg-paper p-4 sm:p-6 lg:p-8">
@@ -308,11 +340,15 @@ export default function EditAssessmentPage() {
                   <input
                     id="assessment-title"
                     type="text"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
+                    {...register("title")}
                     placeholder="e.g. Frontend Development Fundamentals"
                     className="w-full rounded-xl border border-line bg-sheet px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
                   />
+                  {errors.title && (
+                    <p className="mt-1 text-xs text-red-500">
+                      {errors.title.message}
+                    </p>
+                  )}
                 </div>
 
                 {/* Description */}
@@ -328,11 +364,15 @@ export default function EditAssessmentPage() {
                   <textarea
                     id="assessment-description"
                     rows={4}
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
+                    {...register("description")}
                     placeholder="Describe what users will learn or demonstrate through this assessment..."
                     className="w-full resize-y rounded-xl border border-line bg-sheet px-4 py-3 text-sm leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
                   />
+                  {errors.description && (
+                    <p className="mt-1 text-xs text-red-500">
+                      {errors.description.message}
+                    </p>
+                  )}
                 </div>
 
                 {/* Skill Name */}
@@ -348,11 +388,15 @@ export default function EditAssessmentPage() {
                   <input
                     id="assessment-skill-name"
                     type="text"
-                    value={skillName}
-                    onChange={(e) => setSkillName(e.target.value)}
+                    {...register("skillName")}
                     placeholder="e.g. React.js"
                     className="w-full rounded-xl border border-line bg-sheet px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
                   />
+                  {errors.skillName && (
+                    <p className="mt-1 text-xs text-red-500">
+                      {errors.skillName.message}
+                    </p>
+                  )}
                 </div>
               </div>
             </section>
@@ -389,11 +433,15 @@ export default function EditAssessmentPage() {
                   <input
                     id="badge-name"
                     type="text"
-                    value={badgeName}
-                    onChange={(e) => setBadgeName(e.target.value)}
+                    {...register("badgeName")}
                     placeholder="e.g. Basic React"
                     className="w-full rounded-xl border border-line bg-sheet px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
                   />
+                  {errors.badgeName && (
+                    <p className="mt-1 text-xs text-red-500">
+                      {errors.badgeName.message}
+                    </p>
+                  )}
                 </div>
 
                 {/* Badge Icon */}
@@ -404,7 +452,7 @@ export default function EditAssessmentPage() {
                   </label>
 
                   <div>
-                    {!badgeFile && !existingBadgeFileName && (
+                    {!badgeFile && !existingBadgeIconUrl && (
                       <label
                         htmlFor="badge-upload"
                         className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-line bg-paper px-5 py-8 text-center transition-colors hover:border-accent hover:bg-accent-soft/30"
@@ -422,11 +470,11 @@ export default function EditAssessmentPage() {
                     )}
 
                     {/* Existing Badge File */}
-                    {existingBadgeFileName && !badgeFile && (
+                    {existingBadgeIconUrl && !badgeFile && (
                       <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-paper p-3">
                         <div className="min-w-0">
                           <p className="truncate text-sm font-medium text-ink">
-                            {existingBadgeFileName}
+                            {existingBadgeIconUrl}
                           </p>
 
                           <p className="mt-1 text-xs text-ink-3">
@@ -436,7 +484,16 @@ export default function EditAssessmentPage() {
 
                         <button
                           type="button"
-                          onClick={() => setExistingBadgeFileName("")}
+                          onClick={() => {
+                            setValue("existingBadgeIconUrl", null, {
+                              shouldDirty: true,
+                              shouldValidate: true,
+                            });
+
+                            setValue("removeBadge", true, {
+                              shouldDirty: true,
+                            });
+                          }}
                           className="shrink-0 rounded-lg p-2 text-ink-3 transition-colors hover:bg-accent-soft hover:text-accent-ink"
                           title="Remove file"
                         >
@@ -461,8 +518,10 @@ export default function EditAssessmentPage() {
                         <button
                           type="button"
                           onClick={() => {
-                            setBadgeFile(null);
-                            setExistingBadgeFileName("");
+                            setValue("badgeFile", null, {
+                              shouldDirty: true,
+                              shouldValidate: true,
+                            });
                           }}
                           className="shrink-0 rounded-lg p-2 text-ink-3 transition-colors hover:bg-accent-soft hover:text-accent-ink"
                           title="Remove uploaded file"
@@ -482,6 +541,11 @@ export default function EditAssessmentPage() {
                         e.target.value = "";
                       }}
                     />
+                    {errors.badgeFile && (
+                      <p className="mt-1 text-xs text-red-500">
+                        {errors.badgeFile.message}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -570,7 +634,7 @@ export default function EditAssessmentPage() {
 
                 <div className="flex items-center gap-2">
                   <div className="rounded-lg bg-accent-soft px-3 py-2 text-xs font-bold text-accent-ink">
-                    {questions.length} / 25 Questions
+                    {fields.length} / 25 Questions
                   </div>
 
                   <div className="rounded-lg bg-paper px-3 py-2 text-xs font-medium text-ink-3">
@@ -581,21 +645,24 @@ export default function EditAssessmentPage() {
 
               {/* Question Cards */}
               <div className="space-y-3">
-                {questions.map((question, index) => {
-                  const isExpanded = expandedQuestions.includes(question.id);
+                {fields.map((question, index) => {
+                  const currentQuestion = watchedQuestions[index];
 
-                  const isComplete = isQuestionComplete(question);
+                  const isExpanded = expandedQuestions.includes(
+                    question.fieldId,
+                  );
+                  const isComplete = isQuestionComplete(currentQuestion);
 
                   return (
                     <div
-                      key={question.id}
+                      key={question.fieldId}
                       className="overflow-hidden rounded-xl border border-line bg-sheet transition-colors hover:border-accent/50"
                     >
                       {/* Question Header */}
                       <div className="flex items-center gap-3 bg-paper p-4">
                         <button
                           type="button"
-                          onClick={() => toggleQuestion(question.id)}
+                          onClick={() => toggleQuestion(question.fieldId)}
                           className="flex min-w-0 flex-1 items-center gap-3 text-left"
                         >
                           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-sheet text-sm font-bold text-ink">
@@ -604,7 +671,7 @@ export default function EditAssessmentPage() {
 
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-semibold text-ink">
-                              {question.questionText.trim() ||
+                              {watchedQuestions[index].questionText.trim() ||
                                 `Question ${index + 1}`}
                             </p>
 
@@ -637,7 +704,7 @@ export default function EditAssessmentPage() {
 
                         <button
                           type="button"
-                          onClick={() => handleDeleteQuestion(question.id)}
+                          onClick={() => handleDeleteQuestion(index)}
                           className="shrink-0 rounded-lg p-2 text-ink-3 transition-colors hover:bg-red-500/10 hover:text-red-500"
                           title="Delete question"
                         >
@@ -656,17 +723,15 @@ export default function EditAssessmentPage() {
 
                             <textarea
                               rows={3}
-                              value={question.questionText}
-                              onChange={(e) =>
-                                updateQuestion(
-                                  question.id,
-                                  "questionText",
-                                  e.target.value,
-                                )
-                              }
+                              {...register(`questions.${index}.questionText`)}
                               placeholder="Enter your question..."
                               className="w-full resize-y rounded-xl border border-line bg-sheet px-4 py-3 text-sm leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
                             />
+                            {errors.questions?.[index]?.questionText && (
+                              <p className="mt-1 text-xs text-red-500">
+                                {errors.questions[index]?.questionText?.message}
+                              </p>
+                            )}
                           </div>
 
                           {/* Answer Options */}
@@ -678,31 +743,36 @@ export default function EditAssessmentPage() {
                             <div className="space-y-3">
                               {(["A", "B", "C"] as AnswerOption[]).map(
                                 (option) => (
-                                  <div
-                                    key={option}
-                                    className="flex items-center gap-3"
-                                  >
-                                    <label
-                                      htmlFor={`option-${question.id}-${option}`}
-                                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-sm font-bold text-accent-ink"
-                                    >
-                                      {option}
-                                    </label>
+                                  <div key={option} className="space-y-1">
+                                    <div className="flex items-center gap-3">
+                                      <label
+                                        htmlFor={`option-${question.fieldId}-${option}`}
+                                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-sm font-bold text-accent-ink"
+                                      >
+                                        {option}
+                                      </label>
 
-                                    <input
-                                      id={`option-${question.id}-${option}`}
-                                      type="text"
-                                      value={question.options[option]}
-                                      onChange={(e) =>
-                                        updateOption(
-                                          question.id,
-                                          option,
-                                          e.target.value,
-                                        )
-                                      }
-                                      placeholder={`Enter answer option ${option}`}
-                                      className="min-w-0 flex-1 rounded-xl border border-line bg-sheet px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
-                                    />
+                                      <input
+                                        id={`option-${question.fieldId}-${option}`}
+                                        type="text"
+                                        {...register(
+                                          `questions.${index}.options.${option}.optionText`,
+                                        )}
+                                        placeholder={`Enter answer option ${option}`}
+                                        className="min-w-0 flex-1 rounded-xl border border-line bg-sheet px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
+                                      />
+                                    </div>
+                                    {errors.questions?.[index]?.options?.[
+                                      option
+                                    ]?.optionText && (
+                                      <p className="ml-12 text-xs text-red-500">
+                                        {
+                                          errors.questions[index]?.options?.[
+                                            option
+                                          ]?.optionText?.message
+                                        }
+                                      </p>
+                                    )}
                                   </div>
                                 ),
                               )}
@@ -721,33 +791,32 @@ export default function EditAssessmentPage() {
                                   <label
                                     key={option}
                                     className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-medium transition-colors ${
-                                      question.correctAnswer === option
+                                      currentQuestion.correctAnswer === option
                                         ? "border-accent bg-accent-soft text-accent-ink"
                                         : "border-line bg-sheet text-ink-2 hover:bg-paper"
                                     }`}
                                   >
                                     <input
                                       type="radio"
-                                      name={`correct-answer-${question.id}`}
                                       value={option}
-                                      checked={
-                                        question.correctAnswer === option
-                                      }
-                                      onChange={() =>
-                                        updateQuestion(
-                                          question.id,
-                                          "correctAnswer",
-                                          option,
-                                        )
-                                      }
+                                      {...register(
+                                        `questions.${index}.correctAnswer`,
+                                      )}
                                       className="sr-only"
                                     />
-
                                     {option}
                                   </label>
                                 ),
                               )}
                             </div>
+                            {errors.questions?.[index]?.correctAnswer && (
+                              <p className="mt-1 text-xs text-red-500">
+                                {
+                                  errors.questions[index]?.correctAnswer
+                                    ?.message
+                                }
+                              </p>
+                            )}
                           </div>
                         </div>
                       )}
@@ -756,16 +825,22 @@ export default function EditAssessmentPage() {
                 })}
               </div>
 
+              {(errors.questions?.message ||
+                errors.questions?.root?.message) && (
+                <p className="mt-2 text-xs text-red-500">
+                  {errors.questions?.message || errors.questions?.root?.message}
+                </p>
+              )}
               {/* Add Question */}
               <button
                 type="button"
                 onClick={handleAddQuestion}
-                disabled={questions.length >= 25}
+                disabled={fields.length >= 25}
                 className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-sheet px-4 py-3 text-sm font-semibold text-ink-2 transition-colors hover:border-accent hover:bg-accent-soft/30 hover:text-accent-ink disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Plus size={17} />
 
-                {questions.length >= 25
+                {fields.length >= 25
                   ? "Maximum 25 Questions Reached"
                   : "Add Question"}
               </button>
@@ -788,30 +863,40 @@ export default function EditAssessmentPage() {
             {/* Cancel */}
             <button
               type="button"
+              onClick={handleCancel}
               className="w-full rounded-xl border border-line bg-sheet px-5 py-3 text-sm font-semibold text-ink-2 transition-colors hover:bg-paper sm:w-auto"
             >
               Cancel
             </button>
 
-            {/* Save Changes */}
-            <button
-              type="button"
-              onClick={handleSaveChanges}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-sheet px-5 py-3 text-sm font-semibold text-ink-2 transition-colors hover:bg-paper sm:w-auto"
-            >
-              <Save size={16} />
-              Save Changes
-            </button>
+            {/* Save Changes, Update, & Publish */}
+            {assessmentStatus === "DRAFT" ? (
+              <>
+                <button
+                  type="button"
+                  onClick={handleSaveChanges}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-sheet px-5 py-3 text-sm font-semibold text-ink-2 transition-colors hover:bg-paper sm:w-auto"
+                >
+                  Save Changes
+                </button>
 
-            {/* Update & Publish */}
-            <button
-              type="button"
-              onClick={handlePublish}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-bold text-ink shadow-sm transition-colors hover:bg-accent/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-auto"
-            >
-              <Check size={16} />
-              Update & Publish
-            </button>
+                <button
+                  type="button"
+                  onClick={handlePublish}
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-accent bg-accent px-4 py-3 text-sm font-semibold text-ink shadow-sm transition-all duration-200 hover:bg-accent/80 hover:shadow-md active:scale-[0.98]"
+                >
+                  Update & Publish
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={handleSaveChanges}
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-accent bg-accent px-4 py-3 text-sm font-semibold text-ink shadow-sm transition-all duration-200 hover:bg-accent/80 hover:shadow-md active:scale-[0.98]"
+              >
+                Update Assessment
+              </button>
+            )}
           </div>
         </div>
       </div>

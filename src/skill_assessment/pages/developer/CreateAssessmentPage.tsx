@@ -1,3 +1,10 @@
+import { useCreateAssessment } from "@/skill_assessment/hooks/useSkillAssessments";
+import {
+  assessmentSchema,
+  publishAssessmentSchema,
+  type AssessmentFormData,
+} from "@/skill_assessment/schemas/skillAssessmentSchema";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Award,
   Brain,
@@ -19,37 +26,68 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
+import { useFieldArray, useForm } from "react-hook-form";
+import { useNavigate } from "react-router";
+import { toast } from "sonner";
 
 type AnswerOption = "A" | "B" | "C";
 
-type AssessmentQuestion = {
-  id: number;
-  questionText: string;
-  options: Record<AnswerOption, string>;
-  correctAnswer: AnswerOption | "";
+type AssessmentQuestion = AssessmentFormData["questions"][number];
+
+const transformQuestions = (questions: AssessmentQuestion[]) => {
+  return questions.map((question) => ({
+    questionText: question.questionText,
+    options: {
+      A: question.options.A,
+      B: question.options.B,
+      C: question.options.C,
+    },
+    correctAnswer: question.correctAnswer,
+  }));
 };
 
-const createEmptyQuestion = (id: number): AssessmentQuestion => ({
-  id,
-  questionText: "",
-  options: {
-    A: "",
-    B: "",
-    C: "",
-  },
-  correctAnswer: "",
-});
-
 export default function CreateAssessmentPage() {
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [skillName, setSkillName] = useState("");
+  const {
+    register,
+    control,
+    handleSubmit,
+    setValue,
+    getValues,
+    watch,
+    setError,
+    clearErrors,
+    formState: { errors },
+  } = useForm<AssessmentFormData>({
+    resolver: zodResolver(assessmentSchema),
+    defaultValues: {
+      title: "",
+      description: "",
+      skillName: "",
+      badgeName: "",
+      badgeFile: null,
+      questions: [],
+    },
+  });
 
-  const [badgeName, setBadgeName] = useState("");
-  const [badgeFile, setBadgeFile] = useState<File | null>(null);
+  const { mutate: createAssessment, isPending } = useCreateAssessment();
 
-  const [questions, setQuestions] = useState<AssessmentQuestion[]>([]);
-  const [expandedQuestions, setExpandedQuestions] = useState<number[]>([]);
+  const navigate = useNavigate();
+
+  // Cancel
+  const handleCancel = () => {
+    navigate("/list-assessment");
+    toast.info("Changes discarded.");
+  };
+
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "questions",
+  });
+
+  const [expandedQuestions, setExpandedQuestions] = useState<string[]>([]);
+
+  const badgeFile = watch("badgeFile");
+  const questions = watch("questions");
 
   // Badge Upload
   const handleBadgeUpload = (file?: File) => {
@@ -67,7 +105,10 @@ export default function CreateAssessmentPage() {
       return;
     }
 
-    setBadgeFile(file);
+    setValue("badgeFile", file, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
   };
 
   // Question Completion
@@ -83,55 +124,30 @@ export default function CreateAssessmentPage() {
 
   // Add Question
   const handleAddQuestion = () => {
-    if (questions.length >= 25) return;
+    if (fields.length >= 25) return;
 
-    const newId = Date.now();
+    append({
+      questionText: "",
+      options: {
+        A: "",
+        B: "",
+        C: "",
+      },
+      correctAnswer: "",
+    });
 
-    setQuestions((prev) => [...prev, createEmptyQuestion(newId)]);
-    setExpandedQuestions((prev) => [...prev, newId]);
-  };
-
-  // Update Question
-  const updateQuestion = (
-    id: number,
-    field: "questionText" | "correctAnswer",
-    value: string,
-  ) => {
-    setQuestions((prev) =>
-      prev.map((question) =>
-        question.id === id ? { ...question, [field]: value } : question,
-      ),
-    );
-  };
-
-  // Update Answer Option
-  const updateOption = (id: number, option: AnswerOption, value: string) => {
-    setQuestions((prev) =>
-      prev.map((question) =>
-        question.id === id
-          ? {
-              ...question,
-              options: {
-                ...question.options,
-                [option]: value,
-              },
-            }
-          : question,
-      ),
-    );
+    if (fields.length + 1 === 25) {
+      clearErrors("root.questionCount");
+    }
   };
 
   // Delete Question
-  const handleDeleteQuestion = (id: number) => {
-    setQuestions((prev) => prev.filter((question) => question.id !== id));
-
-    setExpandedQuestions((prev) =>
-      prev.filter((questionId) => questionId !== id),
-    );
+  const handleDeleteQuestion = (index: number) => {
+    remove(index);
   };
 
   // Toggle Question
-  const toggleQuestion = (id: number) => {
+  const toggleQuestion = (id: string) => {
     setExpandedQuestions((prev) =>
       prev.includes(id)
         ? prev.filter((questionId) => questionId !== id)
@@ -140,53 +156,92 @@ export default function CreateAssessmentPage() {
   };
 
   // Save Draft
-  const handleSaveDraft = () => {
-    const draftData = {
-      title,
-      description,
-      skillName,
-      badgeName,
-      badgeFile,
-      questions,
+  const handleSaveDraft = handleSubmit((draftData) => {
+    createAssessment({
+      title: draftData.title,
+      description: draftData.description,
+      skillName: draftData.skillName,
+      badgeName: draftData.badgeName,
+      badgeFile: draftData.badgeFile,
       status: "DRAFT",
-    };
-
-    console.log(draftData);
-    alert("Draft saved!");
-  };
+      questions: transformQuestions(draftData.questions),
+    });
+  });
 
   // Publish
   const handlePublish = () => {
-    const basicInfoComplete =
-      title.trim() !== "" &&
-      skillName.trim() !== "" &&
-      badgeName.trim() !== "" &&
-      badgeFile !== null;
+    const formData = getValues();
+    const result = publishAssessmentSchema.safeParse(formData);
 
-    const questionsComplete =
-      questions.length === 25 && questions.every(isQuestionComplete);
+    // set for errors
+    if (!result.success) {
+      // Handle basic information errors
+      const basicFields = ["title", "description", "skillName"] as const;
 
-    if (!basicInfoComplete) {
-      alert("Please complete all required information.");
+      basicFields.forEach((field) => {
+        const fieldError = result.error.issues.find(
+          (issue) => issue.path[0] === field,
+        );
+
+        if (fieldError) {
+          setError(field, {
+            type: "validation",
+            message: fieldError.message,
+          });
+        }
+      });
+
+      // handle badgeName
+      const badgeNameError = result.error.issues.find(
+        (issue) => issue.path[0] === "badgeName",
+      );
+
+      if (badgeNameError) {
+        setError("badgeName", {
+          type: "validation",
+          message: badgeNameError.message,
+        });
+      }
+
+      //handle badge file
+      const badgeFileError = result.error.issues.find(
+        (issue) => issue.path[0] === "badgeFile",
+      );
+
+      if (badgeFileError) {
+        setError("badgeFile", {
+          type: "validation",
+          message: badgeFileError.message,
+        });
+      }
+
+      // handle error total questions
+      const questionCountError = result.error.issues.find(
+        (issue) => issue.path[0] === "questions" && issue.path.length === 1,
+      );
+
+      if (questionCountError) {
+        setError("root.questionCount", {
+          type: "validation",
+          message: questionCountError.message,
+        });
+      }
+
+      console.log("Publish Validation Errors:", result.error.issues);
       return;
     }
 
-    if (!questionsComplete) {
-      alert("Please complete all 25 questions.");
-      return;
-    }
+    clearErrors();
 
-    console.log({
-      title,
-      description,
-      skillName,
-      badgeName,
-      badgeFile,
-      questions,
+    createAssessment({
+      title: result.data.title,
+      description: result.data.description,
+      skillName: result.data.skillName,
+      badgeName: result.data.badgeName,
+      badgeFile: result.data.badgeFile,
       status: "PUBLISHED",
+      questions: transformQuestions(result.data.questions),
     });
-
-    alert("Assessment is ready to be published!");
   };
 
   return (
@@ -237,11 +292,16 @@ export default function CreateAssessmentPage() {
                   <input
                     id="assessment-title"
                     type="text"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
+                    {...register("title")}
                     placeholder="e.g. Frontend Development Fundamentals"
                     className="w-full rounded-xl border border-line bg-sheet px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
                   />
+
+                  {errors.title && (
+                    <p className="mt-1 text-xs text-red-500">
+                      {errors.title.message}
+                    </p>
+                  )}
                 </div>
 
                 {/* Description */}
@@ -257,11 +317,16 @@ export default function CreateAssessmentPage() {
                   <textarea
                     id="assessment-description"
                     rows={4}
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
+                    {...register("description")}
                     placeholder="Describe what users will learn or demonstrate through this assessment..."
                     className="w-full resize-y rounded-xl border border-line bg-sheet px-4 py-3 text-sm leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
                   />
+
+                  {errors.description && (
+                    <p className="mt-1 text-xs text-red-500">
+                      {errors.description.message}
+                    </p>
+                  )}
                 </div>
 
                 {/* Skill Name */}
@@ -277,11 +342,16 @@ export default function CreateAssessmentPage() {
                   <input
                     id="assessment-skill-name"
                     type="text"
-                    value={skillName}
-                    onChange={(e) => setSkillName(e.target.value)}
+                    {...register("skillName")}
                     placeholder="e.g. React.js"
                     className="w-full rounded-xl border border-line bg-sheet px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
                   />
+
+                  {errors.skillName && (
+                    <p className="mt-1 text-xs text-red-500">
+                      {errors.skillName.message}
+                    </p>
+                  )}
                 </div>
               </div>
             </section>
@@ -318,11 +388,16 @@ export default function CreateAssessmentPage() {
                   <input
                     id="badge-name"
                     type="text"
-                    value={badgeName}
-                    onChange={(e) => setBadgeName(e.target.value)}
+                    {...register("badgeName")}
                     placeholder="e.g. Basic React"
                     className="w-full rounded-xl border border-line bg-sheet px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
                   />
+
+                  {errors.badgeName && (
+                    <p className="mt-1 text-xs text-red-500">
+                      {errors.badgeName.message}
+                    </p>
+                  )}
                 </div>
 
                 {/* Badge Icon */}
@@ -374,7 +449,12 @@ export default function CreateAssessmentPage() {
 
                         <button
                           type="button"
-                          onClick={() => setBadgeFile(null)}
+                          onClick={() => {
+                            setValue("badgeFile", null, {
+                              shouldValidate: true,
+                              shouldDirty: true,
+                            });
+                          }}
                           className="shrink-0 rounded-lg p-2 text-ink-3 transition-colors hover:bg-accent-soft hover:text-accent-ink"
                           title="Remove file"
                         >
@@ -383,6 +463,12 @@ export default function CreateAssessmentPage() {
                       </div>
                     )}
                   </div>
+
+                  {errors.badgeFile && (
+                    <p className="mt-1 text-xs text-red-500">
+                      {errors.badgeFile.message}
+                    </p>
+                  )}
                 </div>
               </div>
             </section>
@@ -465,12 +551,12 @@ export default function CreateAssessmentPage() {
                 </h3>
 
                 <div className="rounded-lg bg-accent-soft px-3 py-2 text-xs font-bold text-accent-ink">
-                  {questions.length} / 25 Questions
+                  {fields.length} / 25 Questions
                 </div>
               </div>
 
               {/* Empty State */}
-              {questions.length === 0 && (
+              {fields.length === 0 && (
                 <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-paper px-6 py-10 text-center">
                   <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-accent-soft text-accent-ink">
                     <FileText size={22} />
@@ -489,20 +575,22 @@ export default function CreateAssessmentPage() {
 
               {/* Question Cards */}
               <div className="space-y-3">
-                {questions.map((question, index) => {
-                  const isExpanded = expandedQuestions.includes(question.id);
+                {fields.map((field, index) => {
+                  const question = questions[index];
+
+                  const isExpanded = expandedQuestions.includes(field.id);
                   const isComplete = isQuestionComplete(question);
 
                   return (
                     <div
-                      key={question.id}
+                      key={field.id}
                       className="overflow-hidden rounded-xl border border-line bg-sheet transition-colors hover:border-accent/50"
                     >
                       {/* Question Header */}
                       <div className="flex items-center gap-3 bg-paper p-4">
                         <button
                           type="button"
-                          onClick={() => toggleQuestion(question.id)}
+                          onClick={() => toggleQuestion(field.id)}
                           className="flex min-w-0 flex-1 items-center gap-3 text-left"
                         >
                           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-sheet text-sm font-bold text-ink">
@@ -544,7 +632,7 @@ export default function CreateAssessmentPage() {
 
                         <button
                           type="button"
-                          onClick={() => handleDeleteQuestion(question.id)}
+                          onClick={() => handleDeleteQuestion(index)}
                           className="shrink-0 rounded-lg p-2 text-ink-3 transition-colors hover:bg-accent-soft hover:text-accent-ink"
                           title="Delete question"
                         >
@@ -563,17 +651,16 @@ export default function CreateAssessmentPage() {
                             {/* Perlu ditambahkan richtext */}
                             <textarea
                               rows={3}
-                              value={question.questionText}
-                              onChange={(e) =>
-                                updateQuestion(
-                                  question.id,
-                                  "questionText",
-                                  e.target.value,
-                                )
-                              }
+                              {...register(`questions.${index}.questionText`)}
                               placeholder="Enter your question..."
                               className="w-full resize-y rounded-xl border border-line bg-sheet px-4 py-3 text-sm leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
                             />
+
+                            {errors.questions?.[index]?.questionText && (
+                              <p className="mt-1 text-xs text-red-500">
+                                {errors.questions[index]?.questionText?.message}
+                              </p>
+                            )}
                           </div>
 
                           {/* Answer Options */}
@@ -587,29 +674,37 @@ export default function CreateAssessmentPage() {
                                 (option) => (
                                   <div
                                     key={option}
-                                    className="flex items-center gap-3"
+                                    className="flex items-start gap-3"
                                   >
                                     <label
-                                      htmlFor={`option-${question.id}-${option}`}
+                                      htmlFor={`option-${field.id}-${option}`}
                                       className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-sm font-bold text-accent-ink"
                                     >
                                       {option}
                                     </label>
 
-                                    <input
-                                      id={`option-${question.id}-${option}`}
-                                      type="text"
-                                      value={question.options[option]}
-                                      onChange={(e) =>
-                                        updateOption(
-                                          question.id,
-                                          option,
-                                          e.target.value,
-                                        )
-                                      }
-                                      placeholder={`Enter answer option ${option}`}
-                                      className="min-w-0 flex-1 rounded-xl border border-line bg-sheet px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
-                                    />
+                                    <div className="min-w-0 flex-1">
+                                      <input
+                                        id={`option-${field.id}-${option}`}
+                                        type="text"
+                                        {...register(
+                                          `questions.${index}.options.${option}`,
+                                        )}
+                                        placeholder={`Enter answer option ${option}`}
+                                        className="min-w-0 flex-1 rounded-xl border border-line bg-sheet px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
+                                      />
+                                      {errors.questions?.[index]?.options?.[
+                                        option
+                                      ] && (
+                                        <p className="mt-1 text-xs text-red-500">
+                                          {
+                                            errors.questions[index]?.options?.[
+                                              option
+                                            ]?.message
+                                          }
+                                        </p>
+                                      )}
+                                    </div>
                                   </div>
                                 ),
                               )}
@@ -635,18 +730,10 @@ export default function CreateAssessmentPage() {
                                   >
                                     <input
                                       type="radio"
-                                      name={`correct-answer-${question.id}`}
+                                      {...register(
+                                        `questions.${index}.correctAnswer`,
+                                      )}
                                       value={option}
-                                      checked={
-                                        question.correctAnswer === option
-                                      }
-                                      onChange={() =>
-                                        updateQuestion(
-                                          question.id,
-                                          "correctAnswer",
-                                          option,
-                                        )
-                                      }
                                       className="sr-only"
                                     />
                                     {option}
@@ -654,6 +741,14 @@ export default function CreateAssessmentPage() {
                                 ),
                               )}
                             </div>
+                            {errors.questions?.[index]?.correctAnswer && (
+                              <p className="mt-1 text-xs text-red-500">
+                                {
+                                  errors.questions[index]?.correctAnswer
+                                    ?.message
+                                }
+                              </p>
+                            )}
                           </div>
                         </div>
                       )}
@@ -661,17 +756,22 @@ export default function CreateAssessmentPage() {
                   );
                 })}
               </div>
+              {errors.root?.questionCount?.message && (
+                <p className="mt-2 text-xs text-red-500">
+                  {errors.root.questionCount.message}
+                </p>
+              )}
 
               {/* Add Question */}
               <button
                 type="button"
                 onClick={handleAddQuestion}
-                disabled={questions.length >= 25}
+                disabled={fields.length >= 25}
                 className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-sheet px-4 py-3 text-sm font-semibold text-ink-2 transition-colors hover:border-accent hover:bg-accent-soft/30 hover:text-accent-ink disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Plus size={17} />
 
-                {questions.length >= 25
+                {fields.length >= 25
                   ? "Maximum 25 Questions Reached"
                   : "Add Question"}
               </button>
@@ -693,6 +793,7 @@ export default function CreateAssessmentPage() {
           <div className="flex flex-col-reverse gap-3 border-t border-line bg-paper p-4 sm:flex-row sm:justify-end sm:p-6">
             <button
               type="button"
+              onClick={handleCancel}
               className="w-full rounded-xl border border-line bg-sheet px-5 py-3 text-sm font-semibold text-ink-2 transition-colors hover:bg-paper sm:w-auto"
             >
               Cancel
@@ -701,19 +802,21 @@ export default function CreateAssessmentPage() {
             <button
               type="button"
               onClick={handleSaveDraft}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-sheet px-5 py-3 text-sm font-semibold text-ink-2 transition-colors hover:bg-paper sm:w-auto"
+              disabled={isPending}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-sheet px-5 py-3 text-sm font-semibold text-ink-2 transition-colors hover:bg-paper disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
               <Save size={16} />
-              Save as Draft
+              {isPending ? "Saving..." : "Save as Draft"}
             </button>
 
             <button
               type="button"
               onClick={handlePublish}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-bold text-ink shadow-sm transition-colors hover:bg-accent/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-auto"
+              disabled={isPending}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-bold text-ink shadow-sm transition-colors hover:bg-accent/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
               <Check size={16} />
-              Publish Assessment
+              {isPending ? "Publishing..." : "Publish Assessment"}
             </button>
           </div>
         </div>
