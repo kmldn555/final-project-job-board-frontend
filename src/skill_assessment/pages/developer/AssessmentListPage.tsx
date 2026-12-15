@@ -180,7 +180,7 @@ export default function AssessmentListPage() {
 
           {/* Table */}
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1100px] table-fixed text-left">
+            <table className="w-full min-w-275 table-fixed text-left">
               <colgroup>
                 <col className="w-[27%]" />
                 <col className="w-[17%]" />

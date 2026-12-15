@@ -1,6 +1,5 @@
 import { createBrowserRouter, Navigate } from "react-router";
 import CompanyReviewPage from "./company_review/pages/CompanyReviewPage";
-import ProtectedRoute from "./components/auth/ProtectedRoute";
 import JobsRoute from "./components/jobs/JobsRoute";
 import { AdminLayout } from "./components/layout/AdminLayout";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
@@ -19,15 +18,44 @@ import AssessmentListingPage from "./skill_assessment/pages/user/AssessmentListP
 import AssessmentResultPage from "./skill_assessment/pages/user/AssessmentResultPage";
 import AssessmentWorkspacePage from "./skill_assessment/pages/user/AssessmentWorkspacePage";
 import VerifyEmailPage from "./pages/VerifyEmailPage";
-import { AdminDashboardPage } from "./pages/admin-dashboard/AdminDashboardPage";
+import { UserLayout } from "./components/layout/UserLayout";
+import ProtectedRoute from "./components/auth/ProtectedRoute";
+import UserDashboardPage from "./pages/UserDashboardPage";
+import ProfilePage from "./pages/ProfilePage";
+import AppShell from "./components/layout/AppShell";
+import CompanyProfilePage from "./pages/CompanyProfilePage";
 import { JobListPage } from "./pages/admin-dashboard/JobListPage";
+import { AdminDashboardPage } from "./pages/admin-dashboard/AdminDashboardPage";
 import { PreTestBuilderPage } from "./pages/admin-dashboard/PreTestBuilderPage";
 import { ApplicantPreTestPage } from "./pages/admin-dashboard/ApplicantPreTestPage";
+import { AdminJobDetailPage } from "./pages/admin-dashboard/AdminJobDetailPage";
 
 export const router = createBrowserRouter([
   {
     path: "/",
     element: <Home />,
+  },
+  {
+    path: "/user-dashboard",
+    element: (
+      <ProtectedRoute allowedRoles={["USER"]}>
+        <UserLayout />
+      </ProtectedRoute>
+    ),
+    children: [
+      {
+        index: true,
+        element: <UserDashboardPage />,
+      },
+    ],
+  },
+  {
+    path: "/profile",
+    element: (
+      <ProtectedRoute allowedRoles={["USER"]}>
+        <ProfilePage />
+      </ProtectedRoute>
+    ),
   },
   {
     path: "/login",
@@ -49,13 +77,19 @@ export const router = createBrowserRouter([
     path: "/reset-password",
     element: <ResetPasswordPage />,
   },
+  // Halaman job dipakai guest maupun kandidat: AppShell memilih shell yang sesuai.
   {
-    path: "/jobs",
-    element: <JobsRoute />,
-  },
-  {
-    path: "/jobs/:id",
-    element: <JobDetailPage />,
+    element: <AppShell />,
+    children: [
+      {
+        path: "/jobs",
+        element: <JobsRoute />,
+      },
+      {
+        path: "/jobs/:id",
+        element: <JobDetailPage />,
+      },
+    ],
   },
   {
     path: "/companies/:slug/reviews",
@@ -79,16 +113,20 @@ export const router = createBrowserRouter([
         element: <JobListPage />,
       },
       {
-        path: "jobs/:jobId",
-        element: <JobDetailPage />,
-      },
-      {
         path: "analytics",
         element: <AdminDashboardPage />,
       },
       {
+        path: "company-profile",
+        element: <CompanyProfilePage />,
+      },
+      {
         path: "jobs/:jobId/pre-test",
         element: <PreTestBuilderPage />,
+      },
+      {
+        path: "jobs/:jobId",
+        element: <AdminJobDetailPage />,
       },
     ],
   },

@@ -8,6 +8,7 @@ type AuthState = {
   isInitialized: boolean;
 
   setAuth: (accessToken: string, user: AuthUser) => void;
+  updateUser: (user: Partial<AuthUser>) => void;
   clearAuth: () => void;
   setInitialized: () => void;
 };
@@ -25,6 +26,11 @@ export const useAuthStore = create<AuthState>((set) => ({
       isAuthenticated: true,
       isInitialized: true,
     }),
+
+  updateUser: (user) =>
+    set((state) => ({
+      user: state.user ? { ...state.user, ...user } : state.user,
+    })),
 
   clearAuth: () =>
     set({

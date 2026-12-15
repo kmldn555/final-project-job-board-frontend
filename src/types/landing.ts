@@ -16,7 +16,14 @@ export interface Job {
   id: string;
   title: string;
   company: string;
+  /** Label lokasi untuk ditampilkan, mis. "Jakarta, Indonesia". */
   location: string;
+  /** Nama kota/kabupaten untuk filter lokasi. */
+  city?: string;
+  province?: string;
+  /** Koordinat lowongan, dipakai untuk perhitungan jarak. */
+  latitude?: number | null;
+  longitude?: number | null;
   categoryId: string;
   employmentType: EmploymentType;
   workMode: WorkMode;

@@ -51,7 +51,16 @@ export const adminRegisterSchema = z
 
 export const loginSchema = z.object({
   email: z.email("Format email tidak valid"),
-  password: z.string().min(1, "Password wajib diisi"),
+  password: z
+    .string()
+    .min(8, "Password minimal 8 karakter")
+    .regex(/[A-Z]/, "Password harus mengandung minimal satu huruf besar")
+    .regex(/[a-z]/, "Password harus mengandung minimal satu huruf kecil")
+    .regex(/[0-9]/, "Password harus mengandung minimal satu angka")
+    .regex(
+      /[^A-Za-z0-9]/,
+      "Password harus mengandung minimal satu karakter spesial",
+    ),
 });
 
 export const registerSchema = z.discriminatedUnion("role", [

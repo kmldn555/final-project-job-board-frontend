@@ -3,13 +3,15 @@ import type { AuthUser } from "@/types/auth";
 const ROLE_HOME: Record<AuthUser["role"], string> = {
   ADMIN: "/admin/analytics",
   DEVELOPER: "/list-assessment",
-  USER: "/",
+  USER: "/user-dashboard",
 };
 
 const ROLE_ALLOWED_PREFIXES: Record<AuthUser["role"], string[]> = {
-  ADMIN: ["/admin"],
+  ADMIN: ["/admin", "/profile"],
   DEVELOPER: ["/create-assessment", "/list-assessment", "/edit-assessment"],
   USER: [
+    "/user-dashboard",
+    "/profile",
     "/form-review",
     "/user-list-assessment",
     "/assessment-history",

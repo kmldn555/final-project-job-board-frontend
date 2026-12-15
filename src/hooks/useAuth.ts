@@ -26,6 +26,7 @@ const TOAST_IDS = {
   googleLogin: "auth-google-login",
   forgotPassword: "auth-forgot-password",
   resetPassword: "auth-reset-password",
+  changePassword: "auth-change-password",
   logout: "auth-logout",
 } as const;
 
@@ -81,11 +82,7 @@ type VerifyEmailInput = {
 };
 
 export const useVerifyEmail = () => {
-  return useMutation<
-    VerifyEmailResponse,
-    ApiError,
-    VerifyEmailInput
-  >({
+  return useMutation<VerifyEmailResponse, ApiError, VerifyEmailInput>({
     mutationFn: async (data) => {
       const response = await axiosInstance.post<VerifyEmailResponse>(
         "/auth/verify-email",
@@ -195,10 +192,7 @@ export const useLogin = () => {
 
     onError: (error) => {
       toast.error(
-        getErrorMessage(
-          error,
-          "Login gagal. Periksa email dan password kamu.",
-        ),
+        getErrorMessage(error, "Login gagal. Periksa email dan password kamu."),
         { id: TOAST_IDS.login },
       );
     },
@@ -240,10 +234,7 @@ export const useGoogleLogin = () => {
 
     onError: (error) => {
       toast.error(
-        getErrorMessage(
-          error,
-          "Login dengan Google gagal. Silakan coba lagi.",
-        ),
+        getErrorMessage(error, "Login dengan Google gagal. Silakan coba lagi."),
         { id: TOAST_IDS.googleLogin },
       );
     },
@@ -263,11 +254,7 @@ type ForgotPasswordResponse = {
 };
 
 export const useForgotPassword = () => {
-  return useMutation<
-    ForgotPasswordResponse,
-    ApiError,
-    ForgotPasswordInput
-  >({
+  return useMutation<ForgotPasswordResponse, ApiError, ForgotPasswordInput>({
     mutationFn: async (data) => {
       const response = await axiosInstance.post<ForgotPasswordResponse>(
         "/auth/forgot-password",
@@ -310,11 +297,7 @@ type ResetPasswordResponse = {
 export const useResetPassword = () => {
   const navigate = useNavigate();
 
-  return useMutation<
-    ResetPasswordResponse,
-    ApiError,
-    ResetPasswordInput
-  >({
+  return useMutation<ResetPasswordResponse, ApiError, ResetPasswordInput>({
     mutationFn: async (data) => {
       const response = await axiosInstance.post<ResetPasswordResponse>(
         "/auth/reset-password",
@@ -341,10 +324,7 @@ export const useResetPassword = () => {
 
     onError: (error) => {
       toast.error(
-        getErrorMessage(
-          error,
-          "Gagal mengubah password. Silakan coba lagi.",
-        ),
+        getErrorMessage(error, "Gagal mengubah password. Silakan coba lagi."),
         { id: TOAST_IDS.resetPassword },
       );
     },
@@ -383,7 +363,7 @@ export const useLogout = () => {
 
     onSettled: () => {
       clearAuth();
-      navigate("/login", { replace: true });
+      navigate("/", { replace: true });
     },
   });
 };
@@ -418,6 +398,57 @@ export const useRefreshSession = () => {
 
     onSettled: () => {
       setInitialized();
+    },
+  });
+};
+
+type ChangePasswordResponse = {
+  message: string;
+};
+
+type ChangePasswordPayload = {
+  currentPassword?: string;
+  newPassword: string;
+  confirmPassword: string;
+};
+
+export const useChangePassword = () => {
+  const navigate = useNavigate();
+  const clearAuth = useAuthStore((state) => state.clearAuth);
+
+  return useMutation<ChangePasswordResponse, ApiError, ChangePasswordPayload>({
+    mutationFn: async (data) => {
+      const response = await axiosInstance.patch<ChangePasswordResponse>(
+        "/auth/change-password",
+        data,
+      );
+
+      return response.data;
+    },
+
+    onMutate: () => {
+      toast.loading("Mengubah password...", {
+        id: TOAST_IDS.changePassword,
+      });
+    },
+
+    onSuccess: (data) => {
+      toast.success(
+        data.message ||
+          "Password berhasil diubah. Silakan login kembali dengan password baru.",
+        { id: TOAST_IDS.changePassword },
+      );
+
+      // Backend mencabut semua refresh token, jadi sesi lokal ikut dihapus.
+      clearAuth();
+      navigate("/login", { replace: true });
+    },
+
+    onError: (error) => {
+      toast.error(
+        getErrorMessage(error, "Gagal mengubah password. Silakan coba lagi."),
+        { id: TOAST_IDS.changePassword },
+      );
     },
   });
 };

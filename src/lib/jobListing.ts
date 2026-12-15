@@ -4,6 +4,7 @@ import type {
   JobCategory,
   WorkMode,
 } from "../types/landing";
+import { DEFAULT_RADIUS_KM, haversineKm, type Coordinates } from "./geo";
 
 export const EMPLOYMENT_TYPES: EmploymentType[] = [
   "Full-time",
@@ -19,7 +20,6 @@ export type PostedWithin = "" | "24h" | "7d" | "30d" | "custom";
 export interface JobListingFilters {
   keyword: string;
   categoryId: string;
-  location: string;
   employmentType: EmploymentType | "";
   workMode: WorkMode | "";
   postedWithin: PostedWithin;
@@ -27,9 +27,27 @@ export interface JobListingFilters {
   postedFrom: string;
   /** Tanggal akhir (YYYY-MM-DD), hanya dipakai saat postedWithin = "custom". */
   postedTo: string;
+  /** Batas radius dalam km; 0 berarti tanpa batas. */
+  radiusKm: number;
 }
 
-export type JobSortOption = "newest" | "oldest";
+/**
+ * Filter lokasi aktif, berasal dari pilihan GPS atau kota manual.
+ * - `nearby`: urutkan/filter berdasarkan koordinat + radius.
+ * - `city`: cocokkan nama kota/kabupaten lowongan.
+ *
+ * Kontrak API lowongan yang dituju (saat endpoint backend tersedia):
+ * GET /jobs?keyword=&category=&city=&latitude=&longitude=&radiusKm=&postedWithin=&sort=distance|newest|oldest&page=&limit=
+ * Response sebaiknya menyertakan `distanceKm` agar UI tidak perlu menghitung ulang.
+ */
+export interface JobLocationFilter {
+  mode: "nearby" | "city";
+  coords: Coordinates | null;
+  cityName: string;
+  radiusKm: number;
+}
+
+export type JobSortOption = "newest" | "oldest" | "distance";
 
 export const POSTED_WITHIN_OPTIONS: { value: PostedWithin; label: string }[] = [
   { value: "", label: "Any time" },
@@ -42,12 +60,12 @@ export const POSTED_WITHIN_OPTIONS: { value: PostedWithin; label: string }[] = [
 export const DEFAULT_JOB_LISTING_FILTERS: JobListingFilters = {
   keyword: "",
   categoryId: "",
-  location: "",
   employmentType: "",
   workMode: "",
   postedWithin: "",
   postedFrom: "",
   postedTo: "",
+  radiusKm: DEFAULT_RADIUS_KM,
 };
 
 const SALARY_NUMBER_PATTERN = /\d+(?:[.,]\d+)*/g;
@@ -186,11 +204,34 @@ export function formatPostedRangeLabel(
   return "";
 }
 
+export function isRemoteJob(job: Job): boolean {
+  return job.workMode === "Remote" || job.location.toLowerCase() === "remote";
+}
+
+/** Jarak lowongan ke koordinat tertentu, atau null bila lowongan tanpa koordinat. */
+export function jobDistanceKm(
+  job: Job,
+  coords: Coordinates | null | undefined,
+): number | null {
+  if (!coords) return null;
+  if (typeof job.latitude !== "number" || typeof job.longitude !== "number") {
+    return null;
+  }
+
+  return haversineKm(coords, {
+    latitude: job.latitude,
+    longitude: job.longitude,
+  });
+}
+
+const normalizePlace = (value: string) => value.trim().toLocaleLowerCase("id");
+
 export function filterAndSortJobs(
   jobs: Job[],
   filters: JobListingFilters,
   sort: JobSortOption,
   categories: JobCategory[],
+  location: JobLocationFilter | null = null,
 ): Job[] {
   const keyword = filters.keyword.trim().toLocaleLowerCase("en");
   const categoryNames = new Map(
@@ -200,15 +241,36 @@ export function filterAndSortJobs(
     ]),
   );
 
+  const useRadius =
+    location?.mode === "nearby" &&
+    Boolean(location.coords) &&
+    location.radiusKm > 0;
+
   const matches = jobs
-    .map((job, index) => ({ job, index }))
-    .filter(({ job }) => {
+    .map((job, index) => {
+      const distanceKm =
+        location?.coords ? jobDistanceKm(job, location.coords) : null;
+
+      return { job, index, distanceKm };
+    })
+    .filter(({ job, distanceKm }) => {
       if (filters.categoryId && job.categoryId !== filters.categoryId) {
         return false;
       }
-      if (filters.location && job.location !== filters.location) {
-        return false;
+
+      if (location?.mode === "nearby" && location.coords) {
+        // Lowongan remote tidak terikat lokasi fisik, jadi selalu ditampilkan.
+        if (useRadius && distanceKm !== null && distanceKm > location.radiusKm) {
+          return false;
+        }
+      } else if (location?.cityName) {
+        const city = normalizePlace(job.city ?? "");
+        const label = normalizePlace(job.location);
+        const wanted = normalizePlace(location.cityName);
+
+        if (city !== wanted && !label.includes(wanted)) return false;
       }
+
       if (
         filters.employmentType &&
         job.employmentType !== filters.employmentType
@@ -243,6 +305,8 @@ export function filterAndSortJobs(
         job.title,
         job.company,
         job.location,
+        job.city ?? "",
+        job.province ?? "",
         categoryNames.get(job.categoryId) ?? job.categoryId,
       ]
         .join(" ")
@@ -252,6 +316,13 @@ export function filterAndSortJobs(
     });
 
   matches.sort((a, b) => {
+    if (sort === "distance") {
+      const distanceA = a.distanceKm ?? Number.POSITIVE_INFINITY;
+      const distanceB = b.distanceKm ?? Number.POSITIVE_INFINITY;
+
+      return distanceA - distanceB || a.index - b.index;
+    }
+
     const difference =
       parsePostedAtToHours(a.job.postedAt) -
       parsePostedAtToHours(b.job.postedAt);
