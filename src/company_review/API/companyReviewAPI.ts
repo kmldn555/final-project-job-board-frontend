@@ -9,7 +9,7 @@ export const getCompanyReviews = async (
   params?: GetCompanyReviewsParams,
 ): Promise<GetCompanyReviewsResponse> => {
   const response = await axiosInstance.get<GetCompanyReviewsResponse>(
-    `/companies/${slug}/reviews`,
+    `/api/companies/${slug}/reviews`,
     { params },
   );
 
