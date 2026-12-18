@@ -29,6 +29,7 @@ import { AdminDashboardPage } from "./pages/admin-dashboard/AdminDashboardPage";
 import { PreTestBuilderPage } from "./pages/admin-dashboard/PreTestBuilderPage";
 import { ApplicantPreTestPage } from "./pages/admin-dashboard/ApplicantPreTestPage";
 import { AdminJobDetailPage } from "./pages/admin-dashboard/AdminJobDetailPage";
+import { InterviewListPage } from "./pages/admin-dashboard/InterviewListPage";
 
 export const router = createBrowserRouter([
   {
@@ -128,6 +129,7 @@ export const router = createBrowserRouter([
         path: "jobs/:jobId",
         element: <AdminJobDetailPage />,
       },
+      { path: "interviews", element: <InterviewListPage /> },
     ],
   },
   {

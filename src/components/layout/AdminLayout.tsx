@@ -1,9 +1,9 @@
 // [FE] src/components/layout/AdminLayout.tsx
 import { useState } from "react";
 import { Outlet } from "react-router";
-import Footer from "./Footer";
-import { AdminSidebar } from "./AdminSidebar";
+import { ConfirmActionModal } from "../modals/ConfirmActionModal";
 import { AdminHeader } from "./AdminHeader";
+import { AdminSidebar } from "./AdminSidebar";
 
 export const AdminLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -26,8 +26,8 @@ export const AdminLayout = () => {
         <main className="mx-auto w-full max-w-7xl flex-1 p-4 md:p-6 lg:p-8">
           <Outlet />
         </main>
-        <Footer />
       </div>
+      <ConfirmActionModal />
     </div>
   );
 };
