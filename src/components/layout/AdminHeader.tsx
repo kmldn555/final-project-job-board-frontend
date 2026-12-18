@@ -70,9 +70,9 @@ export const AdminHeader = ({
       </div>
 
       <div className="flex items-center gap-3">
-        <span className="hidden items-center gap-1 rounded-full border border-accent/30 bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent-ink sm:inline-flex">
+        {/* <span className="hidden items-center gap-1 rounded-full border border-accent/30 bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent-ink sm:inline-flex">
           <Sparkles className="h-3 w-3" /> Data Real-time
-        </span>
+        </span> */}
         <button
           type="button"
           onClick={() => setIsLogoutDialogOpen(true)}
