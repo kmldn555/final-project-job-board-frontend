@@ -1,3 +1,4 @@
+// [FE] src/pages/AnalyticsDashboardPage.tsx
 import { useState } from "react";
 import { Link } from "react-router";
 import {
@@ -18,20 +19,20 @@ import {
 } from "@/components/chart/AnalyticsCharts";
 
 const FILTER_TABS = [
-  { id: "overview", label: "Ringkasan", icon: TrendingUp },
-  { id: "demographics", label: "Demografi", icon: Users },
-  { id: "salary", label: "Panduan Gaji", icon: DollarSign },
-  { id: "categories", label: "Bidang Kerja", icon: Layers },
+  { id: "overview", label: "Overview", icon: TrendingUp },
+  { id: "demographics", label: "Demographics", icon: Users },
+  { id: "salary", label: "Salary Trends", icon: DollarSign },
+  { id: "categories", label: "Job Categories", icon: Layers },
 ] as const;
 
-export const AdminDashboardPage = () => {
+export const AnalyticsDashboardPage = () => {
   const [activeTab, setActiveTab] = useState<string>("overview");
   const { data, isLoading } = useAnalyticsQuery();
 
   if (isLoading || !data) {
     return (
       <div className="rounded-2xl border border-line bg-sheet p-12 text-center text-sm text-ink-3 shadow-[var(--shadow-card)]">
-        Memuat ringkasan analitik & metrik rekrutmen...
+        Loading recruitment analytics & metrics...
       </div>
     );
   }
@@ -40,30 +41,30 @@ export const AdminDashboardPage = () => {
   const kpiCards = [
     {
       id: "jobs",
-      title: "Lowongan Aktif",
+      title: "Active Jobs",
       value: String(summary.totalActiveJobs),
-      subtitle: `Dari ${summary.totalJobs} total lowongan`,
+      subtitle: `Out of ${summary.totalJobs} total postings`,
       icon: BriefcaseBusiness,
     },
     {
       id: "applicants",
-      title: "Total Pelamar",
+      title: "Total Applicants",
       value: String(summary.totalApplicants),
-      subtitle: `Tingkat penerimaan ${summary.acceptanceRate}%`,
+      subtitle: `${summary.acceptanceRate}% acceptance rate`,
       icon: Users,
     },
     {
       id: "interviews",
-      title: "Jadwal Interview",
+      title: "Scheduled Interviews",
       value: String(summary.totalInterviews),
-      subtitle: "Sesi wawancara terdaftar",
+      subtitle: "Active interview sessions",
       icon: CalendarClock,
     },
     {
       id: "score",
-      title: "Rata-rata Pre-Test",
+      title: "Avg. Pre-Test Score",
       value: `${summary.avgTestScore}/100`,
-      subtitle: "Nilai evaluasi 25 soal",
+      subtitle: "25-question evaluation average",
       icon: Award,
     },
   ];
@@ -75,21 +76,21 @@ export const AdminDashboardPage = () => {
         <div className="relative flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
           <div>
             <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-ink">
-              Untuk perusahaan
+              For Employers
             </span>
             <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-              Ringkasan Rekrutmen & Analitik
+              Recruitment Overview & Analytics
             </h1>
             <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-blue-100">
-              Pantau performa lowongan aktif, demografi pelamar, patokan gaji
-              pasar, dan progres seleksi kandidat dalam satu halaman.
+              Monitor active job performance, applicant demographics, market
+              salary benchmarks, and candidate pipeline progress in one place.
             </p>
           </div>
           <Link
             to="/admin/jobs"
             className="inline-flex items-center self-start rounded-xl bg-accent px-5 py-2.5 text-sm font-bold text-ink shadow-sm transition hover:bg-white lg:self-center"
           >
-            <Plus className="mr-1.5 h-4 w-4" /> Posting Lowongan
+            <Plus className="mr-1.5 h-4 w-4" /> Post a Job
           </Link>
         </div>
       </div>
@@ -128,7 +129,7 @@ export const AdminDashboardPage = () => {
                 <Icon className="h-5 w-5" />
               </span>
               <span className="rounded-full bg-accent-soft px-2.5 py-1 text-[11px] font-bold text-accent-ink">
-                Aktif
+                Live
               </span>
             </div>
             <div className="mt-4 text-3xl font-bold tracking-tight text-ink">
