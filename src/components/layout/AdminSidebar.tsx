@@ -1,14 +1,12 @@
+// [FE] src/components/layout/AdminSidebar.tsx
 import { useLocation, useNavigate } from "react-router";
-import { BarChart3, Briefcase, Building2, X } from "lucide-react";
+import { BarChart3, Briefcase, Building2, CalendarClock, X } from "lucide-react";
 
 const WORKSPACE_MENUS = [
-  { path: "/admin/jobs", label: "Lowongan Kerja", icon: Briefcase },
-  { path: "/admin/analytics", label: "Analitik & Laporan", icon: BarChart3 },
-  {
-    path: "/admin/company-profile",
-    label: "Profil Perusahaan",
-    icon: Building2,
-  },
+  { path: "/admin/jobs", label: "Job Postings", icon: Briefcase },
+  { path: "/admin/interviews", label: "Interviews", icon: CalendarClock },
+  { path: "/admin/analytics", label: "Analytics & Reports", icon: BarChart3 },
+  { path: "/admin/company-profile", label: "Company Profile", icon: Building2 },
 ];
 
 interface AdminSidebarProps {
@@ -22,7 +20,6 @@ export const AdminSidebar = ({ isOpen, onClose }: AdminSidebarProps) => {
 
   const handleNavigate = (path: string) => {
     navigate(path);
-    // Hanya tutup sidebar di mobile (< 1024px = lg breakpoint)
     if (window.innerWidth < 1024) {
       onClose();
     }
@@ -40,20 +37,21 @@ export const AdminSidebar = ({ isOpen, onClose }: AdminSidebarProps) => {
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-5">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink font-extrabold text-accent">
-              CK
+              HH
             </div>
             <div className="whitespace-nowrap">
               <p className="text-sm font-extrabold tracking-tight text-ink">
                 HireHub
               </p>
               <p className="text-[11px] font-medium text-ink-3">
-                CariKerja Perusahaan
+                Employer Portal
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close sidebar"
             className="p-1 text-ink-3 hover:text-ink lg:hidden cursor-pointer"
           >
             <X className="h-5 w-5" />
@@ -62,7 +60,7 @@ export const AdminSidebar = ({ isOpen, onClose }: AdminSidebarProps) => {
 
         <div className="flex-1 overflow-y-auto px-3 py-4">
           <p className="whitespace-nowrap px-3 pb-2 text-[11px] font-bold uppercase tracking-wider text-ink-3">
-            Workspace Perusahaan
+            Company Workspace
           </p>
           <ul className="space-y-1">
             {WORKSPACE_MENUS.map(({ path, label, icon: Icon }) => {
