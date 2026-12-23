@@ -1,10 +1,9 @@
 // [FE] src/pages/PreTestBuilderPage.tsx
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
-import { ArrowLeft, Eye, Save, Sparkles } from "lucide-react";
+import { ArrowLeft, Save } from "lucide-react";
 import {
   createEmpty25Questions,
-  createSample25Questions,
   isQuestionComplete,
   type PreTestQuestionDraft,
 } from "@/types/preTest.types";
@@ -83,7 +82,7 @@ export const PreTestBuilderPage = () => {
               className="w-14 rounded-lg border border-line bg-sheet px-2 py-0.5 text-center font-bold"
             />
           </label>
-          <button
+          {/* <button
             type="button"
             onClick={() => setQuestions(createSample25Questions())}
             className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-sheet px-3.5 py-2 text-xs font-semibold text-ink hover:bg-paper cursor-pointer"
@@ -96,7 +95,7 @@ export const PreTestBuilderPage = () => {
             className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-sheet px-3.5 py-2 text-xs font-semibold text-ink hover:bg-paper cursor-pointer"
           >
             <Eye className="h-3.5 w-3.5" /> Preview as Applicant
-          </button>
+          </button> */}
           <button
             type="button"
             onClick={handleSaveRequest}

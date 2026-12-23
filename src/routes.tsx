@@ -8,32 +8,32 @@ import Home from "./pages/HomePage";
 import JobDetailPage from "./pages/JobDetailPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
-import AssessmentListPage from "./pages/skill_assessment/developer/AssessmentListPage";
-
-import EditAssessmentPage from "./pages/skill_assessment/developer/EditAssessmentPage";
-import CertificateVerificationPage from "./pages/skill_assessment/public/CertificateVerificationPage";
-import AssessmentDetailPage from "./pages/skill_assessment/user/AssessmentDetailPage";
-import AssessmentHistory from "./pages/skill_assessment/user/AssessmentHistoryPage";
-import AssessmentListingPage from "./pages/skill_assessment/user/AssessmentListPage";
-import AssessmentResultPage from "./pages/skill_assessment/user/AssessmentResultPage";
-import AssessmentWorkspacePage from "./pages/skill_assessment/user/AssessmentWorkspacePage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
+import AssessmentListPage from "./skill_assessment/pages/developer/AssessmentListPage";
+import CreateAssessmentPage from "./skill_assessment/pages/developer/CreateAssessmentPage";
+import EditAssessmentPage from "./skill_assessment/pages/developer/EditAssessmentPage";
+import CertificateVerificationPage from "./skill_assessment/pages/public/CertificateVerificationPage";
+import AssessmentDetailPage from "./skill_assessment/pages/user/AssessmentDetailPage";
+import AssessmentHistory from "./skill_assessment/pages/user/AssessmentHistoryPage";
+import AssessmentListingPage from "./skill_assessment/pages/user/AssessmentListPage";
+import AssessmentResultPage from "./skill_assessment/pages/user/AssessmentResultPage";
+import AssessmentWorkspacePage from "./skill_assessment/pages/user/AssessmentWorkspacePage";
 import VerifyEmailPage from "./pages/VerifyEmailPage";
 import { UserLayout } from "./components/layout/UserLayout";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import UserDashboardPage from "./pages/UserDashboardPage";
 import ProfilePage from "./pages/ProfilePage";
 import SavedJobsPage from "./pages/SavedJobsPage";
-import ResetPasswordPage from "./pages/ResetPasswordPage";
 import AppShell from "./components/layout/AppShell";
 import CompanyListingPage from "./pages/CompanyListingPage";
 import CompanyDetailPage from "./pages/CompanyDetailPage";
 import CompanyProfilePage from "./pages/CompanyProfilePage";
 import { JobListPage } from "./pages/admin-dashboard/JobListPage";
-import { AdminDashboardPage } from "./pages/admin-dashboard/AdminDashboardPage";
 import { PreTestBuilderPage } from "./pages/admin-dashboard/PreTestBuilderPage";
 import { ApplicantPreTestPage } from "./pages/admin-dashboard/ApplicantPreTestPage";
 import { AdminJobDetailPage } from "./pages/admin-dashboard/AdminJobDetailPage";
-import CreateAssessmentPage from "./pages/skill_assessment/developer/CreateAssessmentPage";
+import { InterviewListPage } from "./pages/admin-dashboard/InterviewListPage";
+import { AnalyticsDashboardPage } from "./pages/admin-dashboard/AnalyticsDashboardPage";
 
 export const router = createBrowserRouter([
   {
@@ -145,7 +145,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "analytics",
-        element: <AdminDashboardPage />,
+        element: <AnalyticsDashboardPage/>,
       },
       {
         path: "company-profile",
@@ -159,6 +159,7 @@ export const router = createBrowserRouter([
         path: "jobs/:jobId",
         element: <AdminJobDetailPage />,
       },
+      { path: "interviews", element: <InterviewListPage /> },
     ],
   },
   {
@@ -196,7 +197,7 @@ export const router = createBrowserRouter([
     ),
   },
   {
-    path: "/edit-assessment",
+    path: "/edit-assessment/:id",
     element: (
       <ProtectedRoute allowedRoles={["DEVELOPER"]}>
         <EditAssessmentPage />

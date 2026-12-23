@@ -15,7 +15,7 @@ import { UpdateStatusModal } from "@/components/modals/UpdateStatusModal";
 
 const INITIAL_FILTER: ApplicantListParams = {
   page: 1,
-  limit: 10,
+  limit: 2,
   name: "",
   minAge: "",
   maxAge: "",

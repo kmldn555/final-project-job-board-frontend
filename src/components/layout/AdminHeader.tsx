@@ -1,14 +1,16 @@
+// [FE] src/components/layout/AdminHeader.tsx
 import { Link, useLocation } from "react-router";
-import { LogOut, PanelLeft, Sparkles } from "lucide-react";
+import { LogOut, PanelLeft } from "lucide-react";
 import { useState } from "react";
 import { useAuthStore } from "@/stores/authStore";
 import { useLogout } from "@/hooks/useAuth";
 import ConfirmDialog from "../ui/confirm-dialog";
 
 const QUICK_LINKS = [
-  { to: "/jobs", label: "Lowongan" },
-  { to: "/admin/analytics", label: "Analitik" },
-  { to: "/admin/company-profile", label: "Profil Perusahaan" },
+  { to: "/admin/jobs", label: "Job Postings" },
+  { to: "/admin/interviews", label: "Interviews" },
+  { to: "/admin/analytics", label: "Analytics" },
+  { to: "/admin/company-profile", label: "Company Profile" },
 ];
 
 export const AdminHeader = ({
@@ -35,13 +37,14 @@ export const AdminHeader = ({
     setIsLogoutDialogOpen(false);
     logoutMutation.mutate();
   };
+
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-line bg-sheet/95 px-4 backdrop-blur-xs lg:px-8">
       <div className="flex items-center gap-4">
         <button
           type="button"
           onClick={onToggleSidebar}
-          aria-label="Buka atau tutup sidebar"
+          aria-label="Toggle sidebar"
           className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-sheet text-ink hover:bg-paper cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <PanelLeft className="h-4 w-4" />
@@ -70,14 +73,11 @@ export const AdminHeader = ({
       </div>
 
       <div className="flex items-center gap-3">
-        <span className="hidden items-center gap-1 rounded-full border border-accent/30 bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent-ink sm:inline-flex">
-          <Sparkles className="h-3 w-3" /> Data Real-time
-        </span>
         <button
           type="button"
           onClick={() => setIsLogoutDialogOpen(true)}
           disabled={logoutMutation.isPending}
-          className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50 cursor-pointer"
         >
           <LogOut className="h-4 w-4" />
           <span className="hidden sm:inline">
@@ -100,17 +100,17 @@ export const AdminHeader = ({
             <p className="text-xs font-bold leading-none text-ink">
               {user?.fullName || user?.email}
             </p>
-            <p className="mt-0.5 text-[11px] text-ink-3">Admin Perusahaan</p>
+            <p className="mt-0.5 text-[11px] text-ink-3">Company Admin</p>
           </div>
         </div>
       </div>
 
       <ConfirmDialog
         open={isLogoutDialogOpen}
-        title="Keluar dari akun?"
-        description="Kamu akan keluar dari sesi ini dan perlu login kembali untuk mengakses dashboard perusahaan."
-        confirmLabel="Ya, logout"
-        cancelLabel="Batal"
+        title="Sign out of your account?"
+        description="You will be signed out of this session and will need to log in again to access the company dashboard."
+        confirmLabel="Yes, logout"
+        cancelLabel="Cancel"
         tone="danger"
         isPending={logoutMutation.isPending}
         onConfirm={handleConfirmLogout}
