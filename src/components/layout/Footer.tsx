@@ -14,7 +14,7 @@ const exploreLinks: FooterLink[] = [
   { label: "Home", to: "/" },
   { label: "Find Jobs", href: "/#latest-jobs" },
   { label: "Categories", href: "/#categories" },
-  { label: "Companies", href: "/#companies" },
+  { label: "Companies", to: "/companies" },
   { label: "How it works", href: "/#how-it-works" },
 ];
 

@@ -3,20 +3,34 @@ import { Clock, MapPin } from "lucide-react";
 import type { Job } from "../../types/landing";
 import { formatDistanceKm, type Coordinates } from "../../lib/geo";
 import { jobDistanceKm } from "../../lib/jobListing";
+import SaveJobButton from "./SaveJobButton";
 
 interface JobListingCardProps {
   job: Job;
   categoryName: string;
   /** Bila diisi, kartu menampilkan perkiraan jarak ke lokasi user. */
   coords?: Coordinates | null;
+  /**
+   * Jarak yang sudah dihitung backend (endpoint publik). Bila diberikan,
+   * nilai ini dipakai dan perhitungan lokal dilewati.
+   */
+  distanceKm?: number | null;
+  /** Sembunyikan tombol simpan (mis. di halaman yang butuh aksi lain). */
+  hideSaveButton?: boolean;
 }
 
 export default function JobListingCard({
   job,
   categoryName,
   coords = null,
+  distanceKm: distanceKmProp,
+  hideSaveButton = false,
 }: JobListingCardProps) {
-  const distanceKm = jobDistanceKm(job, coords);
+  const distanceKm =
+    distanceKmProp !== undefined && distanceKmProp !== null
+      ? distanceKmProp
+      : jobDistanceKm(job, coords);
+
   return (
     <article className="group rounded-2xl border border-line bg-sheet p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-accent hover:shadow-lg sm:p-6">
       <Link
@@ -85,6 +99,12 @@ export default function JobListingCard({
           </div>
         </div>
       </Link>
+
+      {!hideSaveButton && (
+        <div className="mt-4 flex items-center justify-end border-t border-line pt-3">
+          <SaveJobButton jobId={job.id} withLabel />
+        </div>
+      )}
     </article>
   );
 }

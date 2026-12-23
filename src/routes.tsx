@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate } from "react-router";
+import { NuqsAdapter } from "nuqs/adapters/react-router/v8";
 import CompanyReviewPage from "./company_review/pages/CompanyReviewPage";
 import JobsRoute from "./components/jobs/JobsRoute";
 import { AdminLayout } from "./components/layout/AdminLayout";
@@ -8,7 +9,7 @@ import JobDetailPage from "./pages/JobDetailPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import AssessmentListPage from "./pages/skill_assessment/developer/AssessmentListPage";
-import CreateAssessmentPage from "./pages/skill_assessment/developer/CreateAssessmentPage";
+
 import EditAssessmentPage from "./pages/skill_assessment/developer/EditAssessmentPage";
 import CertificateVerificationPage from "./pages/skill_assessment/public/CertificateVerificationPage";
 import AssessmentDetailPage from "./pages/skill_assessment/user/AssessmentDetailPage";
@@ -21,14 +22,18 @@ import { UserLayout } from "./components/layout/UserLayout";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import UserDashboardPage from "./pages/UserDashboardPage";
 import ProfilePage from "./pages/ProfilePage";
+import SavedJobsPage from "./pages/SavedJobsPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import AppShell from "./components/layout/AppShell";
+import CompanyListingPage from "./pages/CompanyListingPage";
+import CompanyDetailPage from "./pages/CompanyDetailPage";
 import CompanyProfilePage from "./pages/CompanyProfilePage";
 import { JobListPage } from "./pages/admin-dashboard/JobListPage";
 import { AdminDashboardPage } from "./pages/admin-dashboard/AdminDashboardPage";
 import { PreTestBuilderPage } from "./pages/admin-dashboard/PreTestBuilderPage";
 import { ApplicantPreTestPage } from "./pages/admin-dashboard/ApplicantPreTestPage";
 import { AdminJobDetailPage } from "./pages/admin-dashboard/AdminJobDetailPage";
+import CreateAssessmentPage from "./pages/skill_assessment/developer/CreateAssessmentPage";
 
 export const router = createBrowserRouter([
   {
@@ -58,6 +63,16 @@ export const router = createBrowserRouter([
     ),
   },
   {
+    path: "/saved-jobs",
+    element: (
+      <ProtectedRoute allowedRoles={["USER"]}>
+        <NuqsAdapter>
+          <SavedJobsPage />
+        </NuqsAdapter>
+      </ProtectedRoute>
+    ),
+  },
+  {
     path: "/login",
     element: <LoginPage />,
   },
@@ -83,11 +98,27 @@ export const router = createBrowserRouter([
     children: [
       {
         path: "/jobs",
-        element: <JobsRoute />,
+        element: (
+          <NuqsAdapter>
+            <JobsRoute />
+          </NuqsAdapter>
+        ),
       },
       {
         path: "/jobs/:id",
         element: <JobDetailPage />,
+      },
+      {
+        path: "/companies",
+        element: (
+          <NuqsAdapter>
+            <CompanyListingPage />
+          </NuqsAdapter>
+        ),
+      },
+      {
+        path: "/companies/:slug",
+        element: <CompanyDetailPage />,
       },
     ],
   },

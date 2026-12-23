@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { ArrowRight, BriefcaseBusiness, Clock, MapPin } from "lucide-react";
 import type { Job } from "../../types/landing";
 import { formatDistanceKm } from "../../lib/geo";
@@ -72,13 +73,13 @@ export default function JobCard({
               </span>
             </div>
 
-            <a
-              href="#cta"
+            <Link
+              to={`/jobs/${job.id}`}
               className="inline-flex items-center gap-1 text-sm font-semibold text-accent-ink transition hover:text-ink"
             >
-              Apply
+              Lihat detail
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
+            </Link>
           </div>
         </div>
       </div>

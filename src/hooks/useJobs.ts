@@ -17,6 +17,9 @@ export const buildJobFormData = (values: JobFormValues, file?: File | null): For
   fd.append("tags", values.tagsInput);
   fd.append("isPublished", String(values.isPublished));
   fd.append("hasPreSelectionTest", String(values.hasPreSelectionTest));
+  fd.append("employmentType", values.employmentType);
+  fd.append("workMode", values.workMode);
+  fd.append("isFeatured", String(values.isFeatured));
   if (values.salaryMin) fd.append("salaryMin", values.salaryMin);
   if (values.salaryMax) fd.append("salaryMax", values.salaryMax);
   if (file) fd.append("banner", file);

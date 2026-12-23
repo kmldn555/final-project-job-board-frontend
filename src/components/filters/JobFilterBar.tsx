@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Search, ChevronLeft, ChevronRight } from "lucide-react";
 import { JOB_CATEGORIES, type JobListParams } from "@/types/job.types";
-
 interface JobFilterBarProps {
   params: JobListParams;
   totalPages: number;
@@ -49,7 +48,7 @@ export const JobFilterBar = ({
         >
           <option value="">Semua Kategori</option>
           {JOB_CATEGORIES.map((cat) => (
-            <option key={cat} value={cat}>{cat}</option>
+            <option key={cat.id} value={cat.id}>{cat.label}</option>
           ))}
         </select>
 

@@ -17,7 +17,7 @@ const guestLinks: NavItem[] = [
   { label: "Home", to: "/" },
   { label: "Find Jobs", to: "/jobs" },
   { label: "Categories", href: "/#categories" },
-  { label: "Companies", href: "/#companies" },
+  { label: "Companies", to: "/companies" },
   { label: "Salary Guide", href: "/#salary-guide" },
   { label: "For Employers", href: "/#employers" },
 ];
@@ -31,12 +31,14 @@ const roleLinks: Record<AuthUser["role"], NavItem[]> = {
   USER: [
     { label: "Beranda", to: "/" },
     { label: "Cari Lowongan", to: "/jobs" },
+    { label: "Perusahaan", to: "/companies" },
     { label: "Assessment", to: "/user-list-assessment" },
     { label: "Riwayat", to: "/assessment-history" },
   ],
   ADMIN: [
     { label: "Dashboard", to: "/admin/analytics" },
     { label: "Cari Lowongan", to: "/jobs" },
+    { label: "Perusahaan", to: "/companies" },
     { label: "Profil Perusahaan", to: "/admin/company-profile" },
   ],
   DEVELOPER: [

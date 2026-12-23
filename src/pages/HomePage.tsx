@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
+import { useDebounceValue } from "usehooks-ts";
 import AudienceBanners from "../components/landing/AudienceBanners";
 import FAQ from "../components/landing/FAQ";
 import HeroSection from "../components/landing/HeroSection";
@@ -13,11 +14,14 @@ import Testimonials from "../components/landing/Testimonials";
 import TrustStrip from "../components/landing/TrustStrip";
 import Footer from "../components/layout/Footer";
 import Navbar from "../components/layout/Navbar";
-import { jobCategories, latestJobs } from "../data/landingMockData";
+import { jobCategories } from "../data/landingMockData";
+import { toJobCardModel } from "../lib/jobViewModel";
+import { usePublicJobs, usePublicJobStats } from "../hooks/usePublicJobs";
 import { useLocationStore } from "../stores/locationStore";
 import type { JobSearchQuery } from "../types/landing";
 
 const MAX_LATEST_JOBS = 5;
+const KEYWORD_DEBOUNCE_MS = 400;
 
 export default function Home() {
   const navigate = useNavigate();
@@ -27,27 +31,38 @@ export default function Home() {
     categoryId: "",
   });
 
-  const visibleJobs = useMemo(() => {
-    const keyword = query.keyword.toLowerCase();
-    const location = query.location.toLowerCase();
+  // Ketikan pada kolom pencarian hero di-debounce agar tidak memicu
+  // request baru pada setiap huruf.
+  const [debouncedKeyword] = useDebounceValue(
+    query.keyword.trim(),
+    KEYWORD_DEBOUNCE_MS,
+  );
 
-    return latestJobs
-      .filter((job) => !query.categoryId || job.categoryId === query.categoryId)
-      .filter(
-        (job) =>
-          !keyword ||
-          job.title.toLowerCase().includes(keyword) ||
-          job.company.toLowerCase().includes(keyword),
-      )
-      .filter(
-        (job) =>
-          !location ||
-          job.location.toLowerCase().includes(location) ||
-          job.city?.toLowerCase().includes(location) ||
-          job.province?.toLowerCase().includes(location),
-      )
-      .slice(0, MAX_LATEST_JOBS);
-  }, [query]);
+  // Lowongan terbaru diambil dari API; filter hero ikut dikirim ke server.
+  const { data, isLoading, isError, refetch } = usePublicJobs({
+    page: 1,
+    limit: MAX_LATEST_JOBS,
+    keyword: debouncedKeyword || undefined,
+    category: query.categoryId || undefined,
+    city: query.location.trim() || undefined,
+  });
+
+  // Angka pada hero, stats band, dan kategori berasal dari data nyata.
+  const { data: statsData } = usePublicJobStats();
+  const stats = statsData?.data;
+
+  const openPositionsByCategory = useMemo(() => {
+    const entries = (stats?.categories ?? []).map(
+      (category) => [category.id, category.count] as const,
+    );
+
+    return Object.fromEntries(entries) as Record<string, number>;
+  }, [stats]);
+
+  const visibleJobs = useMemo(
+    () => (data?.data ?? []).map((job) => toJobCardModel(job)),
+    [data],
+  );
 
   const activeFilters = useMemo(() => {
     const filters: string[] = [];
@@ -109,20 +124,28 @@ export default function Home() {
           onSearch={handleSearch}
           onUseMyLocation={() => void requestGps()}
           isLocating={isLocating}
-        />
+          activeJobCount={stats?.totalJobs}
+        >
+          {/* FR-1.2: hero menampilkan tepat 5 lowongan terbaru. */}
+          <LatestJobs
+            embedded
+            jobs={visibleJobs}
+            activeFilters={activeFilters}
+            onClearFilters={handleClearFilters}
+            isLoading={isLoading}
+            isError={isError}
+            onRetry={() => void refetch()}
+          />
+        </HeroSection>
         <TrustStrip />
-        <StatsBand />
+        <StatsBand stats={stats} />
         <JobCategories
           categories={jobCategories}
           activeCategoryId={query.categoryId || null}
           onSelectCategory={handleSelectCategory}
+          openPositions={openPositionsByCategory}
         />
         <JobsNearYou />
-        <LatestJobs
-          jobs={visibleJobs}
-          activeFilters={activeFilters}
-          onClearFilters={handleClearFilters}
-        />
         <HowItWorks />
         <SalaryInsights />
         <Testimonials />
