@@ -1,4 +1,4 @@
-import Header from "@/skill_assessment/components/Header";
+import Header from "@/skill_assessment/components/developer/Header";
 import {
   useAssessments,
   useDeleteAssessment,
