@@ -192,7 +192,7 @@ export const router = createBrowserRouter([
     ),
   },
   {
-    path: "/assessment-detail",
+    path: "/assessment-detail/:id",
     element: (
       <ProtectedRoute allowedRoles={["USER"]}>
         <AssessmentDetailPage />
@@ -200,7 +200,7 @@ export const router = createBrowserRouter([
     ),
   },
   {
-    path: "/assessment-result",
+    path: "/assessment-result/:attemptId",
     element: (
       <ProtectedRoute allowedRoles={["USER"]}>
         <AssessmentResultPage />
@@ -208,7 +208,15 @@ export const router = createBrowserRouter([
     ),
   },
   {
-    path: "/assessment-workspace",
+    path: "/assessment-workspace/:attemptId",
+    element: (
+      <ProtectedRoute allowedRoles={["USER"]}>
+        <AssessmentWorkspacePage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/assessment-certificates",
     element: (
       <ProtectedRoute allowedRoles={["USER"]}>
         <AssessmentWorkspacePage />

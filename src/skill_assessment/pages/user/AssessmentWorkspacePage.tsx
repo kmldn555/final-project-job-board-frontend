@@ -1,3 +1,8 @@
+import { useSaveAssessmentQueue } from "@/skill_assessment/hooks/user/useSaveAssessmentQueue";
+import {
+  useSubmitAssessment,
+  useUserAssessmentWorkspace,
+} from "@/skill_assessment/hooks/user/useSkillAssessment";
 import {
   AlertCircle,
   ArrowLeft,
@@ -15,63 +20,7 @@ import { useNavigate, useParams } from "react-router";
 // TYPES
 // ============================================
 
-type AssessmentOption = {
-  id: number;
-  optionText: string;
-};
-
-type AssessmentQuestion = {
-  id: number;
-  questionText: string;
-  options: AssessmentOption[];
-};
-
-type SaveStatus = "saving" | "saved" | "failed";
-
-type SelectedAnswers = Record<number, number>;
-
-// ============================================
-// MOCK DATA
-// ============================================
-
-const MOCK_ASSESSMENT = {
-  title: "Frontend Development Assessment",
-  skillName: "Frontend Development",
-};
-
-const MOCK_QUESTIONS: AssessmentQuestion[] = Array.from(
-  { length: 25 },
-  (_, index) => ({
-    id: index + 1,
-    questionText:
-      index === 0
-        ? "Which of the following best describes the primary purpose of React?"
-        : `Sample question ${index + 1}: Which of the following statements is correct?`,
-    options: [
-      {
-        id: index * 3 + 1,
-        optionText:
-          index === 0
-            ? "A JavaScript library for building user interfaces"
-            : "Option A - Sample answer",
-      },
-      {
-        id: index * 3 + 2,
-        optionText:
-          index === 0
-            ? "A database management system"
-            : "Option B - Sample answer",
-      },
-      {
-        id: index * 3 + 3,
-        optionText:
-          index === 0
-            ? "A backend programming language"
-            : "Option C - Sample answer",
-      },
-    ],
-  }),
-);
+type SelectedAnswers = Record<string, string>;
 
 // ============================================
 // HELPER FUNCTIONS
@@ -92,7 +41,22 @@ const formatTime = (seconds: number) => {
 
 export default function AssessmentWorkspacePage() {
   const navigate = useNavigate();
-  const { assessmentId = "1" } = useParams();
+
+  const { attemptId = "" } = useParams<{ attemptId: string }>();
+
+  const {
+    data: workspace,
+    isPending,
+    isError,
+    error,
+  } = useUserAssessmentWorkspace(attemptId);
+
+  const { saveAnswer, retrySave, saveStatus } =
+    useSaveAssessmentQueue(attemptId);
+
+  const submitAssessmentMutation = useSubmitAssessment();
+
+  const isSubmittingRef = useRef(false);
 
   // ------------------------------------------
   // QUESTION STATE
@@ -102,22 +66,29 @@ export default function AssessmentWorkspacePage() {
 
   const [selectedAnswers, setSelectedAnswers] = useState<SelectedAnswers>({});
 
-  // ------------------------------------------
-  // SAVE STATE
-  // ------------------------------------------
+  const isAnswersInitialized = useRef(false);
 
-  const [saveStatus, setSaveStatus] = useState<SaveStatus>("saved");
+  useEffect(() => {
+    if (!workspace || isAnswersInitialized.current) return;
 
-  const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const savedAnswers = Object.fromEntries(
+      workspace.answers.map((answer) => [
+        answer.questionId,
+        answer.selectedOptionId,
+      ]),
+    );
+
+    setSelectedAnswers(savedAnswers);
+    isAnswersInitialized.current = true;
+  }, [workspace]);
 
   // ------------------------------------------
   // TIMER STATE
   // ------------------------------------------
 
-  // Mock: 30 minutes from page initialization.
-  // Production: use AssessmentAttempt.expiresAt from backend.
-
-  const [expiresAt] = useState(() => Date.now() + 30 * 60 * 1000);
+  const expiresAt = workspace
+    ? new Date(workspace.attempt.expiresAt).getTime()
+    : 0;
 
   const [currentTime, setCurrentTime] = useState(Date.now());
 
@@ -127,6 +98,16 @@ export default function AssessmentWorkspacePage() {
     0,
     Math.ceil((expiresAt - currentTime) / 1000),
   );
+
+  useEffect(() => {
+    if (!workspace) return;
+
+    const interval = setInterval(() => {
+      setCurrentTime(Date.now());
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [workspace]);
 
   // ------------------------------------------
   // DIALOG STATE
@@ -140,107 +121,46 @@ export default function AssessmentWorkspacePage() {
   // CURRENT QUESTION
   // ------------------------------------------
 
-  const currentQuestion = MOCK_QUESTIONS[currentQuestionIndex];
-
-  const totalQuestions = MOCK_QUESTIONS.length;
-
   const answeredCount = Object.keys(selectedAnswers).length;
 
   const isFirstQuestion = currentQuestionIndex === 0;
-
-  const isLastQuestion = currentQuestionIndex === totalQuestions - 1;
-
-  // ------------------------------------------
-  // ROUTES
-  // ------------------------------------------
-
-  const assessmentDetailPath = `/user/skill-assessment/${assessmentId}`;
-
-  const assessmentResultPath = `/user/skill-assessment/${assessmentId}/result`;
-
-  // ============================================
-  // TIMER EFFECT
-  // ============================================
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentTime(Date.now());
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  // ============================================
-  // AUTOMATIC SUBMISSION
-  // ============================================
-
-  useEffect(() => {
-    if (remainingSeconds === 0 && !isSubmitted) {
-      setIsSubmitted(true);
-      navigate(assessmentResultPath, { replace: true });
-    }
-  }, [remainingSeconds, isSubmitted, navigate, assessmentResultPath]);
-
-  // ============================================
-  // SAVE TIMEOUT CLEANUP
-  // ============================================
-
-  useEffect(() => {
-    return () => {
-      if (saveTimeoutRef.current) {
-        clearTimeout(saveTimeoutRef.current);
-      }
-    };
-  }, []);
 
   // ============================================
   // ANSWER HANDLERS
   // ============================================
 
-  const handleSelectAnswer = (questionId: number, optionId: number) => {
-    if (isSubmitted || remainingSeconds === 0) return;
-
-    setSelectedAnswers((previous) => ({
-      ...previous,
+  // Update the selected answer and save it to the server.
+  const handleSelectAnswer = (questionId: string, optionId: string) => {
+    setSelectedAnswers((prev) => ({
+      ...prev,
       [questionId]: optionId,
     }));
 
-    // Mock Auto Save
-    setSaveStatus("saving");
-
-    if (saveTimeoutRef.current) {
-      clearTimeout(saveTimeoutRef.current);
-    }
-
-    saveTimeoutRef.current = setTimeout(() => {
-      setSaveStatus("saved");
-    }, 500);
+    saveAnswer(questionId, optionId);
   };
 
+  // Retry saving an answer if the previous request failed.
   const handleRetrySave = () => {
-    setSaveStatus("saving");
-
-    saveTimeoutRef.current = setTimeout(() => {
-      setSaveStatus("saved");
-    }, 500);
+    retrySave();
   };
 
   // ============================================
   // QUESTION NAVIGATION
   // ============================================
 
+  // Go to the previous question.
   const handlePrevious = () => {
     if (currentQuestionIndex > 0) {
       setCurrentQuestionIndex((previous) => previous - 1);
     }
   };
 
+  // Go to the next question.
   const handleNext = () => {
-    if (currentQuestionIndex < totalQuestions - 1) {
-      setCurrentQuestionIndex((previous) => previous + 1);
-    }
+    setCurrentQuestionIndex((previous) => previous + 1);
   };
 
+  // Navigate directly to a selected question.
   const handleNavigateQuestion = (index: number) => {
     setCurrentQuestionIndex(index);
   };
@@ -249,19 +169,39 @@ export default function AssessmentWorkspacePage() {
   // SUBMIT HANDLER
   // ============================================
 
-  const handleConfirmSubmit = () => {
-    if (isSubmitted || remainingSeconds === 0) return;
+  // Submit the assessment and navigate to the result page.
+  const handleSubmitAssessment = async () => {
+    if (isSubmittingRef.current || isSubmitted) return;
 
+    isSubmittingRef.current = true;
     setIsSubmitted(true);
     setShowSubmitDialog(false);
 
-    navigate(assessmentResultPath, { replace: true });
+    try {
+      const response = await submitAssessmentMutation.mutateAsync(attemptId);
+
+      navigate(`/assessment-result/${attemptId}`, {
+        replace: true,
+        state: {
+          result: response.data,
+        },
+      });
+    } catch {
+      isSubmittingRef.current = false;
+      setIsSubmitted(false);
+    }
+  };
+
+  // Confirm the assessment submission.
+  const handleConfirmSubmit = () => {
+    void handleSubmitAssessment();
   };
 
   // ============================================
   // EXIT HANDLER
   // ============================================
 
+  // Close the dialog and return to the assessment detail page.
   const handleConfirmExit = () => {
     setShowExitDialog(false);
 
@@ -269,9 +209,10 @@ export default function AssessmentWorkspacePage() {
   };
 
   // ============================================
-  // SAVE INDICATOR
+  // SAVE STATUS
   // ============================================
 
+  // Display the current answer-saving status.
   const renderSaveStatus = () => {
     if (saveStatus === "saving") {
       return (
@@ -307,6 +248,36 @@ export default function AssessmentWorkspacePage() {
   // RENDER
   // ============================================
 
+  if (isPending) {
+    return (
+      <div className="p-8 text-center text-ink-3">
+        Loading assessment workspace...
+      </div>
+    );
+  }
+
+  if (isError || !workspace) {
+    return (
+      <div className="p-8 text-center text-ink">
+        {error instanceof Error
+          ? error.message
+          : "Failed to load assessment workspace."}
+      </div>
+    );
+  }
+
+  const questions = workspace.assessment.questions;
+
+  const currentQuestion = questions[currentQuestionIndex];
+
+  const totalQuestions = questions.length;
+
+  const isLastQuestion = currentQuestionIndex === totalQuestions - 1;
+
+  const assessmentId = workspace.assessment.id;
+
+  const assessmentDetailPath = `/assessment-detail/${assessmentId}`;
+
   return (
     <div className="min-h-screen bg-paper">
       {/* ======================================
@@ -327,18 +298,21 @@ export default function AssessmentWorkspacePage() {
               Exit
             </button>
           </div>
-          {/* Assessment Information */}
+
+          {/* Assessment Title and Timer */}
 
           <div className=" flex items-center justify-between gap-2 mt-5">
             <div>
               <h1 className="text-xl font-bold text-ink sm:text-2xl">
-                {MOCK_ASSESSMENT.title}
+                {workspace.assessment.title}
               </h1>
               <p className=" mt-1 text-sm text-text-ink-3">
-                {MOCK_ASSESSMENT.skillName}
+                {workspace.assessment.skillName}
               </p>
             </div>
-            {/* Timer */}
+
+            {/* Remaining Time */}
+
             <div className="flex items-center gap-2 rounded-lg border border-line bg-paper px-3 py-2">
               <Clock3 size={17} className="text-text-ink-2" />
 
@@ -361,7 +335,7 @@ export default function AssessmentWorkspacePage() {
           ================================== */}
 
           <section className="min-w-0 rounded-2xl border border-line bg-sheet p-5 shadow-card sm:p-7">
-            {/* Question Header */}
+            {/* Question Number and Points */}
 
             <div className="flex items-center justify-between gap-3">
               <div>
@@ -375,7 +349,7 @@ export default function AssessmentWorkspacePage() {
               </span>
             </div>
 
-            {/* Question Content */}
+            {/* Question and Answer Options */}
 
             <div className="mt-7">
               <h2 className="text-base font-semibold leading-relaxed text-ink sm:text-lg">
@@ -385,17 +359,15 @@ export default function AssessmentWorkspacePage() {
               {/* Answer Options */}
 
               <div className="mt-6 space-y-3">
-                {currentQuestion.options.map((option, index) => {
+                {currentQuestion.options.map((option) => {
                   const isSelected =
                     selectedAnswers[currentQuestion.id] === option.id;
-
-                  const optionLabel = ["A", "B", "C"][index];
 
                   return (
                     <button
                       key={option.id}
                       type="button"
-                      disabled={isSubmitted}
+                      disabled={isSubmitted || remainingSeconds === 0}
                       aria-pressed={isSelected}
                       onClick={() =>
                         handleSelectAnswer(currentQuestion.id, option.id)
@@ -406,7 +378,7 @@ export default function AssessmentWorkspacePage() {
                           : "border-line bg-sheet hover:border-accent/60 hover:bg-paper"
                       }`}
                     >
-                      {/* Radio Indicator */}
+                      {/* Selection Indicator */}
 
                       <span
                         className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border ${
@@ -420,11 +392,11 @@ export default function AssessmentWorkspacePage() {
                         )}
                       </span>
 
-                      {/* Option Label */}
+                      {/* Option Label and Text */}
 
                       <span className="min-w-0 flex-1">
                         <span className="mr-2 font-semibold text-text-ink-2">
-                          {optionLabel}.
+                          {option.label}.
                         </span>
 
                         <span className="text-sm leading-relaxed text-text-ink-2">
@@ -437,18 +409,18 @@ export default function AssessmentWorkspacePage() {
               </div>
             </div>
 
-            {/* Save Status */}
+            {/* Answer Save Status */}
 
             <div className="mt-6 flex min-h-5 items-center justify-end">
               {renderSaveStatus()}
             </div>
 
-            {/* Question Navigation Buttons */}
+            {/* Previous and Next Buttons */}
 
             <div className="mt-5 flex items-center justify-between border-t border-line pt-5">
               <button
                 type="button"
-                disabled={isFirstQuestion}
+                disabled={isFirstQuestion || remainingSeconds === 0}
                 onClick={handlePrevious}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-text-ink-2 transition-colors hover:bg-paper disabled:cursor-not-allowed disabled:opacity-40"
               >
@@ -458,7 +430,7 @@ export default function AssessmentWorkspacePage() {
 
               <button
                 type="button"
-                disabled={isLastQuestion}
+                disabled={isLastQuestion || remainingSeconds === 0}
                 onClick={handleNext}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-ink-2 disabled:cursor-not-allowed disabled:opacity-40"
               >
@@ -473,7 +445,7 @@ export default function AssessmentWorkspacePage() {
           ================================== */}
 
           <aside className="min-w-0 rounded-2xl border border-line bg-sheet p-5 shadow-card">
-            {/* Navigator Header */}
+            {/* Navigator Title and Description */}
 
             <div>
               <h2 className="font-semibold text-ink">Question Navigator</h2>
@@ -483,10 +455,10 @@ export default function AssessmentWorkspacePage() {
               </p>
             </div>
 
-            {/* Navigator Grid */}
+            {/* Question Number Grid */}
 
             <div className="mt-5 grid grid-cols-5 gap-2">
-              {MOCK_QUESTIONS.map((question, index) => {
+              {questions.map((question, index) => {
                 const isActive = currentQuestionIndex === index;
 
                 const isAnswered = selectedAnswers[question.id] !== undefined;
@@ -495,6 +467,7 @@ export default function AssessmentWorkspacePage() {
                   <button
                     key={question.id}
                     type="button"
+                    disabled={remainingSeconds === 0}
                     aria-label={`Go to question ${index + 1}`}
                     aria-current={isActive ? "step" : undefined}
                     onClick={() => handleNavigateQuestion(index)}
@@ -543,12 +516,13 @@ export default function AssessmentWorkspacePage() {
               </span>
             </div>
 
-            {/* Submit Button */}
+            {/* Submit Assessment Button */}
 
             <button
               type="button"
+              disabled={isSubmitted || submitAssessmentMutation.isPending}
               onClick={() => setShowSubmitDialog(true)}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-3 text-sm font-bold text-accent-ink transition-colors hover:bg-accent/90"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-3 text-sm font-bold text-accent-ink transition-colors hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Submit Assessment
             </button>
@@ -662,10 +636,13 @@ export default function AssessmentWorkspacePage() {
 
               <button
                 type="button"
+                disabled={submitAssessmentMutation.isPending}
                 onClick={handleConfirmSubmit}
-                className="rounded-lg bg-ink px-4 py-2.5 text-sm font-semibold text-white hover:bg-ink-2"
+                className="rounded-lg bg-ink px-4 py-2.5 text-sm font-semibold text-white hover:bg-ink-2 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Submit Now
+                {submitAssessmentMutation.isPending
+                  ? "Submitting..."
+                  : "Submit Now"}
               </button>
             </div>
           </div>

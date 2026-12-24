@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
+
 import {
   ArrowRight,
   Award,
@@ -10,246 +11,46 @@ import {
   RotateCcw,
   Search,
 } from "lucide-react";
-
-// ==============================
-// DATA SIMULASI
-// ==============================
-
-type Assessment = {
-  id: string;
-  title: string;
-  skillName: string;
-  badgeIconUrl: string;
-  questionsCount: number;
-};
-
-const assessmentData: Assessment[] = [
-  {
-    id: "1",
-    title: "React Fundamentals",
-    skillName: "Frontend Development",
-    badgeIconUrl: "",
-    questionsCount: 25,
-  },
-  {
-    id: "2",
-    title: "JavaScript Essentials",
-    skillName: "JavaScript",
-    badgeIconUrl: "",
-    questionsCount: 25,
-  },
-  {
-    id: "3",
-    title: "TypeScript Fundamentals",
-    skillName: "TypeScript",
-    badgeIconUrl: "",
-    questionsCount: 25,
-  },
-  {
-    id: "4",
-    title: "Node.js Fundamentals",
-    skillName: "Backend Development",
-    badgeIconUrl: "",
-    questionsCount: 25,
-  },
-  {
-    id: "5",
-    title: "SQL Fundamentals",
-    skillName: "Database",
-    badgeIconUrl: "",
-    questionsCount: 25,
-  },
-  {
-    id: "6",
-    title: "CSS Layout Mastery",
-    skillName: "Frontend Development",
-    badgeIconUrl: "",
-    questionsCount: 25,
-  },
-  {
-    id: "7",
-    title: "REST API Development",
-    skillName: "Backend Development",
-    badgeIconUrl: "",
-    questionsCount: 25,
-  },
-  {
-    id: "8",
-    title: "Git and GitHub",
-    skillName: "Version Control",
-    badgeIconUrl: "",
-    questionsCount: 25,
-  },
-  {
-    id: "9",
-    title: "HTML Fundamentals",
-    skillName: "Frontend Development",
-    badgeIconUrl: "",
-    questionsCount: 25,
-  },
-  {
-    id: "10",
-    title: "Express.js Essentials",
-    skillName: "Backend Development",
-    badgeIconUrl: "",
-    questionsCount: 25,
-  },
-  {
-    id: "11",
-    title: "PostgreSQL Fundamentals",
-    skillName: "Database",
-    badgeIconUrl: "",
-    questionsCount: 25,
-  },
-  {
-    id: "12",
-    title: "Advanced JavaScript",
-    skillName: "JavaScript",
-    badgeIconUrl: "",
-    questionsCount: 25,
-  },
-  {
-    id: "13",
-    title: "Responsive Web Design",
-    skillName: "Frontend Development",
-    badgeIconUrl: "",
-    questionsCount: 25,
-  },
-  {
-    id: "14",
-    title: "Prisma ORM",
-    skillName: "Database",
-    badgeIconUrl: "",
-    questionsCount: 25,
-  },
-  {
-    id: "15",
-    title: "React Hooks",
-    skillName: "React",
-    badgeIconUrl: "",
-    questionsCount: 25,
-  },
-  {
-    id: "16",
-    title: "Web Accessibility",
-    skillName: "Frontend Development",
-    badgeIconUrl: "",
-    questionsCount: 25,
-  },
-  {
-    id: "17",
-    title: "Database Design",
-    skillName: "Database",
-    badgeIconUrl: "",
-    questionsCount: 25,
-  },
-  {
-    id: "18",
-    title: "Authentication with JWT",
-    skillName: "Backend Development",
-    badgeIconUrl: "",
-    questionsCount: 25,
-  },
-  {
-    id: "19",
-    title: "Tailwind CSS",
-    skillName: "Frontend Development",
-    badgeIconUrl: "",
-    questionsCount: 25,
-  },
-  {
-    id: "20",
-    title: "TypeScript Advanced",
-    skillName: "TypeScript",
-    badgeIconUrl: "",
-    questionsCount: 25,
-  },
-  {
-    id: "21",
-    title: "JavaScript Async Programming",
-    skillName: "JavaScript",
-    badgeIconUrl: "",
-    questionsCount: 25,
-  },
-  {
-    id: "22",
-    title: "API Security",
-    skillName: "Backend Development",
-    badgeIconUrl: "",
-    questionsCount: 25,
-  },
-  {
-    id: "23",
-    title: "Git Workflow",
-    skillName: "Version Control",
-    badgeIconUrl: "",
-    questionsCount: 25,
-  },
-  {
-    id: "24",
-    title: "React State Management",
-    skillName: "React",
-    badgeIconUrl: "",
-    questionsCount: 25,
-  },
-];
+import { useUserAssessments } from "@/skill_assessment/hooks/user/useSkillAssessment";
+import { useNavigate } from "react-router";
 
 const PAGE_SIZE = 9;
 
-// ==============================
-// HALAMAN UTAMA
-// ==============================
-
 export default function AssessmentListingPage() {
+  const navigate = useNavigate();
+
   // State Pencarian
   const [searchQuery, setSearchQuery] = useState("");
 
   // State Filter Keahlian
-  const [selectedSkill, setSelectedSkill] = useState("Semua Keahlian");
+  const [selectedSkill, setSelectedSkill] = useState("");
 
   // State Pagination
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Mendapatkan Daftar Keahlian Unik
-  const skills = useMemo(() => {
-    return [
-      ...new Set(assessmentData.map((assessment) => assessment.skillName)),
-    ].sort();
-  }, []);
+  // Mengambil Data Assessment dari API
+  const { data, isPending, isError, error, refetch } = useUserAssessments({
+    page: currentPage,
+    take: PAGE_SIZE,
+    search: searchQuery.trim() || undefined,
+    skillName: selectedSkill || undefined,
+  });
 
-  // Filter Assessment
-  const filteredAssessments = useMemo(() => {
-    return assessmentData.filter((assessment) => {
-      const normalizedSearch = searchQuery.trim().toLowerCase();
+  // Data dari Backend
+  const assessments = data?.assessments ?? [];
+  const skills = data?.skills ?? [];
 
-      const matchesSearch =
-        assessment.title.toLowerCase().includes(normalizedSearch) ||
-        assessment.skillName.toLowerCase().includes(normalizedSearch);
+  // Informasi Pagination dari Backend
+  const totalItems = data?.pagination.totalItems ?? 0;
+  const totalPages = data?.pagination.totalPages ?? 0;
+  const startIndex = totalItems === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
 
-      const matchesSkill =
-        selectedSkill === "Semua Keahlian" ||
-        assessment.skillName === selectedSkill;
-
-      return matchesSearch && matchesSkill;
-    });
-  }, [searchQuery, selectedSkill]);
-
-  // Perhitungan Pagination
-  const totalItems = filteredAssessments.length;
-
-  const totalPages = Math.ceil(totalItems / PAGE_SIZE);
-
-  const startIndex = (currentPage - 1) * PAGE_SIZE;
-
-  const paginatedAssessments = filteredAssessments.slice(
-    startIndex,
-    startIndex + PAGE_SIZE,
-  );
+  const endIndex = Math.min(currentPage * PAGE_SIZE, totalItems);
 
   // Atur Ulang Pencarian dan Filter
   const handleReset = () => {
     setSearchQuery("");
-    setSelectedSkill("Semua Keahlian");
+    setSelectedSkill("");
     setCurrentPage(1);
   };
 
@@ -271,14 +72,11 @@ export default function AssessmentListingPage() {
   };
 
   // Kondisi Tampilan Kosong
-  const hasNoPublishedAssessments = assessmentData.length === 0;
+  const hasNoPublishedAssessments =
+    !searchQuery.trim() && !selectedSkill && totalItems === 0;
 
   const hasNoSearchResults =
-    !hasNoPublishedAssessments && filteredAssessments.length === 0;
-
-  // ==============================
-  // TAMPILAN
-  // ==============================
+    (Boolean(searchQuery.trim()) || Boolean(selectedSkill)) && totalItems === 0;
 
   return (
     <main className="min-h-screen min-w-0 bg-paper p-4 sm:p-6 lg:p-8">
@@ -299,6 +97,7 @@ export default function AssessmentListingPage() {
           <div className="flex items-center gap-2">
             <button
               type="button"
+              onClick={() => navigate("/assessment-history")}
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-sheet px-4 py-2.5 text-sm font-semibold text-ink-2 transition-colors hover:border-accent hover:bg-accent-soft hover:text-accent-ink"
             >
               <History size={17} />
@@ -315,9 +114,6 @@ export default function AssessmentListingPage() {
           </div>
         </section>
 
-        {/* ==========================
-            PENCARIAN & FILTER
-        ========================== */}
         <section className="rounded-2xl border border-line bg-sheet p-5 shadow-card sm:p-6">
           <div className="flex items-center gap-3">
             {/* Pencarian */}
@@ -357,7 +153,7 @@ export default function AssessmentListingPage() {
                 onChange={(e) => handleSkillChange(e.target.value)}
                 className="min-w-0 cursor-pointer bg-transparent text-sm font-medium text-ink outline-none"
               >
-                <option value="Semua Keahlian">Semua Keahlian</option>
+                <option value="">Semua Keahlian</option>
 
                 {skills.map((skill) => (
                   <option key={skill} value={skill}>
@@ -374,7 +170,29 @@ export default function AssessmentListingPage() {
         ========================== */}
 
         <section className="rounded-2xl border border-line bg-sheet p-4 shadow-card sm:p-6">
-          {hasNoPublishedAssessments ? (
+          {isPending ? (
+            <div className="flex items-center justify-center py-16">
+              <p className="text-sm text-ink-3">Memuat daftar ujian...</p>
+            </div>
+          ) : isError ? (
+            <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
+              <h3 className="text-lg font-bold text-ink">Gagal Memuat Ujian</h3>
+
+              <p className="mt-2 text-sm text-ink-3">
+                {error instanceof Error
+                  ? error.message
+                  : "Terjadi kesalahan saat mengambil daftar ujian."}
+              </p>
+
+              <button
+                type="button"
+                onClick={() => refetch()}
+                className="mt-6 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-accent/90"
+              >
+                Coba Lagi
+              </button>
+            </div>
+          ) : hasNoPublishedAssessments ? (
             /* Belum Ada Ujian */
             <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
               <div className="mb-5 flex size-16 items-center justify-center rounded-2xl bg-accent-soft">
@@ -419,7 +237,7 @@ export default function AssessmentListingPage() {
             <>
               {/* Daftar Kartu Ujian */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {paginatedAssessments.map((assessment) => (
+                {assessments.map((assessment) => (
                   <div
                     key={assessment.id}
                     className="flex h-full flex-col rounded-xl border border-line bg-sheet p-5 shadow-card transition-all duration-200 hover:-translate-y-1 hover:border-accent/50 hover:shadow-md"
@@ -459,7 +277,7 @@ export default function AssessmentListingPage() {
                           size={15}
                           className="shrink-0 text-ink-3"
                         />
-                        <span>{assessment.questionsCount} Soal</span>
+                        <span>25 Soal</span>
                       </div>
 
                       <div className="inline-flex items-center gap-1.5">
@@ -472,6 +290,9 @@ export default function AssessmentListingPage() {
                     <div className="mt-auto pt-6">
                       <button
                         type="button"
+                        onClick={() =>
+                          navigate(`/assessment-detail/${assessment.id}`)
+                        }
                         className="flex w-full items-center justify-end gap-2 border-t border-line pt-4 text-sm font-semibold text-accent-ink transition-colors hover:text-ink"
                       >
                         <span>Lihat Detail</span>
@@ -493,8 +314,7 @@ export default function AssessmentListingPage() {
                   <div className="text-xs text-ink-3 sm:text-sm">
                     Menampilkan{" "}
                     <span className="font-semibold text-ink">
-                      {startIndex + 1}-
-                      {Math.min(currentPage * PAGE_SIZE, totalItems)}
+                      {startIndex}-{endIndex}
                     </span>{" "}
                     dari{" "}
                     <span className="font-semibold text-ink">{totalItems}</span>{" "}

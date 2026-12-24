@@ -1,5 +1,5 @@
 import { ArrowUpRight, BookOpen, FileQuestion } from "lucide-react";
-import type { GetAssessmentsResponse } from "../types/skillAssessmentTypes";
+import type { GetAssessmentsResponse } from "../../types/skillAssessmentTypes";
 
 type HeaderProps = Pick<
   GetAssessmentsResponse["statistics"],
