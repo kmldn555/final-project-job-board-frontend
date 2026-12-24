@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  GetUserAssessmentHistoryParams,
   GetUserAssessmentsParams,
   SaveAssessmentAnswerRequest,
   UserAssessmentDetail,
@@ -8,6 +9,7 @@ import type {
 } from "@/skill_assessment/types/user/skillAssessmentTypes";
 import {
   getUserAssessmentDetail,
+  getUserAssessmentHistory,
   getUserAssessmentResult,
   getUserAssessments,
   getUserAssessmentWorkspace,
@@ -99,5 +101,14 @@ export const useUserAssessmentResult = (attemptId: string) => {
     queryKey: ["user-assessment-result", attemptId],
     queryFn: () => getUserAssessmentResult(attemptId),
     enabled: Boolean(attemptId),
+  });
+};
+
+export const useUserAssessmentHistory = (
+  params?: GetUserAssessmentHistoryParams,
+) => {
+  return useQuery({
+    queryKey: ["user-assessment-history", params],
+    queryFn: () => getUserAssessmentHistory(params),
   });
 };

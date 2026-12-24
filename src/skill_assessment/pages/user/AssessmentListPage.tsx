@@ -79,8 +79,8 @@ export default function AssessmentListingPage() {
     (Boolean(searchQuery.trim()) || Boolean(selectedSkill)) && totalItems === 0;
 
   return (
-    <main className="min-h-screen min-w-0 bg-paper p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-[1600px] space-y-6">
+    <main className="min-h-screen w-full min-w-0 bg-paper p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto w-full max-w-[1600px] space-y-6">
         {/* HEADER */}
         <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>

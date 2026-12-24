@@ -1,5 +1,7 @@
 import { axiosInstance } from "@/lib/axios";
 import type {
+  GetUserAssessmentHistoryParams,
+  GetUserAssessmentHistoryResponse,
   GetUserAssessmentsParams,
   GetUserAssessmentsResponse,
   SaveAssessmentAnswerRequest,
@@ -86,6 +88,17 @@ export const getUserAssessmentResult = async (
 ): Promise<UserAssessmentResultResponse> => {
   const response = await axiosInstance.get<UserAssessmentResultResponse>(
     `/api/user/attempts/${attemptId}/result`,
+  );
+
+  return response.data;
+};
+
+export const getUserAssessmentHistory = async (
+  params?: GetUserAssessmentHistoryParams,
+): Promise<GetUserAssessmentHistoryResponse> => {
+  const response = await axiosInstance.get<GetUserAssessmentHistoryResponse>(
+    "/api/user/attempts",
+    { params },
   );
 
   return response.data;
