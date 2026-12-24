@@ -25,10 +25,11 @@ import ProfilePage from "./pages/ProfilePage";
 import AppShell from "./components/layout/AppShell";
 import CompanyProfilePage from "./pages/CompanyProfilePage";
 import { JobListPage } from "./pages/admin-dashboard/JobListPage";
-import { AdminDashboardPage } from "./pages/admin-dashboard/AdminDashboardPage";
 import { PreTestBuilderPage } from "./pages/admin-dashboard/PreTestBuilderPage";
 import { ApplicantPreTestPage } from "./pages/admin-dashboard/ApplicantPreTestPage";
 import { AdminJobDetailPage } from "./pages/admin-dashboard/AdminJobDetailPage";
+import { InterviewListPage } from "./pages/admin-dashboard/InterviewListPage";
+import { AnalyticsDashboardPage } from "./pages/admin-dashboard/AnalyticsDashboardPage";
 
 export const router = createBrowserRouter([
   {
@@ -114,7 +115,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "analytics",
-        element: <AdminDashboardPage />,
+        element: <AnalyticsDashboardPage/>,
       },
       {
         path: "company-profile",
@@ -128,6 +129,7 @@ export const router = createBrowserRouter([
         path: "jobs/:jobId",
         element: <AdminJobDetailPage />,
       },
+      { path: "interviews", element: <InterviewListPage /> },
     ],
   },
   {
