@@ -132,3 +132,45 @@ export interface UserAssessmentResultResponse {
   message: string;
   data: UserAssessmentResult;
 }
+
+// User Assessment History
+export type UserAssessmentHistoryFilter = "PASSED" | "FAILED" | "IN_PROGRESS";
+
+export interface GetUserAssessmentHistoryParams {
+  page?: number;
+  take?: number;
+  search?: string;
+  status?: UserAssessmentHistoryFilter;
+}
+
+export interface UserAssessmentHistoryItem {
+  id: string;
+  startedAt: string;
+  submittedAt: string | null;
+  status: "IN_PROGRESS" | "SUBMITTED";
+  score: number | null;
+  isPassed: boolean | null;
+  assessment: {
+    id: string;
+    title: string;
+    skillName: string;
+    badgeIconUrl: string | null;
+  };
+}
+
+export interface UserAssessmentHistorySummary {
+  totalAttempts: number;
+  passedAttempts: number;
+  failedAttempts: number;
+}
+
+export interface GetUserAssessmentHistoryResponse {
+  attempts: UserAssessmentHistoryItem[];
+  pagination: {
+    page: number;
+    take: number;
+    totalItems: number;
+    totalPages: number;
+  };
+  summary: UserAssessmentHistorySummary;
+}
