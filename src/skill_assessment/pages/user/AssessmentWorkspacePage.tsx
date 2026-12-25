@@ -1,8 +1,11 @@
+import CertificatePDF from "@/skill_assessment/components/user/certificatePDF";
+import { useUploadCertificate } from "@/skill_assessment/hooks/user/useCertificate";
 import { useSaveAssessmentQueue } from "@/skill_assessment/hooks/user/useSaveAssessmentQueue";
 import {
   useSubmitAssessment,
   useUserAssessmentWorkspace,
 } from "@/skill_assessment/hooks/user/useSkillAssessment";
+import { pdf } from "@react-pdf/renderer";
 import {
   AlertCircle,
   ArrowLeft,
@@ -51,10 +54,18 @@ export default function AssessmentWorkspacePage() {
     error,
   } = useUserAssessmentWorkspace(attemptId);
 
+  const assessmentId = workspace?.assessment.id;
+
+  const assessmentDetailPath = assessmentId
+    ? `/assessment-detail/${assessmentId}`
+    : "/";
+
   const { saveAnswer, retrySave, saveStatus } =
     useSaveAssessmentQueue(attemptId);
 
   const submitAssessmentMutation = useSubmitAssessment();
+
+  const uploadCertificateMutation = useUploadCertificate();
 
   const isSubmittingRef = useRef(false);
 
@@ -170,6 +181,7 @@ export default function AssessmentWorkspacePage() {
   // ============================================
 
   // Submit the assessment and navigate to the result page.
+  // Submit assessment, generate certificate PDF if passed, and navigate to result.
   const handleSubmitAssessment = async () => {
     if (isSubmittingRef.current || isSubmitted) return;
 
@@ -180,13 +192,47 @@ export default function AssessmentWorkspacePage() {
     try {
       const response = await submitAssessmentMutation.mutateAsync(attemptId);
 
+      const result = response.data;
+      const certificate = result.certificate;
+
+      // Generate and upload certificate only if the assessment is passed.
+      if (result.isPassed && certificate) {
+        try {
+          const pdfBlob = await pdf(
+            <CertificatePDF
+              recipientName={certificate.recipientName}
+              assessmentName={certificate.assessmentName}
+              certificateCode={certificate.certificateCode}
+              passDate={result.passDate}
+            />,
+          ).toBlob();
+
+          const pdfFile = new File(
+            [pdfBlob],
+            `${certificate.certificateCode}.pdf`,
+            {
+              type: "application/pdf",
+            },
+          );
+
+          await uploadCertificateMutation.mutateAsync({
+            certificateId: certificate.id,
+            file: pdfFile,
+          });
+        } catch (error) {
+          // Certificate upload failure must not block assessment result navigation.
+          console.error("Failed to generate or upload certificate:", error);
+        }
+      }
+
       navigate(`/assessment-result/${attemptId}`, {
         replace: true,
         state: {
-          result: response.data,
+          result,
         },
       });
     } catch {
+      // Reset submission state only when assessment submission fails.
       isSubmittingRef.current = false;
       setIsSubmitted(false);
     }
@@ -204,6 +250,8 @@ export default function AssessmentWorkspacePage() {
   // Close the dialog and return to the assessment detail page.
   const handleConfirmExit = () => {
     setShowExitDialog(false);
+
+    if (!assessmentId) return;
 
     navigate(assessmentDetailPath, { replace: true });
   };
@@ -273,10 +321,6 @@ export default function AssessmentWorkspacePage() {
   const totalQuestions = questions.length;
 
   const isLastQuestion = currentQuestionIndex === totalQuestions - 1;
-
-  const assessmentId = workspace.assessment.id;
-
-  const assessmentDetailPath = `/assessment-detail/${assessmentId}`;
 
   return (
     <div className="min-h-screen bg-paper">

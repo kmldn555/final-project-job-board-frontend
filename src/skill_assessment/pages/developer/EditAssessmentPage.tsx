@@ -1,13 +1,13 @@
 import {
   useAssessmentDetail,
   useUpdateAssessment,
-} from "@/skill_assessment/hooks/useSkillAssessments";
+} from "@/skill_assessment/hooks/developer/useSkillAssessments";
 import {
   editAssessmentSchema,
   publishEditAssessmentSchema,
   type EditAssessmentFormData,
-} from "@/skill_assessment/schemas/editAssessmentSchema";
-import type { UpdateAssessmentRequest } from "@/skill_assessment/types/skillAssessmentTypes";
+} from "@/skill_assessment/schemas/developer/editAssessmentSchema";
+import type { UpdateAssessmentRequest } from "@/skill_assessment/types/developer/skillAssessmentTypes";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Award,

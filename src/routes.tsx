@@ -30,6 +30,7 @@ import { ApplicantPreTestPage } from "./pages/admin-dashboard/ApplicantPreTestPa
 import { AdminJobDetailPage } from "./pages/admin-dashboard/AdminJobDetailPage";
 import { InterviewListPage } from "./pages/admin-dashboard/InterviewListPage";
 import { AnalyticsDashboardPage } from "./pages/admin-dashboard/AnalyticsDashboardPage";
+import AchievementsCard from "./skill_assessment/components/user/achievementCard";
 
 export const router = createBrowserRouter([
   {
@@ -115,7 +116,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "analytics",
-        element: <AnalyticsDashboardPage/>,
+        element: <AnalyticsDashboardPage />,
       },
       {
         path: "company-profile",
@@ -219,7 +220,7 @@ export const router = createBrowserRouter([
     path: "/assessment-certificates",
     element: (
       <ProtectedRoute allowedRoles={["USER"]}>
-        <AssessmentWorkspacePage />
+        <AchievementsCard />
       </ProtectedRoute>
     ),
   },

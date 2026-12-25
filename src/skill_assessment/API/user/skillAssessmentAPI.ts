@@ -10,7 +10,7 @@ import type {
   SubmitAssessmentResponse,
   UserAssessmentDetail,
   UserAssessmentResultResponse,
-  UserAssessmentWorkspaceResponse,
+  UserAssessmentWorkspaceResponse
 } from "@/skill_assessment/types/user/skillAssessmentTypes";
 
 // User Assessment Listing
@@ -103,3 +103,4 @@ export const getUserAssessmentHistory = async (
 
   return response.data;
 };
+

@@ -1,5 +1,5 @@
 import { useUserAssessmentResult } from "@/skill_assessment/hooks/user/useSkillAssessment";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Award, ExternalLink, ShieldCheck } from "lucide-react";
 import { useNavigate, useParams } from "react-router";
 
 // Assessment Result Page
@@ -32,6 +32,8 @@ export default function AssessmentResultPage() {
       year: "numeric",
     },
   );
+
+  const certificate = result.certificate;
 
   return (
     <div className="min-h-screen min-w-0 bg-paper p-4 sm:p-6 lg:p-8">
@@ -147,6 +149,64 @@ export default function AssessmentResultPage() {
             </div>
           </div>
         </section>
+
+        {/* Certificate Card */}
+        {result.isPassed && certificate && (
+          <section className="overflow-hidden rounded-2xl border border-line bg-sheet shadow-card">
+            <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+              {/* Certificate Information */}
+              <div className="flex items-start gap-4">
+                <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-ink">
+                  <Award size={30} />
+                </div>
+
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-lg font-bold text-ink">
+                      Your Certificate
+                    </h2>
+
+                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                      <ShieldCheck size={13} />
+                      Earned
+                    </span>
+                  </div>
+
+                  <p className="mt-1 text-sm text-ink-3">
+                    Congratulations! Your achievement certificate is ready.
+                  </p>
+
+                  <div className="mt-3">
+                    <p className="text-xs font-medium uppercase tracking-wider text-ink-3">
+                      Certificate ID
+                    </p>
+
+                    <p className="mt-1 break-all font-mono text-sm font-semibold text-ink">
+                      {certificate.certificateCode}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* View Certificate */}
+              {certificate.certificateUrl ? (
+                <a
+                  href={certificate.certificateUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-ink px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-ink-2"
+                >
+                  View Certificate
+                  <ExternalLink size={16} />
+                </a>
+              ) : (
+                <p className="text-sm font-medium text-amber-700">
+                  Certificate PDF is not available yet.
+                </p>
+              )}
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );

@@ -3,14 +3,14 @@ import type {
   CreateAssessmentRequest,
   GetAssessmentsParams,
   UpdateAssessmentRequest,
-} from "../types/skillAssessmentTypes";
+} from "../../types/developer/skillAssessmentTypes";
 import {
   createAssessment,
   deleteAssessment,
   getAssessmentDetail,
   getAssessments,
   updateAssessment,
-} from "../API/skillAssessmentAPI";
+} from "../../API/developer/skillAssessmentAPI";
 import { toast } from "sonner";
 import { useNavigate } from "react-router";
 

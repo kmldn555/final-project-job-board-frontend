@@ -1,5 +1,7 @@
 // User Assessment Listing
 
+import type { IssuedCertificate } from "./certificateTypes";
+
 export interface GetUserAssessmentsParams {
   page?: number;
   take?: number;
@@ -108,6 +110,8 @@ export interface SubmitAssessmentData {
   incorrectCount: number;
   score: number;
   isPassed: boolean;
+  passDate: string;
+  certificate: IssuedCertificate | null;
 }
 
 export interface SubmitAssessmentResponse {
@@ -116,6 +120,13 @@ export interface SubmitAssessmentResponse {
 }
 
 // Get User Assessment Result
+export interface UserAssessmentResultCertificate {
+  id: string;
+  certificateCode: string;
+  certificateUrl: string | null;
+  issuedAt: string;
+}
+
 export interface UserAssessmentResult {
   attemptId: string;
   title: string;
@@ -126,6 +137,7 @@ export interface UserAssessmentResult {
   correctCount: number;
   incorrectCount: number;
   submittedAt: string;
+  certificate: UserAssessmentResultCertificate | null;
 }
 
 export interface UserAssessmentResultResponse {
@@ -173,4 +185,14 @@ export interface GetUserAssessmentHistoryResponse {
     totalPages: number;
   };
   summary: UserAssessmentHistorySummary;
+}
+
+// Upload Certificate
+export interface UploadCertificateResponse {
+  message: string;
+  data: {
+    id: string;
+    certificateCode: string;
+    certificateUrl: string;
+  };
 }
