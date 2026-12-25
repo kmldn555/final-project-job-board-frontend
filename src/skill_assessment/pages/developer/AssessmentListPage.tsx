@@ -2,11 +2,11 @@ import Header from "@/skill_assessment/components/developer/Header";
 import {
   useAssessments,
   useDeleteAssessment,
-} from "@/skill_assessment/hooks/useSkillAssessments";
+} from "@/skill_assessment/hooks/developer/useSkillAssessments";
 import type {
   Assessment,
   AssessmentStatus,
-} from "@/skill_assessment/types/skillAssessmentTypes";
+} from "@/skill_assessment/types/developer/skillAssessmentTypes";
 import {
   BookOpen,
   ChevronLeft,
