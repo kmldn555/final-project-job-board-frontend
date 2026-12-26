@@ -1,6 +1,12 @@
 // [FE] src/pages/JobListPage.tsx
 import { useState, useCallback } from "react";
 import { Plus, Briefcase } from "lucide-react";
+import {
+  useQueryStates,
+  parseAsInteger,
+  parseAsString,
+  parseAsStringLiteral,
+} from "nuqs";
 import type { JobListParams, JobPosting } from "@/types/job.types";
 import type { JobFormValues } from "@/lib/job.validator";
 import {
@@ -15,17 +21,22 @@ import { JobTable } from "@/components/tables/JobTable";
 import { PaginationBar } from "@/components/tables/PaginationBar";
 import { JobFormModal } from "@/components/modals/JobFormModal";
 
-const INITIAL_PARAMS: JobListParams = {
-  page: 1,
-  limit: 10,
-  search: "",
-  category: "",
-  sortBy: "createdAt",
-  sortOrder: "desc",
+const SORT_BY_OPTIONS = ["createdAt", "deadline", "jobTitle"] as const;
+const SORT_ORDER_OPTIONS = ["asc", "desc"] as const;
+
+const jobSearchParsers = {
+  page: parseAsInteger.withDefault(1),
+  limit: parseAsInteger.withDefault(10),
+  search: parseAsString.withDefault(""),
+  category: parseAsString.withDefault(""),
+  sortBy: parseAsStringLiteral(SORT_BY_OPTIONS).withDefault("createdAt"),
+  sortOrder: parseAsStringLiteral(SORT_ORDER_OPTIONS).withDefault("desc"),
 };
 
 export const JobListPage = () => {
-  const [params, setParams] = useState<JobListParams>(INITIAL_PARAMS);
+  const [params, setParams] = useQueryStates(jobSearchParsers, {
+    history: "push",
+  });
   const [modalOpen, setModalOpen] = useState(false);
   const [editingJob, setEditingJob] = useState<JobPosting | null>(null);
 
@@ -35,9 +46,12 @@ export const JobListPage = () => {
   const togglePublishMutation = useTogglePublishMutation();
   const deleteMutation = useDeleteJobMutation();
 
-  const handleChangeParams = useCallback((next: Partial<JobListParams>) => {
-    setParams((prev) => ({ ...prev, ...next }));
-  }, []);
+  const handleChangeParams = useCallback(
+    (next: Partial<JobListParams>) => {
+      void setParams(next);
+    },
+    [setParams]
+  );
 
   const handleSubmitForm = async (values: JobFormValues, file: File | null) => {
     if (editingJob) await updateMutation.mutateAsync({ id: editingJob.id, values, file });

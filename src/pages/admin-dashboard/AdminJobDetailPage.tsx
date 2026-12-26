@@ -2,6 +2,7 @@
 import { useState, useCallback } from "react";
 import { useParams, Link } from "react-router";
 import { ArrowLeft, MapPin, Calendar, ClipboardCheck, CalendarClock } from "lucide-react";
+import { useQueryStates, parseAsInteger, parseAsString } from "nuqs";
 import type { ApplicantListParams, JobApplicationItem } from "@/types/applicant.types";
 import {
   useAdminJobDetailQuery,
@@ -14,20 +15,22 @@ import { PaginationBar } from "@/components/tables/PaginationBar";
 import { CvPreviewModal } from "@/components/modals/CvPreviewModal";
 import { UpdateStatusModal } from "@/components/modals/UpdateStatusModal";
 
-const INITIAL_FILTER: ApplicantListParams = {
-  page: 1,
-  limit: 10,
-  name: "",
-  minAge: "",
-  maxAge: "",
-  maxExpectedSalary: "",
-  education: "",
-  status: "",
+const applicantSearchParsers = {
+  page: parseAsInteger.withDefault(1),
+  limit: parseAsInteger.withDefault(10),
+  name: parseAsString.withDefault(""),
+  minAge: parseAsString.withDefault(""),
+  maxAge: parseAsString.withDefault(""),
+  maxExpectedSalary: parseAsString.withDefault(""),
+  education: parseAsString.withDefault(""),
+  status: parseAsString.withDefault(""),
 };
 
 export const AdminJobDetailPage = () => {
   const { jobId = "" } = useParams();
-  const [params, setParams] = useState<ApplicantListParams>(INITIAL_FILTER);
+  const [params, setParams] = useQueryStates(applicantSearchParsers, {
+    history: "push",
+  });
   const [previewTarget, setPreviewTarget] = useState<{
     app: JobApplicationItem;
     mode: "cv" | "detail";
@@ -38,9 +41,16 @@ export const AdminJobDetailPage = () => {
   const { data: applicantsRes, isLoading } = useJobApplicantsQuery(jobId, params);
   const updateStatusMutation = useUpdateApplicationStatusMutation(jobId);
 
-  const handleChangeParams = useCallback((next: Partial<ApplicantListParams>) => {
-    setParams((prev) => ({ ...prev, ...next }));
-  }, []);
+  const handleChangeParams = useCallback(
+    (next: Partial<ApplicantListParams>) => {
+      void setParams(next);
+    },
+    [setParams]
+  );
+
+  const handleReset = useCallback(() => {
+    void setParams(null);
+  }, [setParams]);
 
   return (
     <div className="space-y-6">
@@ -106,7 +116,7 @@ export const AdminJobDetailPage = () => {
       <ApplicantFilterBar
         params={params}
         onChangeParams={handleChangeParams}
-        onReset={() => setParams(INITIAL_FILTER)}
+        onReset={handleReset}
       />
 
       <ApplicantTable
