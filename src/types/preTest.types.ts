@@ -17,6 +17,8 @@ export interface AdminPreTestResponse {
     id: string;
     jobPostingId: string;
     passingScore: number;
+    durationMinutes: number;
+    isPublished: boolean;
     questions: PreTestQuestionDraft[];
   } | null;
 }
@@ -25,6 +27,7 @@ export interface PublicPreTestResponse {
   id: string;
   jobPostingId: string;
   passingScore: number;
+  durationMinutes: number;
   jobPosting: { jobTitle: string; city: string; category: string };
   questions: {
     id: string;
@@ -34,8 +37,6 @@ export interface PublicPreTestResponse {
 }
 
 export interface PreTestSubmitResult {
-  applicationId: string;
-  status: "PENDING";
   totalQuestions: number;
   correctCount: number;
   score: number;
@@ -43,30 +44,18 @@ export interface PreTestSubmitResult {
   passed: boolean;
 }
 
-export const createEmpty25Questions = (): PreTestQuestionDraft[] =>
-  Array.from({ length: 25 }, () => ({
-    questionText: "",
-    options: [
-      { option: "", isCorrect: true },
-      { option: "", isCorrect: false },
-      { option: "", isCorrect: false },
-      { option: "", isCorrect: false },
-    ],
-  }));
-
-export const createSample25Questions = (): PreTestQuestionDraft[] =>
-  Array.from({ length: 25 }, (_, i) => ({
-    questionText: `Sample Question #${i + 1}: Which practice best improves maintainable software delivery?`,
-    options: [
-      { option: "Writing modular, tested functions with clear responsibilities", isCorrect: true },
-      { option: "Skipping code reviews to deploy faster", isCorrect: false },
-      { option: "Hardcoding database credentials in source files", isCorrect: false },
-      { option: "Ignoring validation errors in production", isCorrect: false },
-    ],
-  }));
+export const createEmptyQuestion = (): PreTestQuestionDraft => ({
+  questionText: "",
+  options: [
+    { option: "", isCorrect: true },
+    { option: "", isCorrect: false },
+    { option: "", isCorrect: false },
+    { option: "", isCorrect: false },
+  ],
+});
 
 export const isQuestionComplete = (q: PreTestQuestionDraft): boolean =>
   q.questionText.trim().length >= 5 &&
-  q.options.length === 4 &&
+  q.options.length >= 2 &&
   q.options.every((o) => o.option.trim().length > 0) &&
   q.options.filter((o) => o.isCorrect).length === 1;

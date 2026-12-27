@@ -1,13 +1,16 @@
 // [FE] src/hooks/usePreTest.ts
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { axiosInstance } from "@/lib/axios";
-import { useAuthStore } from "@/stores/authStore";
 import type {
   AdminPreTestResponse,
   PreTestQuestionDraft,
   PreTestSubmitResult,
   PublicPreTestResponse,
 } from "@/types/preTest.types";
+
+const getErrMsg = (err: unknown, fallback: string) =>
+  (err as { response?: { data?: { message?: string } } })?.response?.data?.message || fallback;
 
 export const useAdminPreTestQuery = (jobId: string) =>
   useQuery({
@@ -24,49 +27,54 @@ export const useAdminPreTestQuery = (jobId: string) =>
 export const useSavePreTestMutation = (jobId: string) => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (payload: { passingScore: number; questions: PreTestQuestionDraft[] }) => {
+    mutationFn: async (payload: {
+      passingScore: number;
+      durationMinutes: number;
+      isPublished: boolean;
+      questions: PreTestQuestionDraft[];
+    }) => {
       const sanitized = payload.questions.map((q) => ({
         questionText: q.questionText.trim(),
         options: q.options.map((o) => ({ option: o.option.trim(), isCorrect: o.isCorrect })),
       }));
       const { data } = await axiosInstance.put(`/admin/jobs/${jobId}/pre-test`, {
         passingScore: payload.passingScore,
+        durationMinutes: payload.durationMinutes,
+        isPublished: payload.isPublished,
         questions: sanitized,
       });
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (_res, vars) => {
       qc.invalidateQueries({ queryKey: ["admin-pretest", jobId] });
       qc.invalidateQueries({ queryKey: ["admin-jobs"] });
+      toast.success(
+        vars.isPublished
+          ? "Pre-selection test published successfully"
+          : "Pre-selection test saved as draft"
+      );
     },
+    onError: (err) => toast.error(getErrMsg(err, "Failed to save pre-selection test")),
   });
 };
 
-// Pre-test adalah bagian dari alur lamaran; endpoint-nya dijaga untuk kandidat
-// dengan email terverifikasi. Jangan panggil API saat belum memenuhi syarat.
-const useVerifiedCandidateEnabled = (enabled = true) => {
-  const isInitialized = useAuthStore((state) => state.isInitialized);
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const role = useAuthStore((state) => state.user?.role);
-  const isEmailVerified = useAuthStore(
-    (state) => state.user?.isEmailVerified ?? false
-  );
-
-  return (
-    enabled &&
-    isInitialized &&
-    isAuthenticated &&
-    role === "USER" &&
-    isEmailVerified
-  );
+export const useDeletePreTestMutation = (jobId: string) => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => axiosInstance.delete(`/admin/jobs/${jobId}/pre-test`),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin-pretest", jobId] });
+      qc.invalidateQueries({ queryKey: ["admin-jobs"] });
+      toast.success("Pre-selection test deleted");
+    },
+    onError: (err) => toast.error(getErrMsg(err, "Failed to delete pre-selection test")),
+  });
 };
 
-export const useApplicantPreTestQuery = (jobId: string) => {
-  const enabled = useVerifiedCandidateEnabled(Boolean(jobId));
-
-  return useQuery({
+export const useApplicantPreTestQuery = (jobId: string) =>
+  useQuery({
     queryKey: ["applicant-pretest", jobId],
-    enabled,
+    enabled: Boolean(jobId),
     queryFn: async () => {
       const { data } = await axiosInstance.get<{ data: PublicPreTestResponse }>(
         `/jobs/${jobId}/pre-test/questions`
@@ -74,12 +82,9 @@ export const useApplicantPreTestQuery = (jobId: string) => {
       return data.data;
     },
   });
-};
 
-export const useSubmitPreTestMutation = (jobId: string) => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
+export const useSubmitPreTestMutation = (jobId: string) =>
+  useMutation({
     mutationFn: async (answers: { questionId: string; selectedOptionId: string }[]) => {
       const { data } = await axiosInstance.post<{ data: PreTestSubmitResult }>(
         `/jobs/${jobId}/pre-test/submit`,
@@ -87,12 +92,6 @@ export const useSubmitPreTestMutation = (jobId: string) => {
       );
       return data.data;
     },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["my-applications"] });
-      void queryClient.invalidateQueries({ queryKey: ["my-application"] });
-      void queryClient.invalidateQueries({
-        queryKey: ["my-application-for-job", jobId],
-      });
-    },
+    onSuccess: () => toast.success("Pre-selection test submitted and graded"),
+    onError: (err) => toast.error(getErrMsg(err, "Failed to submit pre-selection test")),
   });
-};

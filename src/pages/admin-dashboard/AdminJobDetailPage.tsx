@@ -14,6 +14,7 @@ import { ApplicantTable } from "@/components/tables/ApplicantTable";
 import { PaginationBar } from "@/components/tables/PaginationBar";
 import { CvPreviewModal } from "@/components/modals/CvPreviewModal";
 import { UpdateStatusModal } from "@/components/modals/UpdateStatusModal";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 const applicantSearchParsers = {
   page: parseAsInteger.withDefault(1),
