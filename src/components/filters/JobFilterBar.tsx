@@ -2,7 +2,6 @@
 import { useState, useEffect } from "react";
 import { Search } from "lucide-react";
 import { JOB_CATEGORIES, type JobListParams } from "@/types/job.types";
-
 interface JobFilterBarProps {
   params: JobListParams;
   onChangeParams: (next: Partial<JobListParams>) => void;
@@ -41,9 +40,7 @@ export const JobFilterBar = ({ params, onChangeParams }: JobFilterBarProps) => {
         >
           <option value="">All Categories</option>
           {JOB_CATEGORIES.map((cat) => (
-            <option key={cat} value={cat}>
-              {cat}
-            </option>
+            <option key={cat.id} value={cat.id}>{cat.label}</option>
           ))}
         </select>
 

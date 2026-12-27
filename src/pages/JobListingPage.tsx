@@ -1,72 +1,206 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router";
-import { Search, SearchX, SlidersHorizontal } from "lucide-react";
+import {
+  parseAsFloat,
+  parseAsInteger,
+  parseAsString,
+  parseAsStringLiteral,
+  useQueryStates,
+} from "nuqs";
+import {
+  LoaderCircle,
+  RotateCcw,
+  Search,
+  SearchX,
+  SlidersHorizontal,
+} from "lucide-react";
+import { useDebounceValue } from "usehooks-ts";
+import CompanyCombobox from "../components/jobs/CompanyCombobox";
 import FilterPanel from "../components/jobs/FilterPanel";
 import JobListingCard from "../components/jobs/JobListingCard";
 import Pagination from "../components/jobs/Pagination";
 import LocationPicker from "../components/location/LocationPicker";
-import { jobCategories, latestJobs } from "../data/landingMockData";
+import { jobCategories } from "../data/landingMockData";
 import { cityDisplayName, findCityByCode } from "../lib/geo";
+import { toJobCardModel } from "../lib/jobViewModel";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import { usePublicJobs } from "../hooks/usePublicJobs";
+import type { PublicJobQuery } from "../types/publicJob";
+import type { EmploymentType, WorkMode } from "../types/landing";
 import {
   DEFAULT_JOB_LISTING_FILTERS,
+  EMPLOYMENT_TYPES,
   POSTED_WITHIN_OPTIONS,
-  filterAndSortJobs,
+  WORK_MODES,
   formatPostedRangeLabel,
   type JobListingFilters,
   type JobSortOption,
+  type PostedWithin,
 } from "../lib/jobListing";
+
 import {
   useLocationBootstrap,
   useLocationStore,
 } from "../stores/locationStore";
 
 const JOBS_PER_PAGE = 8;
+const KEYWORD_DEBOUNCE_MS = 400;
 
-const VALID_CATEGORY_IDS = new Set(
-  jobCategories.map((category) => category.id),
+const VALID_CATEGORIES: readonly string[] = [
+  "",
+  ...jobCategories.map((category) => category.id),
+];
+const VALID_EMPLOYMENT_TYPES: readonly (EmploymentType | "")[] = [
+  "",
+  ...EMPLOYMENT_TYPES,
+];
+const VALID_WORK_MODES: readonly (WorkMode | "")[] = ["", ...WORK_MODES];
+const VALID_POSTED_WITHIN: readonly PostedWithin[] = POSTED_WITHIN_OPTIONS.map(
+  (option) => option.value,
 );
+const VALID_SORTS: readonly JobSortOption[] = ["newest", "oldest", "distance"];
 
-function filtersFromSearch(search: string): JobListingFilters {
-  const params = new URLSearchParams(search);
-  const categoryId = params.get("category") ?? "";
-  const radius = Number(params.get("radius"));
-  const radiusKm = Number.isFinite(radius) && radius >= 0
-    ? radius
+const jobListingParsers = {
+  keyword: parseAsString.withDefault(""),
+  category: parseAsStringLiteral(VALID_CATEGORIES).withDefault(""),
+  company: parseAsString.withDefault(""),
+  employmentType: parseAsStringLiteral(VALID_EMPLOYMENT_TYPES).withDefault(""),
+  workMode: parseAsStringLiteral(VALID_WORK_MODES).withDefault(""),
+  postedWithin: parseAsStringLiteral(VALID_POSTED_WITHIN).withDefault(""),
+  postedFrom: parseAsString.withDefault(""),
+  postedTo: parseAsString.withDefault(""),
+  radius: parseAsFloat.withDefault(DEFAULT_JOB_LISTING_FILTERS.radiusKm),
+  city: parseAsString.withDefault(""),
+  sort: parseAsStringLiteral(VALID_SORTS).withDefault("newest"),
+  page: parseAsInteger.withDefault(1),
+};
+
+type JobListingUrlState = {
+  keyword: string;
+  category: string;
+  company: string;
+  employmentType: EmploymentType | "";
+  workMode: WorkMode | "";
+  postedWithin: PostedWithin;
+  postedFrom: string;
+  postedTo: string;
+  radius: number;
+  city: string;
+  sort: JobSortOption;
+  page: number;
+};
+
+type JobListingUrlPatch = {
+  [Key in keyof JobListingUrlState]?: JobListingUrlState[Key] | null;
+};
+
+const MAX_RADIUS_KM = 500;
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+const sanitizeRadius = (value: number) =>
+  Number.isFinite(value) && value >= 0 && value <= MAX_RADIUS_KM
+    ? value
     : DEFAULT_JOB_LISTING_FILTERS.radiusKm;
 
-  return {
-    ...DEFAULT_JOB_LISTING_FILTERS,
-    keyword: params.get("keyword") ?? "",
-    categoryId: VALID_CATEGORY_IDS.has(categoryId) ? categoryId : "",
-    radiusKm,
-  };
+const sanitizePage = (value: number) =>
+  Number.isFinite(value) && value >= 1 ? Math.floor(value) : 1;
+
+const sanitizeDate = (value: string) => (DATE_PATTERN.test(value) ? value : "");
+
+const emptyToNull = (value: string) => {
+  const trimmed = value.trim();
+  return trimmed === "" ? null : trimmed;
+};
+
+function companyLabelFromSlug(slug: string): string {
+  const words = slug
+    .split("-")
+    .filter((word) => word && !["pt", "cv", "ud", "tbk"].includes(word));
+
+  return words
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
 }
 
-function sortFromSearch(search: string): JobSortOption {
-  const value = new URLSearchParams(search).get("sort");
-
-  return value === "oldest" || value === "distance" ? value : "newest";
+function JobCardSkeleton() {
+  return (
+    <div className="animate-pulse rounded-2xl border border-line bg-sheet p-5 shadow-sm sm:p-6">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+        <div className="h-12 w-12 shrink-0 rounded-xl bg-paper" />
+        <div className="flex-1 space-y-3">
+          <div className="h-4 w-2/3 rounded bg-paper" />
+          <div className="h-3 w-1/3 rounded bg-paper" />
+          <div className="flex gap-2">
+            <div className="h-6 w-20 rounded-lg bg-paper" />
+            <div className="h-6 w-16 rounded-lg bg-paper" />
+            <div className="h-6 w-24 rounded-lg bg-paper" />
+          </div>
+        </div>
+        <div className="hidden w-48 shrink-0 space-y-2 sm:block">
+          <div className="h-3 w-20 rounded bg-paper" />
+          <div className="h-4 w-28 rounded bg-paper" />
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export default function JobListingPage() {
   useLocationBootstrap();
+  useDocumentTitle("Find Jobs | HireHub");
 
-  const [searchParams] = useSearchParams();
-  const searchKey = searchParams.toString();
-  const [filters, setFilters] = useState<JobListingFilters>(() =>
-    filtersFromSearch(searchKey),
+  const [query, setQuery] = useQueryStates(jobListingParsers, {
+    history: "replace",
+  });
+
+  // URL adalah sumber kebenaran: filter, sort, dan halaman dipetakan dari
+  // state nuqs, sehingga tombol back, deep link, dan perubahan filter tetap
+  // konsisten tanpa menyalin state terpisah.
+  const filters = useMemo<JobListingFilters>(
+    () => ({
+      ...DEFAULT_JOB_LISTING_FILTERS,
+      keyword: query.keyword,
+      categoryId: query.category,
+      company: query.company,
+      employmentType: query.employmentType,
+      workMode: query.workMode,
+      postedWithin: query.postedWithin,
+      postedFrom:
+        query.postedWithin === "custom" ? sanitizeDate(query.postedFrom) : "",
+      postedTo:
+        query.postedWithin === "custom" ? sanitizeDate(query.postedTo) : "",
+      radiusKm: sanitizeRadius(query.radius),
+    }),
+    [
+      query.keyword,
+      query.category,
+      query.company,
+      query.employmentType,
+      query.workMode,
+      query.postedWithin,
+      query.postedFrom,
+      query.postedTo,
+      query.radius,
+    ],
   );
-  const [sort, setSort] = useState<JobSortOption>(() =>
-    sortFromSearch(searchKey),
-  );
-  const [page, setPage] = useState(1);
+  const sort = query.sort;
+  const page = sanitizePage(query.page);
+
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
+  const [keywordInput, setKeywordInput] = useState(query.keyword);
+  const [debouncedKeyword] = useDebounceValue(
+    keywordInput,
+    KEYWORD_DEBOUNCE_MS,
+  );
 
   const cityName = useLocationStore((state) => state.cityName);
   const cityCode = useLocationStore((state) => state.cityCode);
   const coords = useLocationStore((state) => state.coords);
   const source = useLocationStore((state) => state.source);
   const clearLocation = useLocationStore((state) => state.clearLocation);
+  const requestGps = useLocationStore((state) => state.requestGps);
+  const setManualCityByName = useLocationStore(
+    (state) => state.setManualCityByName,
+  );
 
   const cityRecord = findCityByCode(cityCode);
   const displayCity = cityRecord ? cityDisplayName(cityRecord) : cityName;
@@ -74,66 +208,125 @@ export default function JobListingPage() {
   const locationMode: "nearby" | "city" | null =
     source === "gps" ? "nearby" : source === "manual" ? "city" : null;
 
-  const locationFilter = useMemo(
-    () =>
-      cityName && coords && locationMode
-        ? {
-            mode: locationMode,
-            coords,
-            cityName,
-            radiusKm: filters.radiusKm,
-          }
-        : null,
-    [cityName, coords, locationMode, filters.radiusKm],
-  );
-
-  // Terapkan kota dari URL (?city=Bandung) sekali saat halaman dibuka.
-  const hasAppliedCityParam = useRef(false);
+  // Normalisasi nilai URL yang tidak valid agar tidak dikirim ke API.
   useEffect(() => {
-    if (hasAppliedCityParam.current) return;
-    hasAppliedCityParam.current = true;
+    const patch: JobListingUrlPatch = {};
 
-    const city = new URLSearchParams(searchKey).get("city");
-    if (city) {
-      useLocationStore.getState().setManualCityByName(city);
+    if (query.page < 1) patch.page = null;
+    if (
+      !Number.isFinite(query.radius) ||
+      query.radius < 0 ||
+      query.radius > MAX_RADIUS_KM
+    ) {
+      patch.radius = null;
     }
-  }, [searchKey]);
+    if (query.postedWithin !== "custom") {
+      if (query.postedFrom !== "") patch.postedFrom = null;
+      if (query.postedTo !== "") patch.postedTo = null;
+    } else {
+      if (query.postedFrom !== "" && !DATE_PATTERN.test(query.postedFrom)) {
+        patch.postedFrom = null;
+      }
+      if (query.postedTo !== "" && !DATE_PATTERN.test(query.postedTo)) {
+        patch.postedTo = null;
+      }
+    }
+
+    if (Object.keys(patch).length > 0) void setQuery(patch);
+  }, [
+    query.page,
+    query.radius,
+    query.postedWithin,
+    query.postedFrom,
+    query.postedTo,
+    setQuery,
+  ]);
+
+  // Terapkan kota dari URL (?city=Bandung) ke store lokasi.
+  const lastCityApplied = useRef<string | null>(null);
+  useEffect(() => {
+    if (query.city === lastCityApplied.current) return;
+    lastCityApplied.current = query.city;
+
+    if (query.city) setManualCityByName(query.city);
+  }, [query.city, setManualCityByName]);
+
+  // Keyword pada input mengikuti URL (mis. deep link atau tombol back).
+  useEffect(() => {
+    setKeywordInput(query.keyword);
+  }, [query.keyword]);
+
+  // Keyword ditulis ke URL setelah debounce agar tidak membanjiri riwayat.
+  const keywordRef = useRef(query.keyword);
+  keywordRef.current = query.keyword;
+  useEffect(() => {
+    const nextKeyword = debouncedKeyword.trim();
+    if (nextKeyword === keywordRef.current.trim()) return;
+
+    void setQuery({
+      keyword: nextKeyword === "" ? null : nextKeyword,
+      page: null,
+    });
+  }, [debouncedKeyword, setQuery]);
 
   // GPS baru aktif setelah halaman terbuka: urutkan berdasarkan jarak.
   const previousSource = useRef(source);
   useEffect(() => {
     if (source === "gps" && previousSource.current !== "gps") {
-      setSort("distance");
-      setPage(1);
+      void setQuery({ sort: "distance", page: null });
     }
     previousSource.current = source;
-  }, [source]);
+  }, [source, setQuery]);
 
   // Sort "distance" tidak berarti tanpa koordinat.
   const effectiveSort: JobSortOption =
     !coords && sort === "distance" ? "newest" : sort;
 
-  const filteredJobs = useMemo(
-    () =>
-      filterAndSortJobs(
-        latestJobs,
-        filters,
-        effectiveSort,
-        jobCategories,
-        locationFilter,
-      ),
-    [filters, effectiveSort, locationFilter],
-  );
+  const queryParams = useMemo<Partial<PublicJobQuery>>(() => {
+    const nextQuery: Partial<PublicJobQuery> = {
+      page,
+      limit: JOBS_PER_PAGE,
+      keyword: filters.keyword,
+      category: filters.categoryId,
+      company: filters.company || undefined,
+      employmentType: filters.employmentType,
+      workMode: filters.workMode,
+      sort: effectiveSort,
+    };
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredJobs.length / JOBS_PER_PAGE),
-  );
+    if (filters.postedWithin === "custom") {
+      nextQuery.postedFrom = filters.postedFrom;
+      nextQuery.postedTo = filters.postedTo;
+    } else {
+      nextQuery.postedWithin = filters.postedWithin;
+    }
+
+    if (locationMode === "nearby" && coords) {
+      nextQuery.latitude = coords.latitude;
+      nextQuery.longitude = coords.longitude;
+      nextQuery.radiusKm = filters.radiusKm;
+    } else if (cityName) {
+      nextQuery.city = cityName;
+    }
+
+    return nextQuery;
+  }, [filters, effectiveSort, page, locationMode, coords, cityName]);
+
+  const { data, isLoading, isFetching, isError, refetch } =
+    usePublicJobs(queryParams);
+
+  const jobs = data?.data ?? [];
+  const meta = data?.meta;
+  const totalPages = Math.max(1, meta?.totalPages ?? 1);
+  const totalItems = meta?.totalItems ?? 0;
   const currentPage = Math.min(page, totalPages);
-  const visibleJobs = filteredJobs.slice(
-    (currentPage - 1) * JOBS_PER_PAGE,
-    currentPage * JOBS_PER_PAGE,
-  );
+
+  // Halaman dari URL bisa melebihi total halaman (mis. filter berubah).
+  // Setelah meta tersedia, koreksi ke halaman terakhir yang valid.
+  useEffect(() => {
+    if (!meta || isFetching || page <= totalPages) return;
+    void setQuery({ page: totalPages <= 1 ? null : totalPages });
+  }, [meta, isFetching, page, totalPages, setQuery]);
 
   const activeFilterLabels = useMemo(() => {
     const labels: string[] = [];
@@ -149,6 +342,9 @@ export default function JobListingPage() {
     if (cityName) {
       const label = displayCity ?? cityName;
       labels.push(locationMode === "nearby" ? `Sekitar ${label}` : label);
+    }
+    if (filters.company) {
+      labels.push(`Perusahaan: ${companyLabelFromSlug(filters.company)}`);
     }
     if (filters.employmentType) labels.push(filters.employmentType);
     if (filters.workMode) labels.push(filters.workMode);
@@ -171,24 +367,102 @@ export default function JobListingPage() {
   }, [filters, cityName, displayCity, locationMode]);
 
   const updateFilters = (patch: Partial<JobListingFilters>) => {
-    setFilters((current) => ({ ...current, ...patch }));
-    setPage(1);
+    const next: JobListingUrlPatch = { page: null };
+
+    if (patch.keyword !== undefined) next.keyword = emptyToNull(patch.keyword);
+    if (patch.categoryId !== undefined) {
+      next.category = emptyToNull(patch.categoryId);
+    }
+    if (patch.company !== undefined) next.company = emptyToNull(patch.company);
+    if (patch.employmentType !== undefined) {
+      next.employmentType = patch.employmentType || null;
+    }
+    if (patch.workMode !== undefined) {
+      next.workMode = patch.workMode || null;
+    }
+    if (patch.postedWithin !== undefined) {
+      next.postedWithin = patch.postedWithin || null;
+    }
+    if (patch.postedFrom !== undefined) {
+      next.postedFrom = emptyToNull(patch.postedFrom);
+    }
+    if (patch.postedTo !== undefined) {
+      next.postedTo = emptyToNull(patch.postedTo);
+    }
+    if (patch.radiusKm !== undefined) {
+      next.radius =
+        patch.radiusKm === DEFAULT_JOB_LISTING_FILTERS.radiusKm
+          ? null
+          : patch.radiusKm;
+    }
+
+    void setQuery(next);
   };
 
+  // Reset mengembalikan kondisi default: jika izin lokasi perangkat masih
+  // diberikan, daftar kembali mengikuti lokasi user; jika tidak, kembali ke
+  // lowongan terbaru.
   const clearAllFilters = () => {
-    setFilters(DEFAULT_JOB_LISTING_FILTERS);
-    setSort("newest");
-    setPage(1);
+    setKeywordInput("");
+
+    if (source === "gps") {
+      void setQuery({
+        keyword: null,
+        category: null,
+        company: null,
+        employmentType: null,
+        workMode: null,
+        postedWithin: null,
+        postedFrom: null,
+        postedTo: null,
+        radius: null,
+        city: null,
+        sort: "distance",
+        page: null,
+      });
+      return;
+    }
+
+    void setQuery({
+      keyword: null,
+      category: null,
+      company: null,
+      employmentType: null,
+      workMode: null,
+      postedWithin: null,
+      postedFrom: null,
+      postedTo: null,
+      radius: null,
+      city: null,
+      sort: null,
+      page: null,
+    });
     clearLocation();
+
+    if (typeof navigator === "undefined" || !navigator.permissions?.query) {
+      return;
+    }
+
+    void navigator.permissions
+      .query({ name: "geolocation" })
+      .then((permission) => {
+        if (permission.state === "granted") void requestGps();
+      })
+      .catch(() => {});
   };
 
   const changeSort = (value: JobSortOption) => {
-    setSort(value);
-    setPage(1);
+    void setQuery({
+      sort: value === "newest" ? null : value,
+      page: null,
+    });
   };
 
   const changePage = (nextPage: number) => {
-    setPage(Math.min(Math.max(nextPage, 1), totalPages));
+    const bounded = Math.min(Math.max(nextPage, 1), totalPages);
+    void setQuery({
+      page: bounded <= 1 ? null : bounded,
+    });
     document
       .getElementById("job-results")
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -212,6 +486,12 @@ export default function JobListingPage() {
     onChange: updateFilters,
     onClear: clearAllFilters,
     locationControl: <LocationPicker variant="compact" />,
+    companyControl: (
+      <CompanyCombobox
+        value={filters.company || null}
+        onSelect={(slug) => updateFilters({ company: slug ?? "" })}
+      />
+    ),
     locationMode,
   };
 
@@ -239,13 +519,17 @@ export default function JobListingPage() {
               <span className="sr-only">Search jobs</span>
               <input
                 type="search"
-                value={filters.keyword}
-                onChange={(event) =>
-                  updateFilters({ keyword: event.target.value })
-                }
+                value={keywordInput}
+                onChange={(event) => setKeywordInput(event.target.value)}
                 placeholder="Search title, company, or city"
                 className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-ink-3"
               />
+              {isFetching && (
+                <LoaderCircle
+                  className="h-4 w-4 shrink-0 animate-spin text-ink-3"
+                  aria-hidden="true"
+                />
+              )}
             </label>
 
             <LocationPicker />
@@ -260,14 +544,16 @@ export default function JobListingPage() {
               <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
                 {locationMode === "nearby" && displayCity
                   ? `Jobs near ${displayCity}`
-                  : "All jobs"}
+                  : filters.company
+                    ? `Lowongan di ${companyLabelFromSlug(filters.company)}`
+                    : "All jobs"}
               </h2>
               <div
                 className="mt-3 flex flex-wrap items-center gap-3"
                 aria-live="polite"
               >
                 <span className="rounded-xl text-sm font-medium text-gray-500">
-                  {filteredJobs.length} results
+                  {isLoading ? "Memuat lowongan..." : `${totalItems} results`}
                 </span>
               </div>
             </div>
@@ -352,18 +638,49 @@ export default function JobListingPage() {
                 </p>
               )}
 
-              {visibleJobs.length > 0 ? (
-                <div className="space-y-4">
-                  {visibleJobs.map((job) => (
+              {isError ? (
+                <div className="flex flex-col items-center rounded-2xl border border-dashed border-line bg-sheet px-6 py-14 text-center">
+                  <SearchX
+                    className="h-10 w-10 text-ink-3"
+                    aria-hidden="true"
+                  />
+                  <h3 className="mt-4 text-lg font-semibold text-ink">
+                    Gagal memuat lowongan
+                  </h3>
+                  <p className="mt-2 max-w-sm text-sm text-ink-3">
+                    Periksa koneksi internetmu lalu coba lagi.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void refetch()}
+                    className="mt-5 inline-flex items-center gap-2 rounded-xl bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                    Coba lagi
+                  </button>
+                </div>
+              ) : isLoading ? (
+                <div className="space-y-4" aria-hidden="true">
+                  {Array.from({ length: JOBS_PER_PAGE }, (_, index) => (
+                    <JobCardSkeleton key={index} />
+                  ))}
+                </div>
+              ) : jobs.length > 0 ? (
+                <div
+                  className={`space-y-4 transition-opacity ${
+                    isFetching ? "opacity-60" : "opacity-100"
+                  }`}
+                >
+                  {jobs.map((job) => (
                     <JobListingCard
                       key={job.id}
-                      job={job}
+                      job={toJobCardModel(job)}
                       categoryName={
                         jobCategories.find(
-                          (category) => category.id === job.categoryId,
-                        )?.name ?? job.categoryId
+                          (category) => category.id === job.category,
+                        )?.name ?? job.category
                       }
-                      coords={coords}
+                      distanceKm={job.distanceKm}
                     />
                   ))}
                 </div>
@@ -377,8 +694,8 @@ export default function JobListingPage() {
                     No matching jobs
                   </h3>
                   <p className="mt-2 max-w-sm text-sm text-ink-3">
-                    Try another keyword or location, widen the radius, or
-                    remove some filters to see more openings.
+                    Try another keyword or location, widen the radius, or remove
+                    some filters to see more openings.
                   </p>
                   <button
                     type="button"
@@ -390,11 +707,13 @@ export default function JobListingPage() {
                 </div>
               )}
 
-              <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPageChange={changePage}
-              />
+              {!isLoading && !isError && totalPages > 1 && (
+                <Pagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={changePage}
+                />
+              )}
             </div>
           </div>
         </div>

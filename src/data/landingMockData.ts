@@ -14,7 +14,6 @@ import type {
   Job,
   JobCategory,
   SalaryInsight,
-  SiteStat,
   Testimonial,
 } from "../types/landing";
 
@@ -23,56 +22,48 @@ export const jobCategories: JobCategory[] = [
     id: "technology",
     name: "Technology",
     description: "Software, data, and IT infrastructure",
-    openPositions: 3240,
     icon: CodeXml,
   },
   {
     id: "marketing",
     name: "Marketing",
     description: "Digital, content, and brand growth",
-    openPositions: 1860,
     icon: Megaphone,
   },
   {
     id: "design",
     name: "Design",
     description: "UI/UX, graphics, and creative",
-    openPositions: 940,
     icon: Palette,
   },
   {
     id: "sales",
     name: "Sales",
     description: "Business development and accounts",
-    openPositions: 2120,
     icon: BriefcaseBusiness,
   },
   {
     id: "finance",
     name: "Finance",
     description: "Accounting, audit, and analysis",
-    openPositions: 1180,
     icon: Wallet,
   },
   {
     id: "education",
     name: "Education",
     description: "Teachers, lecturers, and training",
-    openPositions: 760,
     icon: GraduationCap,
   },
   {
     id: "healthcare",
     name: "Healthcare",
     description: "Medical, care, and pharmacy",
-    openPositions: 1320,
     icon: Stethoscope,
   },
   {
     id: "customer-service",
     name: "Customer Service",
     description: "Support, CS, and customer success",
-    openPositions: 1540,
     icon: Headphones,
   },
 ];
@@ -82,21 +73,6 @@ export const popularSearches: string[] = [
   "Data Analyst",
   "Product Designer",
   "Marketing",
-];
-
-export const hiringCompanies: string[] = [
-  "Nusantara Digital",
-  "Fintra Indonesia",
-  "Kopi Nusantara",
-  "Kreatif Studio",
-  "Sehat Bersama",
-  "Layanan Prima",
-];
-
-export const siteStats: SiteStat[] = [
-  { value: "12,480", label: "active jobs" },
-  { value: "1,940", label: "companies" },
-  { value: "38", label: "cities" },
 ];
 
 export const latestJobs: Job[] = [

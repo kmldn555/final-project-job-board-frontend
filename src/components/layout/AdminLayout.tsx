@@ -5,6 +5,7 @@ import { NuqsAdapter } from "nuqs/adapters/react-router/v8";
 import { ConfirmActionModal } from "../modals/ConfirmActionModal";
 import { AdminHeader } from "./AdminHeader";
 import { AdminSidebar } from "./AdminSidebar";
+import EmailVerificationBanner from "../auth/EmailVerificationBanner";
 
 export const AdminLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);

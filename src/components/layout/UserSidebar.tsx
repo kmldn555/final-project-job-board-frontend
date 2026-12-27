@@ -1,8 +1,10 @@
 import { useLocation, useNavigate } from "react-router";
 import {
   BadgeCheck,
+  Bookmark,
   BriefcaseBusiness,
   ClipboardList,
+  FileText,
   History,
   LayoutDashboard,
   UserRound,
@@ -13,6 +15,8 @@ import { useAuthStore } from "@/stores/authStore";
 const USER_MENUS = [
   { path: "/user-dashboard", label: "Dashboard", icon: LayoutDashboard },
   { path: "/jobs", label: "Cari Lowongan", icon: BriefcaseBusiness },
+  { path: "/applications", label: "Lamaran Saya", icon: FileText },
+  { path: "/saved-jobs", label: "Lowongan Tersimpan", icon: Bookmark },
   { path: "/user-list-assessment", label: "Assessment", icon: ClipboardList },
   { path: "/assessment-history", label: "Riwayat Assessment", icon: History },
   {

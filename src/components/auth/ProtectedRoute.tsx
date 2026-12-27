@@ -3,7 +3,7 @@ import { useAuthStore } from "@/stores/authStore";
 import type { AuthUser } from "@/types/auth";
 import { LoaderCircle } from "lucide-react";
 import type { ReactNode } from "react";
-import { Navigate, useLocation } from "react-router";
+import { Navigate } from "react-router";
 
 type ProtectedRouteProps = {
   allowedRoles: AuthUser["role"][];
@@ -18,8 +18,6 @@ export default function ProtectedRoute({
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isInitialized = useAuthStore((state) => state.isInitialized);
 
-  const location = useLocation();
-
   // Tunggu sampai pengecekan session / refresh token selesai
   if (!isInitialized) {
     return (
@@ -32,11 +30,11 @@ export default function ProtectedRoute({
     );
   }
 
-  // Belum login -> simpan halaman tujuan supaya bisa kembali setelah login
+  // Belum login -> sesuai requirement, arahkan ke homepage. Aksi yang memang
+  // butuh login (Apply / Simpan lowongan) menangani redirect ke /login sendiri
+  // dengan state.from agar pengguna bisa kembali ke halaman lowongan.
   if (!isAuthenticated || !user) {
-    const from = `${location.pathname}${location.search}${location.hash}`;
-
-    return <Navigate to="/login" replace state={{ from }} />;
+    return <Navigate to="/" replace />;
   }
 
   // Sudah login tapi role tidak sesuai -> arahkan ke halaman utama role-nya

@@ -1,6 +1,7 @@
 // [FE] src/hooks/usePreTest.ts
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { axiosInstance } from "@/lib/axios";
+import { useAuthStore } from "@/stores/authStore";
 import type {
   AdminPreTestResponse,
   PreTestQuestionDraft,
@@ -41,10 +42,31 @@ export const useSavePreTestMutation = (jobId: string) => {
   });
 };
 
-export const useApplicantPreTestQuery = (jobId: string) =>
-  useQuery({
+// Pre-test adalah bagian dari alur lamaran; endpoint-nya dijaga untuk kandidat
+// dengan email terverifikasi. Jangan panggil API saat belum memenuhi syarat.
+const useVerifiedCandidateEnabled = (enabled = true) => {
+  const isInitialized = useAuthStore((state) => state.isInitialized);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const role = useAuthStore((state) => state.user?.role);
+  const isEmailVerified = useAuthStore(
+    (state) => state.user?.isEmailVerified ?? false
+  );
+
+  return (
+    enabled &&
+    isInitialized &&
+    isAuthenticated &&
+    role === "USER" &&
+    isEmailVerified
+  );
+};
+
+export const useApplicantPreTestQuery = (jobId: string) => {
+  const enabled = useVerifiedCandidateEnabled(Boolean(jobId));
+
+  return useQuery({
     queryKey: ["applicant-pretest", jobId],
-    enabled: Boolean(jobId),
+    enabled,
     queryFn: async () => {
       const { data } = await axiosInstance.get<{ data: PublicPreTestResponse }>(
         `/jobs/${jobId}/pre-test/questions`
@@ -52,9 +74,12 @@ export const useApplicantPreTestQuery = (jobId: string) =>
       return data.data;
     },
   });
+};
 
-export const useSubmitPreTestMutation = (jobId: string) =>
-  useMutation({
+export const useSubmitPreTestMutation = (jobId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
     mutationFn: async (answers: { questionId: string; selectedOptionId: string }[]) => {
       const { data } = await axiosInstance.post<{ data: PreTestSubmitResult }>(
         `/jobs/${jobId}/pre-test/submit`,
@@ -62,4 +87,12 @@ export const useSubmitPreTestMutation = (jobId: string) =>
       );
       return data.data;
     },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["my-applications"] });
+      void queryClient.invalidateQueries({ queryKey: ["my-application"] });
+      void queryClient.invalidateQueries({
+        queryKey: ["my-application-for-job", jobId],
+      });
+    },
   });
+};

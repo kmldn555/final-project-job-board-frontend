@@ -5,29 +5,22 @@ import Footer from "./Footer";
 import Navbar from "./Navbar";
 import { UserLayout } from "./UserLayout";
 
-function PublicShell() {
+function PublicShell({ showFooter }: { showFooter: boolean }) {
   return (
     <div className="flex min-h-screen flex-col bg-paper">
       <Navbar />
       <main className="flex-1">
         <Outlet />
       </main>
-      <Footer />
+      {showFooter && <Footer />}
     </div>
   );
 }
 
-/**
- * Shell untuk halaman yang dipakai bersama guest dan user login (contoh: /jobs).
- * Kandidat tetap berada di dalam dashboard-nya, sedangkan guest dan role lain
- * memakai navbar publik.
- */
 export default function AppShell() {
   const role = useAuthStore((state) => state.user?.role);
   const isInitialized = useAuthStore((state) => state.isInitialized);
 
-  // Tunggu pengecekan session selesai supaya navbar guest tidak sempat muncul
-  // untuk user yang sudah login saat hard refresh.
   if (!isInitialized) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-paper">
@@ -39,5 +32,9 @@ export default function AppShell() {
     );
   }
 
-  return role === "USER" ? <UserLayout flush /> : <PublicShell />;
+  return role === "USER" ? (
+    <UserLayout flush />
+  ) : (
+    <PublicShell showFooter={role !== "ADMIN"} />
+  );
 }

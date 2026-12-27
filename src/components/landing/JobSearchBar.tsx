@@ -1,5 +1,5 @@
 import type { FormEvent } from "react";
-import { ArrowRight, LayoutGrid, LocateFixed, LoaderCircle, Search } from "lucide-react";
+import { ArrowRight, LayoutGrid, LocateFixed, LoaderCircle, Search, X } from "lucide-react";
 import { popularSearches } from "../../data/landingMockData";
 import CityCombobox from "../location/CityCombobox";
 import type { JobCategory, JobSearchQuery } from "../../types/landing";
@@ -52,8 +52,19 @@ export default function JobSearchBar({
               onQueryChange({ ...query, keyword: event.target.value })
             }
             placeholder="Role or keyword"
-            className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-ink-3"
+            className="w-full min-w-0 bg-transparent text-sm text-ink outline-none placeholder:text-ink-3"
           />
+          {query.keyword && (
+            <button
+              type="button"
+              onClick={() => onQueryChange({ ...query, keyword: "" })}
+              title="Hapus kata kunci"
+              aria-label="Hapus kata kunci"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-3 transition hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
         </label>
 
         <div className="hidden h-8 w-px bg-line sm:block" aria-hidden="true" />

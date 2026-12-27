@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate } from "react-router";
+import { NuqsAdapter } from "nuqs/adapters/react-router/v8";
 import CompanyReviewPage from "./company_review/pages/CompanyReviewPage";
 import JobsRoute from "./components/jobs/JobsRoute";
 import { AdminLayout } from "./components/layout/AdminLayout";
@@ -22,7 +23,13 @@ import { UserLayout } from "./components/layout/UserLayout";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import UserDashboardPage from "./pages/UserDashboardPage";
 import ProfilePage from "./pages/ProfilePage";
+import SavedJobsPage from "./pages/SavedJobsPage";
+import ApplicationsPage from "./pages/ApplicationsPage";
+import ApplicationDetailPage from "./pages/ApplicationDetailPage";
 import AppShell from "./components/layout/AppShell";
+import NotFoundPage from "./pages/NotFoundPage";
+import CompanyListingPage from "./pages/CompanyListingPage";
+import CompanyDetailPage from "./pages/CompanyDetailPage";
 import CompanyProfilePage from "./pages/CompanyProfilePage";
 import { JobListPage } from "./pages/admin-dashboard/JobListPage";
 import { PreTestBuilderPage } from "./pages/admin-dashboard/PreTestBuilderPage";
@@ -60,6 +67,34 @@ export const router = createBrowserRouter([
     ),
   },
   {
+    path: "/saved-jobs",
+    element: (
+      <ProtectedRoute allowedRoles={["USER"]}>
+        <NuqsAdapter>
+          <SavedJobsPage />
+        </NuqsAdapter>
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/applications",
+    element: (
+      <ProtectedRoute allowedRoles={["USER"]}>
+        <UserLayout />
+      </ProtectedRoute>
+    ),
+    children: [
+      {
+        index: true,
+        element: <ApplicationsPage />,
+      },
+      {
+        path: ":id",
+        element: <ApplicationDetailPage />,
+      },
+    ],
+  },
+  {
     path: "/login",
     element: <LoginPage />,
   },
@@ -85,11 +120,73 @@ export const router = createBrowserRouter([
     children: [
       {
         path: "/jobs",
-        element: <JobsRoute />,
+        element: (
+          <NuqsAdapter>
+            <JobsRoute />
+          </NuqsAdapter>
+        ),
       },
       {
         path: "/jobs/:id",
         element: <JobDetailPage />,
+      },
+      {
+        path: "/companies",
+        element: (
+          <NuqsAdapter>
+            <CompanyListingPage />
+          </NuqsAdapter>
+        ),
+      },
+      {
+        path: "/companies/:slug",
+        element: <CompanyDetailPage />,
+      },
+      // User Skill Assessment
+      {
+        path: "/user-list-assessment",
+        element: (
+          <ProtectedRoute allowedRoles={["USER"]}>
+            <AssessmentListingPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/assessment-history",
+        element: (
+          <ProtectedRoute allowedRoles={["USER"]}>
+            <AssessmentHistory />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/assessment-detail",
+        element: (
+          <ProtectedRoute allowedRoles={["USER"]}>
+            <AssessmentDetailPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/assessment-result",
+        element: (
+          <ProtectedRoute allowedRoles={["USER"]}>
+            <AssessmentResultPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/assessment-workspace",
+        element: (
+          <ProtectedRoute allowedRoles={["USER"]}>
+            <AssessmentWorkspacePage />
+          </ProtectedRoute>
+        ),
+      },
+      // Halaman 404 sendiri untuk URL yang tidak dikenal.
+      {
+        path: "*",
+        element: <NotFoundPage />,
       },
     ],
   },
@@ -136,7 +233,7 @@ export const router = createBrowserRouter([
   {
     path: "/jobs/:jobId/pre-test",
     element: (
-      <ProtectedRoute allowedRoles={["USER", "ADMIN"]}>
+      <ProtectedRoute allowedRoles={["USER"]}>
         <ApplicantPreTestPage />
       </ProtectedRoute>
     ),
@@ -172,55 +269,6 @@ export const router = createBrowserRouter([
     element: (
       <ProtectedRoute allowedRoles={["DEVELOPER"]}>
         <EditAssessmentPage />
-      </ProtectedRoute>
-    ),
-  },
-  // User Skill Assessment
-  {
-    path: "/user-list-assessment",
-    element: (
-      <ProtectedRoute allowedRoles={["USER"]}>
-        <AssessmentListingPage />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: "/assessment-history",
-    element: (
-      <ProtectedRoute allowedRoles={["USER"]}>
-        <AssessmentHistory />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: "/assessment-detail/:id",
-    element: (
-      <ProtectedRoute allowedRoles={["USER"]}>
-        <AssessmentDetailPage />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: "/assessment-result/:attemptId",
-    element: (
-      <ProtectedRoute allowedRoles={["USER"]}>
-        <AssessmentResultPage />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: "/assessment-workspace/:attemptId",
-    element: (
-      <ProtectedRoute allowedRoles={["USER"]}>
-        <AssessmentWorkspacePage />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: "/assessment-certificates",
-    element: (
-      <ProtectedRoute allowedRoles={["USER"]}>
-        <AchievementsCard />
       </ProtectedRoute>
     ),
   },

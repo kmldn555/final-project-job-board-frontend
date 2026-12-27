@@ -1,10 +1,9 @@
 // [FE] src/pages/PreTestBuilderPage.tsx
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
-import { ArrowLeft, Eye, Save, Sparkles } from "lucide-react";
+import { ArrowLeft, Save } from "lucide-react";
 import {
   createEmpty25Questions,
-  createSample25Questions,
   isQuestionComplete,
   type PreTestQuestionDraft,
 } from "@/types/preTest.types";

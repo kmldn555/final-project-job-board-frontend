@@ -5,15 +5,21 @@ interface JobCategoriesProps {
   categories: JobCategory[];
   activeCategoryId: string | null;
   onSelectCategory: (categoryId: string | null) => void;
+
+  openPositions?: Record<string, number>;
 }
 
 export default function JobCategories({
   categories,
   activeCategoryId,
   onSelectCategory,
+  openPositions = {},
 }: JobCategoriesProps) {
   return (
-    <section id="categories" className="scroll-mt-28 bg-paper px-4 py-20 sm:py-24">
+    <section
+      id="categories"
+      className="scroll-mt-28 bg-paper px-4 py-20 sm:py-24"
+    >
       <div className="mx-auto max-w-7xl">
         <SectionHeader
           label="Explore fields"
@@ -25,15 +31,14 @@ export default function JobCategories({
           {categories.map((category) => {
             const Icon = category.icon;
             const isActive = activeCategoryId === category.id;
+            const count = openPositions[category.id];
 
             return (
               <button
                 key={category.id}
                 type="button"
                 aria-pressed={isActive}
-                onClick={() =>
-                  onSelectCategory(isActive ? null : category.id)
-                }
+                onClick={() => onSelectCategory(isActive ? null : category.id)}
                 className={`group flex flex-col items-start gap-4 rounded-2xl border p-5 text-left transition duration-200 ${
                   isActive
                     ? "border-accent bg-accent-soft shadow-md ring-2 ring-accent/40"
@@ -55,7 +60,11 @@ export default function JobCategories({
                   {category.description}
                 </span>
                 <span className="mt-auto pt-2 text-xs font-semibold text-ink-2">
-                  {category.openPositions.toLocaleString("en-US")} open roles
+                  {count === undefined
+                    ? "Memuat lowongan..."
+                    : count === 0
+                      ? "Belum ada lowongan aktif"
+                      : `${count.toLocaleString("id-ID")} lowongan aktif`}
                 </span>
               </button>
             );

@@ -1,5 +1,6 @@
 // [FE] src/lib/validators.ts
 import { z } from "zod";
+import { JOB_CATEGORY_IDS } from "@/types/job.types";
 
 const MAX_BANNER_SIZE = 1 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = ["image/jpeg", "image/jpg", "image/png"];
@@ -16,7 +17,9 @@ export const validateBannerFile = (file?: File | null): string | null => {
 export const jobFormSchema = z
   .object({
     jobTitle: z.string().trim().min(3, "Job title must be at least 3 characters"),
-    category: z.string().trim().min(2, "Category is required"),
+    category: z.enum(JOB_CATEGORY_IDS, {
+      message: "Category is required",
+    }),
     province: z.string().trim().min(2, "Province is required"),
     city: z.string().trim().min(2, "City is required"),
     latitude: z.number().optional(),
@@ -26,8 +29,15 @@ export const jobFormSchema = z
     salaryMax: z.string().optional(),
     tagsInput: z.string().trim().min(2, "Enter at least 1 skill tag (comma-separated)"),
     description: z.string().trim().min(10, "Job description must be at least 10 characters"),
+    employmentType: z.enum(["Full-time", "Part-time", "Contract", "Internship"], {
+      message: "Employment type is required",
+    }),
+    workMode: z.enum(["On-site", "Hybrid", "Remote"], {
+      message: "Work mode is required",
+    }),
     isPublished: z.boolean(),
     hasPreSelectionTest: z.boolean(),
+    isFeatured: z.boolean(),
   })
   .refine(
     (d) => !d.salaryMin || !d.salaryMax || Number(d.salaryMax) >= Number(d.salaryMin),

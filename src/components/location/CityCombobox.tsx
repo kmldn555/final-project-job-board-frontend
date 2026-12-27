@@ -1,11 +1,15 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, MapPin, Search } from "lucide-react";
-import { cityDisplayName, cityLabel, findCityByCode, searchCities } from "../../lib/geo";
+import {
+  cityDisplayName,
+  cityLabel,
+  findCityByCode,
+  searchCities,
+} from "../../lib/geo";
 import type { IndonesiaCity } from "../../data/indonesiaRegions";
 
 interface CityComboboxProps {
-  /** Kode kota yang sedang aktif. */
   value?: string | null;
   onSelect: (city: IndonesiaCity) => void;
   placeholder?: string;
@@ -58,7 +62,8 @@ export default function CityCombobox({
     );
     const spaceBelow = window.innerHeight - rect.bottom - PANEL_GAP;
     const spaceAbove = rect.top - PANEL_GAP;
-    const openAbove = spaceBelow < Math.min(PANEL_MAX_HEIGHT, 240) && spaceAbove > spaceBelow;
+    const openAbove =
+      spaceBelow < Math.min(PANEL_MAX_HEIGHT, 240) && spaceAbove > spaceBelow;
 
     setPosition(
       openAbove
@@ -182,7 +187,7 @@ export default function CityCombobox({
               width: position?.width,
               maxWidth: "calc(100vw - 1rem)",
             }}
-            className="z-[1200] overflow-hidden rounded-xl border border-line bg-sheet shadow-xl"
+            className="z-1200 overflow-hidden rounded-xl border border-line bg-sheet shadow-xl"
           >
             <div className="border-b border-line p-2">
               <label className="flex items-center gap-2 rounded-lg bg-paper px-2.5 py-2">
@@ -231,7 +236,9 @@ export default function CityCombobox({
                     onMouseEnter={() => setHighlighted(index)}
                     onClick={() => choose(city)}
                     className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm transition ${
-                      index === highlighted ? "bg-accent-soft" : "bg-transparent"
+                      index === highlighted
+                        ? "bg-accent-soft"
+                        : "bg-transparent"
                     } ${city.code === value ? "font-semibold text-ink" : "text-ink-2"}`}
                   >
                     <span className="min-w-0">

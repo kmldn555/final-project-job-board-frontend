@@ -2,7 +2,10 @@
 import { useEffect, useState } from "react";
 import { STATUS_LABELS, type ApplicationStatus, type JobApplicationItem } from "@/types/applicant.types";
 
-type NextStatus = Exclude<ApplicationStatus, "PENDING">;
+type NextStatus = Exclude<
+  ApplicationStatus,
+  "PENDING" | "PENDING_TEST" | "WITHDRAWN"
+>;
 
 interface UpdateStatusModalProps {
   application: JobApplicationItem | null;
@@ -25,7 +28,13 @@ export const UpdateStatusModal = ({
 
   useEffect(() => {
     if (!application) return;
-    setStatus(application.status === "PENDING" ? "PROCESSED" : application.status);
+    const currentStatus: NextStatus =
+      application.status === "PENDING" ||
+      application.status === "PENDING_TEST" ||
+      application.status === "WITHDRAWN"
+        ? "PROCESSED"
+        : application.status;
+    setStatus(currentStatus);
     setRejectionReason(application.rejectionReason ?? "");
     setErrorMsg(null);
   }, [application]);

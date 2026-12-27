@@ -1,14 +1,16 @@
 import type { LucideIcon } from "lucide-react";
+import type {
+  EmploymentType,
+  JobCategoryId,
+  WorkMode,
+} from "../constants/jobAttributes";
 
-export type EmploymentType = "Full-time" | "Part-time" | "Contract" | "Internship";
-
-export type WorkMode = "On-site" | "Hybrid" | "Remote";
+export type { EmploymentType, WorkMode };
 
 export interface JobCategory {
-  id: string;
+  id: JobCategoryId;
   name: string;
   description: string;
-  openPositions: number;
   icon: LucideIcon;
 }
 
@@ -48,11 +50,6 @@ export interface JobSearchQuery {
   keyword: string;
   location: string;
   categoryId: string;
-}
-
-export interface SiteStat {
-  value: string;
-  label: string;
 }
 
 export interface HowItWorksStep {

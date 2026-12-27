@@ -1,13 +1,40 @@
 // [FE] src/types/job.types.ts
-export const JOB_CATEGORIES = [
-  "Information Technology",
-  "Design & Creative",
-  "Marketing",
-  "Data & Analytics",
-  "Product",
-  "Finance",
-  "Human Resources",
-] as const;
+import {
+  JOB_CATEGORY_IDS as SHARED_JOB_CATEGORY_IDS,
+  type JobCategoryId,
+} from "../constants/jobAttributes";
+
+// Kategori memakai id bersama yang sama dengan master backend
+// (src/constants/jobAttributes.ts). Label hanya untuk tampilan.
+const CATEGORY_LABELS: Record<JobCategoryId, string> = {
+  technology: "Technology",
+  marketing: "Marketing",
+  design: "Design",
+  sales: "Sales",
+  finance: "Finance",
+  education: "Education",
+  healthcare: "Healthcare",
+  "customer-service": "Customer Service",
+};
+
+export const JOB_CATEGORIES: ReadonlyArray<{
+  id: JobCategoryId;
+  label: string;
+}> = SHARED_JOB_CATEGORY_IDS.map((id) => ({
+  id,
+  label: CATEGORY_LABELS[id],
+}));
+
+export const JOB_CATEGORY_IDS = [...SHARED_JOB_CATEGORY_IDS] as [
+  string,
+  ...string[],
+];
+
+export function jobCategoryLabel(id: string): string {
+  return (
+    JOB_CATEGORIES.find((category) => category.id === id)?.label ?? id
+  );
+}
 
 export interface JobPosting {
   id: string;
@@ -24,6 +51,9 @@ export interface JobPosting {
   salaryMax?: number | null;
   tags: string[];
   deadline: string;
+  employmentType: string;
+  workMode: string;
+  isFeatured: boolean;
   isPublished: boolean;
   hasPreSelectionTest: boolean;
   createdAt: string;

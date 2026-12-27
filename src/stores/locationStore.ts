@@ -229,9 +229,7 @@ export function useLocationBootstrap() {
         permissionStatus.addEventListener("change", sync);
         sync();
       })
-      .catch(() => {
-        /* Browser tidak mendukung query permission; abaikan. */
-      });
+      .catch(() => {});
 
     return () => {
       cancelled = true;

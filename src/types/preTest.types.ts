@@ -34,6 +34,8 @@ export interface PublicPreTestResponse {
 }
 
 export interface PreTestSubmitResult {
+  applicationId: string;
+  status: "PENDING";
   totalQuestions: number;
   correctCount: number;
   score: number;

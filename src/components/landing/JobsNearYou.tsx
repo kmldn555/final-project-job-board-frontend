@@ -1,25 +1,17 @@
-import { Link } from "react-router";
-import { ArrowRight, MapPinned, Navigation } from "lucide-react";
-import { useMemo } from "react";
-import LocationPicker from "../location/LocationPicker";
-import JobCard from "./JobCard";
-import SectionHeader from "./SectionHeader";
-import { jobCategories, latestJobs } from "../../data/landingMockData";
-import {
-  DEFAULT_JOB_LISTING_FILTERS,
-  filterAndSortJobs,
-  isRemoteJob,
-  jobDistanceKm,
-} from "../../lib/jobListing";
-import { DEFAULT_RADIUS_KM, cityDisplayName, findCityByCode } from "../../lib/geo";
 import {
   useLocationBootstrap,
   useLocationStore,
 } from "../../stores/locationStore";
 
-const MAX_NEARBY_JOBS = 4;
-
-const baseFilters = { ...DEFAULT_JOB_LISTING_FILTERS };
+import { usePublicJobs } from "@/hooks/usePublicJobs";
+import { toJobCardModel } from "@/lib/jobViewModel";
+import SectionHeader from "./SectionHeader";
+import LocationPicker from "../location/LocationPicker";
+import { cityDisplayName, DEFAULT_RADIUS_KM, findCityByCode } from "@/lib/geo";
+import JobCard from "./JobCard";
+import { ArrowRight, MapPinned, Navigation } from "lucide-react";
+import { Link } from "react-router";
+import { MAX_NEARBY_JOBS } from "@/lib/jobListing";
 
 export default function JobsNearYou() {
   useLocationBootstrap();
@@ -32,45 +24,20 @@ export default function JobsNearYou() {
   const cityRecord = findCityByCode(cityCode);
   const displayCity = cityRecord ? cityDisplayName(cityRecord) : cityName;
 
-  const nearbyJobs = useMemo(() => {
-    if (!coords || !cityName) return [];
+  const enabled = Boolean(coords && cityName);
+  const { data, isLoading, isError, refetch } = usePublicJobs({
+    page: 1,
+    limit: MAX_NEARBY_JOBS,
+    sort: "distance",
+    latitude: coords?.latitude,
+    longitude: coords?.longitude,
+    radiusKm: DEFAULT_RADIUS_KM,
+  });
 
-    const location = {
-      mode: "nearby" as const,
-      coords,
-      cityName,
-      radiusKm: DEFAULT_RADIUS_KM,
-    };
-
-    const withinRadius = filterAndSortJobs(
-      latestJobs,
-      { ...baseFilters, radiusKm: DEFAULT_RADIUS_KM },
-      "distance",
-      jobCategories,
-      location,
-    );
-
-    if (withinRadius.length > 0) return withinRadius.slice(0, MAX_NEARBY_JOBS);
-
-    // Hasil kosong: tampilkan lowongan terdekat tanpa batas radius.
-    return filterAndSortJobs(
-      latestJobs,
-      { ...baseFilters, radiusKm: 0 },
-      "distance",
-      jobCategories,
-      { ...location, radiusKm: 0 },
-    ).slice(0, MAX_NEARBY_JOBS);
-  }, [coords, cityName]);
-
-  const withinRadiusCount = useMemo(() => {
-    if (!coords || !cityName) return 0;
-
-    return latestJobs.filter((job) => {
-      if (isRemoteJob(job)) return false;
-      const distance = jobDistanceKm(job, coords);
-      return distance !== null && distance <= DEFAULT_RADIUS_KM;
-    }).length;
-  }, [coords, cityName]);
+  const nearbyJobs = enabled
+    ? (data?.data ?? []).map((job) => toJobCardModel(job))
+    : [];
+  const withinRadiusCount = data?.meta?.totalItems ?? 0;
 
   const jobsPath = cityName
     ? `/jobs?city=${encodeURIComponent(cityName)}&sort=distance&radius=${DEFAULT_RADIUS_KM}`
@@ -102,11 +69,57 @@ export default function JobsNearYou() {
 
         {coords && cityName ? (
           <>
-            {nearbyJobs.length > 0 ? (
+            {isLoading ? (
+              <div
+                className="mt-8 grid gap-4 lg:grid-cols-2 lg:gap-5"
+                aria-hidden="true"
+              >
+                {Array.from({ length: 2 }, (_, index) => (
+                  <div
+                    key={index}
+                    className="animate-pulse rounded-2xl border border-line bg-sheet p-5 shadow-sm sm:p-6"
+                  >
+                    <div className="flex items-start gap-4">
+                      <div className="h-12 w-12 shrink-0 rounded-xl bg-paper" />
+                      <div className="flex-1 space-y-3">
+                        <div className="h-4 w-2/3 rounded bg-paper" />
+                        <div className="h-3 w-1/3 rounded bg-paper" />
+                        <div className="mt-4 flex gap-3">
+                          <div className="h-3 w-24 rounded bg-paper" />
+                          <div className="h-3 w-20 rounded bg-paper" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : isError ? (
+              <div className="mt-8 flex flex-col items-center rounded-2xl border border-dashed border-line bg-sheet px-6 py-12 text-center">
+                <MapPinned
+                  className="h-10 w-10 text-ink-3"
+                  aria-hidden="true"
+                />
+                <h3 className="mt-4 text-lg font-semibold text-ink">
+                  Gagal memuat lowongan di sekitar {displayCity}
+                </h3>
+                <p className="mt-2 max-w-sm text-sm text-ink-3">
+                  Periksa koneksi internetmu lalu coba lagi.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void refetch()}
+                  className="mt-5 rounded-xl bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:border-accent hover:text-ink"
+                >
+                  Coba lagi
+                </button>
+              </div>
+            ) : nearbyJobs.length > 0 ? (
               <div className="mt-8 grid gap-4 lg:grid-cols-2 lg:gap-5">
                 {nearbyJobs.map((job, index) => {
                   const distanceKm =
-                    source === "gps" ? jobDistanceKm(job, coords) : null;
+                    source === "gps"
+                      ? (data?.data?.[index]?.distanceKm ?? null)
+                      : null;
 
                   return (
                     <JobCard
@@ -125,7 +138,10 @@ export default function JobsNearYou() {
               </div>
             ) : (
               <div className="mt-8 flex flex-col items-center rounded-2xl border border-dashed border-line bg-sheet px-6 py-12 text-center">
-                <MapPinned className="h-10 w-10 text-ink-3" aria-hidden="true" />
+                <MapPinned
+                  className="h-10 w-10 text-ink-3"
+                  aria-hidden="true"
+                />
                 <h3 className="mt-4 text-lg font-semibold text-ink">
                   Belum ada lowongan di sekitar {displayCity}
                 </h3>
@@ -134,8 +150,8 @@ export default function JobsNearYou() {
                   tersedia.
                 </p>
                 <Link
-                  to="/jobs"
-                  className="mt-5 rounded-xl bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent hover:text-ink"
+                  to={jobsPath}
+                  className="mt-5 rounded-xl bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:border-accent hover:text-ink"
                 >
                   Lihat semua lowongan
                 </Link>
@@ -149,7 +165,7 @@ export default function JobsNearYou() {
               >
                 <Navigation className="h-4 w-4" aria-hidden="true" />
                 {withinRadiusCount > 0
-                  ? `Lihat ${withinRadiusCount} lowongan dalam ${DEFAULT_RADIUS_KM} km`
+                  ? `Lihat ${withinRadiusCount} lowongan terdekat`
                   : "Lihat semua lowongan terdekat"}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
@@ -172,7 +188,7 @@ export default function JobsNearYou() {
               </p>
             </div>
             <Link
-              to="/jobs"
+              to={jobsPath}
               className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-accent hover:bg-accent-soft"
             >
               Jelajahi semua lowongan

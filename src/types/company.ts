@@ -19,6 +19,8 @@ export type CompanyProfileResponse = {
 
 export type UpdateCompanyProfileResponse = CompanyProfileResponse & {
   message: string;
+  requiresEmailVerification?: boolean;
+  emailVerificationSent?: boolean;
 };
 
 export type UpdateCompanyProfilePayload = {

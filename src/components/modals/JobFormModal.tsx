@@ -23,7 +23,7 @@ const EMPTY_WILAYAH: WilayahItem[] = [];
 
 const getInitialValues = (job: JobPosting | null): JobFormValues => ({
   jobTitle: job?.jobTitle ?? "",
-  category: job?.category ?? JOB_CATEGORIES[0],
+  category: job?.category ?? JOB_CATEGORIES[0].id,
   province: job?.province ?? "",
   city: job?.city ?? "",
   latitude: job?.latitude ?? undefined,
@@ -33,8 +33,11 @@ const getInitialValues = (job: JobPosting | null): JobFormValues => ({
   salaryMax: job?.salaryMax ? String(job.salaryMax) : "",
   tagsInput: job?.tags?.join(", ") ?? "",
   description: job?.description ?? "",
+  employmentType: (job?.employmentType as JobFormValues["employmentType"]) ?? "Full-time",
+  workMode: (job?.workMode as JobFormValues["workMode"]) ?? "On-site",
   isPublished: job?.isPublished ?? true,
   hasPreSelectionTest: job?.hasPreSelectionTest ?? false,
+  isFeatured: job?.isFeatured ?? false,
 });
 
 export const JobFormModal = ({
@@ -113,13 +116,35 @@ export const JobFormModal = ({
             <div>
               <label className="mb-1 block font-semibold text-ink">Category</label>
               <select {...register("category")} className={`${INPUT_CLS} cursor-pointer`}>
-                {JOB_CATEGORIES.map((cat) => <option key={cat} value={cat}>{cat}</option>)}
+                {JOB_CATEGORIES.map((cat) => <option key={cat.id} value={cat.id}>{cat.label}</option>)}
               </select>
             </div>
             <div>
               <label className="mb-1 block font-semibold text-ink">Application Deadline</label>
               <input type="date" {...register("deadline")} className={INPUT_CLS} />
               {errors.deadline && <p className="mt-1 text-xs text-rose-600">{errors.deadline.message}</p>}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="mb-1 block font-semibold text-ink">Employment Type</label>
+              <select {...register("employmentType")} className={`${INPUT_CLS} cursor-pointer`}>
+                <option value="Full-time">Full-time</option>
+                <option value="Part-time">Part-time</option>
+                <option value="Contract">Contract</option>
+                <option value="Internship">Internship</option>
+              </select>
+              {errors.employmentType && <p className="mt-1 text-xs text-rose-600">{errors.employmentType.message}</p>}
+            </div>
+            <div>
+              <label className="mb-1 block font-semibold text-ink">Work Mode</label>
+              <select {...register("workMode")} className={`${INPUT_CLS} cursor-pointer`}>
+                <option value="On-site">On-site</option>
+                <option value="Hybrid">Hybrid</option>
+                <option value="Remote">Remote</option>
+              </select>
+              {errors.workMode && <p className="mt-1 text-xs text-rose-600">{errors.workMode.message}</p>}
             </div>
           </div>
 
@@ -196,6 +221,10 @@ export const JobFormModal = ({
             <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-ink">
               <input type="checkbox" {...register("hasPreSelectionTest")} className="rounded accent-ink" />
               Require Pre-Selection Test (25 Questions)
+            </label>
+            <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-ink">
+              <input type="checkbox" {...register("isFeatured")} className="rounded accent-ink" />
+              Tampilkan sebagai Featured
             </label>
           </div>
 

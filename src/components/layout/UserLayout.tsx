@@ -3,7 +3,7 @@ import { Outlet } from "react-router";
 
 import { UserHeader } from "./UserHeader";
 import { UserSidebar } from "./UserSidebar";
-import Footer from "./Footer";
+import EmailVerificationBanner from "../auth/EmailVerificationBanner";
 
 export const UserLayout = ({
   children,
@@ -29,6 +29,7 @@ export const UserLayout = ({
       <UserSidebar isOpen={sidebarOpen} onClose={handleCloseSidebar} />
       <div className="flex min-w-0 flex-1 flex-col">
         <UserHeader onToggleSidebar={() => setSidebarOpen((v) => !v)} />
+        <EmailVerificationBanner />
         <main
           className={
             flush
@@ -38,7 +39,6 @@ export const UserLayout = ({
         >
           {children ?? <Outlet />}
         </main>
-        <Footer />
       </div>
     </div>
   );

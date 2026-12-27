@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Clock } from "lucide-react";
 import { jobCategories } from "../../data/landingMockData";
 import type { JobSearchQuery } from "../../types/landing";
@@ -9,6 +10,8 @@ interface HeroSectionProps {
   onSearch: (query: JobSearchQuery) => void;
   onUseMyLocation?: () => void;
   isLocating?: boolean;
+  activeJobCount?: number;
+  children?: ReactNode;
 }
 
 export default function HeroSection({
@@ -17,6 +20,8 @@ export default function HeroSection({
   onSearch,
   onUseMyLocation,
   isLocating,
+  activeJobCount,
+  children,
 }: HeroSectionProps) {
   return (
     <section
@@ -57,10 +62,14 @@ export default function HeroSection({
 
           <p className="mt-6 flex items-center justify-center gap-2 text-sm text-ink-3">
             <Clock className="h-4 w-4" aria-hidden="true" />
-            Updated today · 1,204 new jobs posted.
+            {activeJobCount === undefined
+              ? "Memuat lowongan terbaru..."
+              : `${activeJobCount.toLocaleString("id-ID")} lowongan aktif siap dilihat.`}
           </p>
         </div>
       </div>
+
+      {children}
     </section>
   );
 }

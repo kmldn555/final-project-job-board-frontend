@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { AxiosError } from "axios";
 import { useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
@@ -13,7 +13,7 @@ import type {
 import type { LoginResponse, RegisterResponse } from "@/types/auth";
 import { useAuthStore } from "@/stores/authStore";
 
-type ApiError = AxiosError<{ message?: string }>;
+type ApiError = AxiosError<{ message?: string; code?: string }>;
 
 const getErrorMessage = (error: ApiError, fallback: string) =>
   error.response?.data?.message || fallback;
@@ -82,6 +82,9 @@ type VerifyEmailInput = {
 };
 
 export const useVerifyEmail = () => {
+  const queryClient = useQueryClient();
+  const clearAuth = useAuthStore((state) => state.clearAuth);
+
   return useMutation<VerifyEmailResponse, ApiError, VerifyEmailInput>({
     mutationFn: async (data) => {
       const response = await axiosInstance.post<VerifyEmailResponse>(
@@ -93,9 +96,15 @@ export const useVerifyEmail = () => {
     },
 
     onSuccess: () => {
-      toast.success("Email berhasil diverifikasi.", {
-        id: TOAST_IDS.verifyEmail,
-      });
+      // Verifikasi selesai: sesi lama dihapus agar pengguna login kembali.
+      clearAuth();
+      queryClient.clear();
+      toast.success(
+        "Email berhasil diverifikasi. Silakan login kembali.",
+        {
+          id: TOAST_IDS.verifyEmail,
+        },
+      );
     },
 
     onError: (error) => {
@@ -185,7 +194,14 @@ export const useLogin = () => {
     onSuccess: (data) => {
       setAuth(data.accessToken, data.user);
 
-      toast.success("Login berhasil.", { id: TOAST_IDS.login });
+      if (!data.user.isEmailVerified) {
+        toast.warning(
+          "Login berhasil, tetapi email belum diverifikasi. Verifikasi email untuk memakai fitur utama.",
+          { id: TOAST_IDS.login },
+        );
+      } else {
+        toast.success("Login berhasil.", { id: TOAST_IDS.login });
+      }
 
       navigate(getPostLoginPath(data.user.role, from), { replace: true });
     },

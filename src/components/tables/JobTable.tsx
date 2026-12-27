@@ -8,7 +8,7 @@ import {
   MapPin,
   Calendar,
 } from "lucide-react";
-import type { JobPosting } from "@/types/job.types";
+import { jobCategoryLabel, type JobPosting } from "@/types/job.types";
 import { useConfirmStore } from "../stores/useConfirmStore";
 
 interface JobTableProps {
@@ -102,8 +102,12 @@ export const JobTable = ({
                 </td>
                 <td className="px-4 py-3.5 align-middle">
                   <span className="inline-flex rounded-full border border-line bg-sheet px-2.5 py-0.5 text-xs font-semibold text-ink-3">
-                    {job.category}
+                    {jobCategoryLabel(job.category)}
                   </span>
+                  <p className="mt-1 text-[11px] font-medium text-ink-3">
+                    {job.employmentType} · {job.workMode}
+                    {job.isFeatured ? " · Featured" : ""}
+                  </p>
                 </td>
                 <td className="px-4 py-3.5 align-middle text-xs text-ink-3">
                   <span className="inline-flex items-center gap-1">

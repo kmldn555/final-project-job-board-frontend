@@ -27,6 +27,8 @@ const applicantSearchParsers = {
 };
 
 export const AdminJobDetailPage = () => {
+  useDocumentTitle("Job Details | HireHub");
+
   const { jobId = "" } = useParams();
   const [params, setParams] = useQueryStates(applicantSearchParsers, {
     history: "push",
