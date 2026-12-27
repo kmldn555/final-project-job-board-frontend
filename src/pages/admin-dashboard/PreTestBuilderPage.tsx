@@ -107,7 +107,7 @@ export const PreTestBuilderPage = () => {
   const handleDelete = () =>
     openConfirm({
       title: "Delete Pre-Selection Test?",
-      description: "This will soft-delete the test and disable it for applicants.",
+      description: "This will delete the test and disable it for applicants.",
       confirmLabel: "Yes, Delete Test",
       variant: "danger",
       onConfirm: async () => {

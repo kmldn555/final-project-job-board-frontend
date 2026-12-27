@@ -1,5 +1,6 @@
 // [FE] src/hooks/useApplicants.ts
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { axiosInstance } from "@/lib/axios";
 import type { JobPosting, PaginatedResponse } from "@/types/job.types";
 import type {
@@ -8,6 +9,9 @@ import type {
   JobApplicationDetail,
   JobApplicationItem,
 } from "@/types/applicant.types";
+
+const getErrorMessage = (err: unknown, fallback: string) =>
+  (err as { response?: { data?: { message?: string } } })?.response?.data?.message || fallback;
 
 export const useAdminJobDetailQuery = (jobId: string) =>
   useQuery({
@@ -58,9 +62,11 @@ export const useUpdateApplicationStatusMutation = (jobId: string) => {
       );
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (_res, vars) => {
       qc.invalidateQueries({ queryKey: ["job-applicants", jobId] });
       qc.invalidateQueries({ queryKey: ["application-detail"] });
+      toast.success(`Applicant status updated to ${vars.status}`);
     },
+    onError: (err) => toast.error(getErrorMessage(err, "Failed to update applicant status")),
   });
 };
