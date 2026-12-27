@@ -1,53 +1,62 @@
+import {
+  useStartUserAssessment,
+  useUserAssessmentDetail,
+} from "@/skill_assessment/hooks/user/useSkillAssessment";
 import { ArrowLeft, Award, CheckCircle2, X } from "lucide-react";
 import { useState } from "react";
-
-// Assessment Type
-type Assessment = {
-  id: string;
-  title: string;
-  skillName: string;
-  description: string;
-  badgeName: string;
-  badgeIconUrl: string;
-  questionsCount: number;
-  duration: number;
-  passingScore: number;
-};
-
-// Mock Data
-const mockAssessment: Assessment = {
-  id: "1",
-  title: "Frontend Developer Assessment",
-  skillName: "Frontend Development",
-  description:
-    "Test your knowledge of frontend development, including HTML, CSS, JavaScript, and React. This assessment evaluates your understanding of essential frontend concepts and practices.",
-  badgeName: "Frontend Developer",
-  badgeIconUrl: "",
-  questionsCount: 25,
-  duration: 30,
-  passingScore: 75,
-};
+import { useNavigate, useParams } from "react-router";
 
 // Assessment Detail Page
 export default function AssessmentDetailPage() {
+  const { id } = useParams<{ id: string }>();
+
+  const navigate = useNavigate();
+  const startAssessmentMutation = useStartUserAssessment();
+
+  const {
+    data: assessment,
+    isPending,
+    isError,
+    error,
+  } = useUserAssessmentDetail(id ?? "");
+
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isStarting, setIsStarting] = useState(false);
 
-  const assessment = mockAssessment;
+  const handleStartAssessment = () => {
+    if (!assessment || !id) return;
 
-  const handleStartAssessment = async () => {
-    try {
-      setIsStarting(true);
-      console.log("Starting assessment:", assessment.id);
+    startAssessmentMutation.mutate(id, {
+      onSuccess: (response) => {
+        setIsModalOpen(false);
 
-      // Temporary placeholder
-      setIsModalOpen(false);
-    } catch (error) {
-      console.error("Failed to start assessment:", error);
-    } finally {
-      setIsStarting(false);
-    }
+        navigate(`/assessment-workspace/${response.data.attempt.id}`);
+      },
+    });
   };
+  
+  if (isPending) {
+    return (
+      <div className="p-8 text-center text-ink-3">Loading assessment...</div>
+    );
+  }
+
+  if (isError || !assessment) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-paper p-8">
+        <p className="font-semibold text-ink">
+          {error instanceof Error ? error.message : "Assessment not found."}
+        </p>
+
+        <button
+          type="button"
+          onClick={() => window.history.back()}
+          className="text-sm font-semibold text-accent-ink hover:underline"
+        >
+          Back to Assessments
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen min-w-0 bg-paper p-4 sm:p-6 lg:p-8">
@@ -70,7 +79,7 @@ export default function AssessmentDetailPage() {
               {assessment.badgeIconUrl ? (
                 <img
                   src={assessment.badgeIconUrl}
-                  alt={`${assessment.badgeName} badge`}
+                  alt={`${assessment.title} badge`}
                   className="size-full object-contain p-3"
                 />
               ) : (
@@ -87,14 +96,6 @@ export default function AssessmentDetailPage() {
               <h1 className="text-2xl font-bold leading-tight text-ink sm:text-3xl">
                 {assessment.title}
               </h1>
-
-              {/* Badge Name */}
-              <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent-soft px-3 py-1.5">
-                <Award size={15} className="text-accent-ink" />
-                <span className="text-sm font-semibold text-accent-ink">
-                  {assessment.badgeName}
-                </span>
-              </div>
             </div>
 
             {/* Passing Score */}
@@ -105,7 +106,7 @@ export default function AssessmentDetailPage() {
 
               <div className="mt-2 flex items-baseline gap-1">
                 <span className="text-3xl font-bold tabular-nums text-ink">
-                  {assessment.passingScore}
+                  75
                 </span>
                 <span className="text-sm font-medium text-ink-3">/ 100</span>
               </div>
@@ -135,7 +136,7 @@ export default function AssessmentDetailPage() {
             <button
               type="button"
               onClick={() => setIsModalOpen(true)}
-              className="w-full rounded-xl  px-6 py-3 text-sm sm:w-auto bg-accent font-bold text-ink hover:bg-accent-ink shadow-sm hover:text-white transition"
+              className="w-full rounded-xl bg-accent px-6 py-3 text-sm font-bold text-ink shadow-sm transition hover:bg-accent-ink hover:text-white sm:w-auto"
             >
               Start Assessment
             </button>
@@ -148,7 +149,7 @@ export default function AssessmentDetailPage() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onConfirm={handleStartAssessment}
-        isLoading={isStarting}
+        isLoading={startAssessmentMutation.isPending}
       />
     </div>
   );
@@ -210,7 +211,7 @@ function StartAssessmentModal({
             type="button"
             onClick={onConfirm}
             disabled={isLoading}
-            className="rounded-xl bg-accent px-5 py-2.5 text-sm font-bold text-ink hover:bg-accent-ink shadow-sm hover:text-white transition disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-xl bg-accent px-5 py-2.5 text-sm font-bold text-ink shadow-sm transition hover:bg-accent-ink hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isLoading ? "Starting..." : "Start Assessment"}
           </button>

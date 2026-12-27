@@ -37,6 +37,7 @@ import { ApplicantPreTestPage } from "./pages/admin-dashboard/ApplicantPreTestPa
 import { AdminJobDetailPage } from "./pages/admin-dashboard/AdminJobDetailPage";
 import { InterviewListPage } from "./pages/admin-dashboard/InterviewListPage";
 import { AnalyticsDashboardPage } from "./pages/admin-dashboard/AnalyticsDashboardPage";
+import AchievementsCard from "./skill_assessment/components/user/achievementCard";
 
 export const router = createBrowserRouter([
   {

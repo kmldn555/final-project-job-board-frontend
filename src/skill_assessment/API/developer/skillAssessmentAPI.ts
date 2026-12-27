@@ -7,7 +7,7 @@ import type {
   GetAssessmentsResponse,
   UpdateAssessmentRequest,
   UpdateAssessmentResponse,
-} from "../types/skillAssessmentTypes";
+} from "../../types/developer/skillAssessmentTypes";
 
 export const getAssessments = async (
   params?: GetAssessmentsParams,

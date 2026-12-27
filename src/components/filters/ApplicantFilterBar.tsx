@@ -1,6 +1,6 @@
 // [FE] src/components/filters/ApplicantFilterBar.tsx
 import { useState, useEffect } from "react";
-import { Search, RotateCcw, ChevronLeft, ChevronRight } from "lucide-react";
+import { Search, RotateCcw } from "lucide-react";
 import {
   EDUCATION_OPTIONS,
   STATUS_LABELS,
@@ -10,25 +10,23 @@ import {
 
 interface ApplicantFilterBarProps {
   params: ApplicantListParams;
-  totalPages: number;
-  totalItems: number;
   onChangeParams: (next: Partial<ApplicantListParams>) => void;
   onReset: () => void;
 }
 
 const INPUT_CLS =
   "w-full rounded-xl border border-line bg-sheet px-3 py-2 text-xs text-ink placeholder:text-ink-3 focus:border-ink focus:outline-none";
-const BTN_OUTLINE =
-  "inline-flex items-center gap-1 rounded-xl border border-line bg-sheet px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-paper cursor-pointer disabled:opacity-50";
 
 export const ApplicantFilterBar = ({
   params,
-  totalPages,
-  totalItems,
   onChangeParams,
   onReset,
 }: ApplicantFilterBarProps) => {
   const [nameInput, setNameInput] = useState(params.name);
+
+  useEffect(() => {
+    setNameInput(params.name);
+  }, [params.name]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -38,7 +36,7 @@ export const ApplicantFilterBar = ({
   }, [nameInput, params.name, onChangeParams]);
 
   return (
-    <div className="space-y-4 rounded-2xl border border-line bg-sheet p-4 shadow-[var(--shadow-card)]">
+    <div className="rounded-2xl border border-line bg-sheet p-4 shadow-[var(--shadow-card)]">
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-12">
         <div className="relative lg:col-span-3">
           <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-ink-3" />
@@ -83,7 +81,9 @@ export const ApplicantFilterBar = ({
         >
           <option value="">All Education</option>
           {EDUCATION_OPTIONS.map((edu) => (
-            <option key={edu} value={edu}>{edu}</option>
+            <option key={edu} value={edu}>
+              {edu}
+            </option>
           ))}
         </select>
         <select
@@ -93,7 +93,9 @@ export const ApplicantFilterBar = ({
         >
           <option value="">All Statuses</option>
           {(Object.keys(STATUS_LABELS) as ApplicationStatus[]).map((st) => (
-            <option key={st} value={st}>{STATUS_LABELS[st]}</option>
+            <option key={st} value={st}>
+              {STATUS_LABELS[st]}
+            </option>
           ))}
         </select>
         <button
@@ -103,31 +105,6 @@ export const ApplicantFilterBar = ({
         >
           <RotateCcw className="h-3.5 w-3.5" /> Reset
         </button>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-xs text-ink-3">
-        <span>
-          Page <strong className="text-ink">{params.page}</strong> of{" "}
-          <strong className="text-ink">{totalPages}</strong> ({totalItems} applicants)
-        </span>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            disabled={params.page <= 1}
-            onClick={() => onChangeParams({ page: params.page - 1 })}
-            className={BTN_OUTLINE}
-          >
-            <ChevronLeft className="h-3.5 w-3.5" /> Previous
-          </button>
-          <button
-            type="button"
-            disabled={params.page >= totalPages}
-            onClick={() => onChangeParams({ page: params.page + 1 })}
-            className={BTN_OUTLINE}
-          >
-            Next <ChevronRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
       </div>
     </div>
   );

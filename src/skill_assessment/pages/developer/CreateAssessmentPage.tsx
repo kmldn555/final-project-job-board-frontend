@@ -1,9 +1,10 @@
-import { useCreateAssessment } from "@/skill_assessment/hooks/useSkillAssessments";
+
+import { useCreateAssessment } from "@/skill_assessment/hooks/developer/useSkillAssessments";
 import {
   assessmentSchema,
   publishAssessmentSchema,
   type AssessmentFormData,
-} from "@/skill_assessment/schemas/skillAssessmentSchema";
+} from "@/skill_assessment/schemas/developer/skillAssessmentSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Award,

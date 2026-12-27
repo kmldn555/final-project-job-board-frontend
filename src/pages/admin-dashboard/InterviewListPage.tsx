@@ -1,7 +1,13 @@
 // [FE] src/pages/InterviewListPage.tsx
 import { useEffect, useState } from "react";
 import { BellRing, CalendarClock, Plus, Search } from "lucide-react";
-import type { InterviewFilterParams, InterviewScheduleItem } from "@/types/interview.types";
+import {
+  useQueryStates,
+  parseAsInteger,
+  parseAsString,
+  parseAsStringLiteral,
+} from "nuqs";
+import type { InterviewScheduleItem } from "@/types/interview.types";
 import { useJobsQuery } from "@/hooks/useJobs";
 import {
   useCreateBatchInterviewsMutation,
@@ -15,25 +21,28 @@ import { InterviewTable } from "@/components/tables/InterviewTable";
 import { PaginationBar } from "@/components/tables/PaginationBar";
 import { ScheduleInterviewModal } from "@/components/modals/ScheduleInterviewModal";
 
-const INITIAL_PARAMS: InterviewFilterParams = {
-  page: 1,
-  limit: 10,
-  jobId: "",
-  search: "",
-  dateFrom: "",
-  dateTo: "",
-  sortOrder: "asc",
+const SORT_ORDER_OPTIONS = ["asc", "desc"] as const;
+
+const interviewSearchParsers = {
+  page: parseAsInteger.withDefault(1),
+  limit: parseAsInteger.withDefault(10),
+  jobId: parseAsString.withDefault(""),
+  search: parseAsString.withDefault(""),
+  dateFrom: parseAsString.withDefault(""),
+  dateTo: parseAsString.withDefault(""),
+  sortOrder: parseAsStringLiteral(SORT_ORDER_OPTIONS).withDefault("asc"),
 };
 
 const INPUT_CLS =
   "w-full rounded-xl border border-line bg-sheet px-3.5 py-2 text-xs text-ink placeholder:text-ink-3 focus:border-ink focus:outline-none";
 
 export const InterviewListPage = () => {
-  const [params, setParams] = useState<InterviewFilterParams>(INITIAL_PARAMS);
-  const [searchInput, setSearchInput] = useState("");
+  const [params, setParams] = useQueryStates(interviewSearchParsers, {
+    history: "push",
+  });
+  const [searchInput, setSearchInput] = useState(params.search);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<InterviewScheduleItem | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
 
   const { data: interviewsRes, isLoading } = useInterviewsQuery(params);
   const { data: jobsRes } = useJobsQuery({
@@ -52,16 +61,17 @@ export const InterviewListPage = () => {
   const triggerReminder = useTriggerH1ReminderMutation();
 
   useEffect(() => {
+    setSearchInput(params.search);
+  }, [params.search]);
+
+  useEffect(() => {
     const timer = setTimeout(() => {
-      if (searchInput !== params.search) setParams((p) => ({ ...p, search: searchInput, page: 1 }));
+      if (searchInput !== params.search) {
+        void setParams({ search: searchInput, page: 1 });
+      }
     }, 400);
     return () => clearTimeout(timer);
-  }, [searchInput, params.search]);
-
-  const handleRunReminder = async () => {
-    const res = await triggerReminder.mutateAsync();
-    setFeedback(`H-1 Reminder check completed: ${res.processedCount} interview(s) notified.`);
-  };
+  }, [searchInput, params.search, setParams]);
 
   return (
     <div className="space-y-6">
@@ -80,7 +90,7 @@ export const InterviewListPage = () => {
             <button
               type="button"
               disabled={triggerReminder.isPending}
-              onClick={handleRunReminder}
+              onClick={() => triggerReminder.mutate()}
               className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/20 cursor-pointer disabled:opacity-50"
             >
               <BellRing className="h-3.5 w-3.5 text-accent" />
@@ -97,29 +107,42 @@ export const InterviewListPage = () => {
         </div>
       </section>
 
-      {feedback && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-semibold text-emerald-700">
-          {feedback}
-        </div>
-      )}
-
-      {/* Search & Filter Bar (Top) */}
       <div className="grid grid-cols-1 gap-3 rounded-2xl border border-line bg-sheet p-4 shadow-[var(--shadow-card)] md:grid-cols-12">
         <div className="relative md:col-span-4">
           <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-ink-3" />
-          <input value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder="Search candidate name..." className={`${INPUT_CLS} pl-9`} />
+          <input
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="Search candidate name..."
+            className={`${INPUT_CLS} pl-9`}
+          />
         </div>
-        <select value={params.jobId} onChange={(e) => setParams((p) => ({ ...p, jobId: e.target.value, page: 1 }))} className={`${INPUT_CLS} cursor-pointer md:col-span-4`}>
+        <select
+          value={params.jobId}
+          onChange={(e) => void setParams({ jobId: e.target.value, page: 1 })}
+          className={`${INPUT_CLS} cursor-pointer md:col-span-4`}
+        >
           <option value="">All Job Postings</option>
           {(jobsRes?.data ?? []).map((job) => (
-            <option key={job.id} value={job.id}>{job.jobTitle}</option>
+            <option key={job.id} value={job.id}>
+              {job.jobTitle}
+            </option>
           ))}
         </select>
-        <input type="date" value={params.dateFrom} onChange={(e) => setParams((p) => ({ ...p, dateFrom: e.target.value, page: 1 }))} className={`${INPUT_CLS} md:col-span-2`} />
-        <input type="date" value={params.dateTo} onChange={(e) => setParams((p) => ({ ...p, dateTo: e.target.value, page: 1 }))} className={`${INPUT_CLS} md:col-span-2`} />
+        <input
+          type="date"
+          value={params.dateFrom}
+          onChange={(e) => void setParams({ dateFrom: e.target.value, page: 1 })}
+          className={`${INPUT_CLS} md:col-span-2`}
+        />
+        <input
+          type="date"
+          value={params.dateTo}
+          onChange={(e) => void setParams({ dateTo: e.target.value, page: 1 })}
+          className={`${INPUT_CLS} md:col-span-2`}
+        />
       </div>
 
-      {/* Table (Middle) */}
       <InterviewTable
         interviews={interviewsRes?.data ?? []}
         isLoading={isLoading}
@@ -127,13 +150,12 @@ export const InterviewListPage = () => {
         onDelete={(id) => deleteInterview.mutateAsync(id)}
       />
 
-      {/* Pagination Bar (Bottom of Page) */}
       <PaginationBar
         page={params.page}
         totalPages={interviewsRes?.meta.totalPages ?? 1}
         totalItems={interviewsRes?.meta.totalItems ?? 0}
         itemLabel="interviews"
-        onPageChange={(page) => setParams((p) => ({ ...p, page }))}
+        onPageChange={(page) => void setParams({ page })}
       />
 
       <ScheduleInterviewModal

@@ -1,25 +1,42 @@
 // [FE] src/pages/JobListPage.tsx
 import { useState, useCallback } from "react";
 import { Plus, Briefcase } from "lucide-react";
-
+import {
+  useQueryStates,
+  parseAsInteger,
+  parseAsString,
+  parseAsStringLiteral,
+} from "nuqs";
 import type { JobListParams, JobPosting } from "@/types/job.types";
-import { JobFormModal } from "@/components/modals/JobFormModal";
-import { JobTable } from "@/components/tables/JobTable";
-import { useCreateJobMutation, useDeleteJobMutation, useJobsQuery, useTogglePublishMutation, useUpdateJobMutation } from "@/hooks/useJobs";
-import { JobFilterBar } from "@/components/filters/JobFilterBar";
 import type { JobFormValues } from "@/lib/job.validator";
+import {
+  useJobsQuery,
+  useCreateJobMutation,
+  useUpdateJobMutation,
+  useTogglePublishMutation,
+  useDeleteJobMutation,
+} from "@/hooks/useJobs";
+import { JobFilterBar } from "@/components/filters/JobFilterBar";
+import { JobTable } from "@/components/tables/JobTable";
+import { PaginationBar } from "@/components/tables/PaginationBar";
+import { JobFormModal } from "@/components/modals/JobFormModal";
 
-const INITIAL_PARAMS: JobListParams = {
-  page: 1,
-  limit: 10,
-  search: "",
-  category: "",
-  sortBy: "createdAt",
-  sortOrder: "desc",
+const SORT_BY_OPTIONS = ["createdAt", "deadline", "jobTitle"] as const;
+const SORT_ORDER_OPTIONS = ["asc", "desc"] as const;
+
+const jobSearchParsers = {
+  page: parseAsInteger.withDefault(1),
+  limit: parseAsInteger.withDefault(10),
+  search: parseAsString.withDefault(""),
+  category: parseAsString.withDefault(""),
+  sortBy: parseAsStringLiteral(SORT_BY_OPTIONS).withDefault("createdAt"),
+  sortOrder: parseAsStringLiteral(SORT_ORDER_OPTIONS).withDefault("desc"),
 };
 
 export const JobListPage = () => {
-  const [params, setParams] = useState<JobListParams>(INITIAL_PARAMS);
+  const [params, setParams] = useQueryStates(jobSearchParsers, {
+    history: "push",
+  });
   const [modalOpen, setModalOpen] = useState(false);
   const [editingJob, setEditingJob] = useState<JobPosting | null>(null);
 
@@ -29,19 +46,18 @@ export const JobListPage = () => {
   const togglePublishMutation = useTogglePublishMutation();
   const deleteMutation = useDeleteJobMutation();
 
-  const handleChangeParams = useCallback((next: Partial<JobListParams>) => {
-    setParams((prev) => ({ ...prev, ...next }));
-  }, []);
+  const handleChangeParams = useCallback(
+    (next: Partial<JobListParams>) => {
+      void setParams(next);
+    },
+    [setParams]
+  );
 
-const handleSubmitForm = async (values: JobFormValues, file: File | null) => {
-  try {
+  const handleSubmitForm = async (values: JobFormValues, file: File | null) => {
     if (editingJob) await updateMutation.mutateAsync({ id: editingJob.id, values, file });
     else await createMutation.mutateAsync({ values, file });
     setModalOpen(false);
-  } catch {
-    // Error is exposed via createMutation.error / updateMutation.error
-  }
-};
+  };
 
   return (
     <div className="space-y-6">
@@ -51,7 +67,7 @@ const handleSubmitForm = async (values: JobFormValues, file: File | null) => {
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-accent">
               <Briefcase className="h-3.5 w-3.5" /> Company Recruitment Portal
             </span>
-            <h1 className="mt-2 text-2xl font-extrabold tracking-tight">Job Posting Management</h1>
+            <h1 className="mt-2 text-2xl font-extrabold tracking-tight">Job Postings Management</h1>
             <p className="mt-1 text-sm text-white/80">
               Publish vacancies, configure 25-question pre-selection tests, and monitor incoming applicants in real time.
             </p>
@@ -66,12 +82,7 @@ const handleSubmitForm = async (values: JobFormValues, file: File | null) => {
         </div>
       </section>
 
-      <JobFilterBar
-        params={params}
-        totalPages={data?.meta.totalPages ?? 1}
-        totalItems={data?.meta.totalItems ?? 0}
-        onChangeParams={handleChangeParams}
-      />
+      <JobFilterBar params={params} onChangeParams={handleChangeParams} />
 
       <JobTable
         jobs={data?.data ?? []}
@@ -79,6 +90,14 @@ const handleSubmitForm = async (values: JobFormValues, file: File | null) => {
         onEdit={(job) => { setEditingJob(job); setModalOpen(true); }}
         onTogglePublish={(id) => togglePublishMutation.mutateAsync(id)}
         onDelete={(id) => deleteMutation.mutateAsync(id)}
+      />
+
+      <PaginationBar
+        page={params.page}
+        totalPages={data?.meta.totalPages ?? 1}
+        totalItems={data?.meta.totalItems ?? 0}
+        itemLabel="job postings"
+        onPageChange={(page) => handleChangeParams({ page })}
       />
 
       <JobFormModal
