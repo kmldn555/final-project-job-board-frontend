@@ -69,7 +69,7 @@ export const JobListPage = () => {
             </span>
             <h1 className="mt-2 text-2xl font-extrabold tracking-tight">Job Postings Management</h1>
             <p className="mt-1 text-sm text-white/80">
-              Publish vacancies, configure 25-question pre-selection tests, and monitor incoming applicants in real time.
+              Publish vacancies, configure pre-selection tests, and monitor incoming applicants in real time.
             </p>
           </div>
           <button
