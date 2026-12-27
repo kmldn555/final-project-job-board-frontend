@@ -1,7 +1,6 @@
 import { useUserAssessmentHistory } from "@/skill_assessment/hooks/user/useSkillAssessment";
 import type { UserAssessmentHistoryFilter } from "@/skill_assessment/types/user/skillAssessmentTypes";
 import {
-  ArrowLeft,
   ArrowRight,
   BadgeCheck,
   ChevronLeft,
@@ -136,15 +135,6 @@ export default function AssessmentHistory() {
               View the results of your previous skill assessments.
             </p>
           </div>
-
-          <button
-            type="button"
-            onClick={() => navigate("/user-list-assessment")}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-line bg-sheet px-4 py-3 text-sm font-semibold text-ink transition-colors hover:bg-accent-soft"
-          >
-            <ArrowLeft size={17} />
-            Back to Assessments
-          </button>
         </section>
 
         {/* SUMMARY CARDS */}

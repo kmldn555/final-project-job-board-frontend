@@ -160,7 +160,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: "/assessment-detail",
+        path: "/assessment-detail/:assessmentId",
         element: (
           <ProtectedRoute allowedRoles={["USER"]}>
             <AssessmentDetailPage />
@@ -168,7 +168,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: "/assessment-result",
+        path: "/assessment-result/:attemptId",
         element: (
           <ProtectedRoute allowedRoles={["USER"]}>
             <AssessmentResultPage />
@@ -176,12 +176,24 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: "/assessment-workspace",
+        path: "/assessment-workspace/:attemptId",
         element: (
           <ProtectedRoute allowedRoles={["USER"]}>
             <AssessmentWorkspacePage />
           </ProtectedRoute>
         ),
+      },
+      {
+        path: "/assessment-certificates",
+        element: (
+          <ProtectedRoute allowedRoles={["USER"]}>
+            <AchievementsCard />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/verification-certificate",
+        element: <CertificateVerificationPage />,
       },
       // Halaman 404 sendiri untuk URL yang tidak dikenal.
       {

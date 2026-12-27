@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { useUserAssessments } from "@/skill_assessment/hooks/user/useSkillAssessment";
 import {
   ArrowRight,
   Award,
@@ -7,11 +8,9 @@ import {
   ChevronRight,
   Clock3,
   FileQuestion,
-  History,
   RotateCcw,
   Search,
 } from "lucide-react";
-import { useUserAssessments } from "@/skill_assessment/hooks/user/useSkillAssessment";
 import { useNavigate } from "react-router";
 
 const PAGE_SIZE = 9;
@@ -85,11 +84,11 @@ export default function AssessmentListingPage() {
         <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-ink">
-              Uji Kompetensi
+              Skill Assessment
             </h1>
 
             <p className="mt-1 text-sm text-ink-3">
-              Uji kemampuan Anda dan raih sertifikat kompetensi.
+              Test your skills and earn a competency certificate.
             </p>
           </div>
 
@@ -97,19 +96,10 @@ export default function AssessmentListingPage() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => navigate("/assessment-history")}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-sheet px-4 py-2.5 text-sm font-semibold text-ink-2 transition-colors hover:border-accent hover:bg-accent-soft hover:text-accent-ink"
-            >
-              <History size={17} />
-              Riwayat Saya
-            </button>
-
-            <button
-              type="button"
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-sheet px-4 py-2.5 text-sm font-semibold text-ink-2 transition-colors hover:border-accent hover:bg-accent-soft hover:text-accent-ink"
             >
               <Award size={17} />
-              Sertifikat Saya
+              My Certificates
             </button>
           </div>
         </section>
@@ -124,7 +114,7 @@ export default function AssessmentListingPage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => handleSearchChange(e.target.value)}
-                placeholder="Cari nama ujian atau keahlian..."
+                placeholder="Search by assessment or skill name..."
                 className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-3"
               />
 
@@ -134,7 +124,7 @@ export default function AssessmentListingPage() {
                 className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-ink-3 transition-colors hover:text-accent-ink"
               >
                 <RotateCcw size={14} />
-                Atur Ulang
+                Reset
               </button>
             </div>
 
@@ -144,7 +134,7 @@ export default function AssessmentListingPage() {
                 htmlFor="skill-filter"
                 className="shrink-0 text-xs font-medium text-ink-3"
               >
-                Keahlian
+                Skill
               </label>
 
               <select
@@ -153,7 +143,7 @@ export default function AssessmentListingPage() {
                 onChange={(e) => handleSkillChange(e.target.value)}
                 className="min-w-0 cursor-pointer bg-transparent text-sm font-medium text-ink outline-none"
               >
-                <option value="">Semua Keahlian</option>
+                <option value="">All Skills</option>
 
                 {skills.map((skill) => (
                   <option key={skill} value={skill}>
@@ -172,16 +162,18 @@ export default function AssessmentListingPage() {
         <section className="rounded-2xl border border-line bg-sheet p-4 shadow-card sm:p-6">
           {isPending ? (
             <div className="flex items-center justify-center py-16">
-              <p className="text-sm text-ink-3">Memuat daftar ujian...</p>
+              <p className="text-sm text-ink-3">Loading assessments...</p>
             </div>
           ) : isError ? (
             <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
-              <h3 className="text-lg font-bold text-ink">Gagal Memuat Ujian</h3>
+              <h3 className="text-lg font-bold text-ink">
+                Failed to Load Assessments
+              </h3>
 
               <p className="mt-2 text-sm text-ink-3">
                 {error instanceof Error
                   ? error.message
-                  : "Terjadi kesalahan saat mengambil daftar ujian."}
+                  : "An error occurred while fetching assessments."}
               </p>
 
               <button
@@ -189,7 +181,7 @@ export default function AssessmentListingPage() {
                 onClick={() => refetch()}
                 className="mt-6 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-accent/90"
               >
-                Coba Lagi
+                Try Again
               </button>
             </div>
           ) : hasNoPublishedAssessments ? (
@@ -200,12 +192,12 @@ export default function AssessmentListingPage() {
               </div>
 
               <h3 className="text-lg font-bold text-ink">
-                Belum Ada Ujian Tersedia
+                No Assessments Available
               </h3>
 
               <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-3">
-                Saat ini belum ada ujian kompetensi yang tersedia. Silakan
-                periksa kembali nanti.
+                There are currently no skill assessments available. Please check
+                back later.
               </p>
             </div>
           ) : hasNoSearchResults ? (
@@ -216,12 +208,12 @@ export default function AssessmentListingPage() {
               </div>
 
               <h3 className="text-lg font-bold text-ink">
-                Ujian Tidak Ditemukan
+                No Assessments Found
               </h3>
 
               <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-3">
-                Tidak ditemukan ujian yang sesuai dengan pencarian Anda. Silakan
-                ubah kata kunci atau filter keahlian.
+                No assessments match your search. Please try changing your
+                search keyword or skill filter.
               </p>
 
               <button
@@ -230,7 +222,7 @@ export default function AssessmentListingPage() {
                 className="mt-6 inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-accent/90"
               >
                 <RotateCcw size={16} />
-                Atur Ulang Filter
+                Reset Filters
               </button>
             </div>
           ) : (
@@ -249,7 +241,7 @@ export default function AssessmentListingPage() {
                         {assessment.badgeIconUrl ? (
                           <img
                             src={assessment.badgeIconUrl}
-                            alt={`Lencana ${assessment.title}`}
+                            alt={`${assessment.title} badge`}
                             className="size-full object-contain"
                           />
                         ) : (
@@ -277,12 +269,12 @@ export default function AssessmentListingPage() {
                           size={15}
                           className="shrink-0 text-ink-3"
                         />
-                        <span>25 Soal</span>
+                        <span>25 Questions</span>
                       </div>
 
                       <div className="inline-flex items-center gap-1.5">
                         <Clock3 size={15} className="shrink-0 text-ink-3" />
-                        <span>30 Menit</span>
+                        <span>30 Minutes</span>
                       </div>
                     </div>
 
@@ -295,7 +287,7 @@ export default function AssessmentListingPage() {
                         }
                         className="flex w-full items-center justify-end gap-2 border-t border-line pt-4 text-sm font-semibold text-accent-ink transition-colors hover:text-ink"
                       >
-                        <span>Lihat Detail</span>
+                        <span>View Details</span>
                         <ArrowRight
                           size={16}
                           className="transition-transform duration-200"
@@ -312,15 +304,15 @@ export default function AssessmentListingPage() {
                 <div className="mt-6 flex flex-col gap-4 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
                   {/* Informasi Pagination */}
                   <div className="text-xs text-ink-3 sm:text-sm">
-                    Menampilkan{" "}
+                    Showing{" "}
                     <span className="font-semibold text-ink">
                       {startIndex}-{endIndex}
                     </span>{" "}
-                    dari{" "}
+                    of{" "}
                     <span className="font-semibold text-ink">{totalItems}</span>{" "}
-                    ujian
+                    assessments
                     <span className="ml-2">
-                      (Halaman {currentPage} dari {totalPages})
+                      (Page {currentPage} of {totalPages})
                     </span>
                   </div>
 
@@ -331,7 +323,7 @@ export default function AssessmentListingPage() {
                       type="button"
                       disabled={currentPage === 1}
                       onClick={() => handlePageChange(currentPage - 1)}
-                      aria-label="Halaman sebelumnya"
+                      aria-label="Previous page"
                       className="flex size-9 items-center justify-center rounded-lg border border-line text-ink-2 transition-colors hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <ChevronLeft size={17} />
@@ -347,7 +339,7 @@ export default function AssessmentListingPage() {
                         type="button"
                         onClick={() => handlePageChange(page)}
                         aria-current={currentPage === page ? "page" : undefined}
-                        aria-label={`Halaman ${page}`}
+                        aria-label={`Page ${page}`}
                         className={`flex size-9 items-center justify-center rounded-lg border text-sm font-semibold transition-colors ${
                           currentPage === page
                             ? "border-accent bg-accent text-ink"
@@ -363,7 +355,7 @@ export default function AssessmentListingPage() {
                       type="button"
                       disabled={currentPage === totalPages}
                       onClick={() => handlePageChange(currentPage + 1)}
-                      aria-label="Halaman berikutnya"
+                      aria-label="Next page"
                       className="flex size-9 items-center justify-center rounded-lg border border-line text-ink-2 transition-colors hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <ChevronRight size={17} />
