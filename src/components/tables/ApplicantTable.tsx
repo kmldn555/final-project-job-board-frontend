@@ -17,11 +17,13 @@ interface ApplicantTableProps {
 }
 
 const STATUS_BADGE_CLS: Record<ApplicationStatus, string> = {
+  PENDING_TEST: "border-amber-200 bg-amber-50 text-amber-700",
   PENDING: "border-line bg-paper text-ink-3",
   PROCESSED: "border-sky-200 bg-sky-50 text-sky-700",
   INTERVIEW: "border-amber-200 bg-amber-50 text-amber-700",
   ACCEPTED: "border-emerald-200 bg-emerald-50 text-emerald-700",
   REJECTED: "border-rose-200 bg-rose-50 text-rose-700",
+  WITHDRAWN: "border-line bg-paper text-ink-3",
 };
 
 const getInitial = (name?: string | null, email?: string) =>

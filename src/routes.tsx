@@ -24,7 +24,10 @@ import ProtectedRoute from "./components/auth/ProtectedRoute";
 import UserDashboardPage from "./pages/UserDashboardPage";
 import ProfilePage from "./pages/ProfilePage";
 import SavedJobsPage from "./pages/SavedJobsPage";
+import ApplicationsPage from "./pages/ApplicationsPage";
+import ApplicationDetailPage from "./pages/ApplicationDetailPage";
 import AppShell from "./components/layout/AppShell";
+import NotFoundPage from "./pages/NotFoundPage";
 import CompanyListingPage from "./pages/CompanyListingPage";
 import CompanyDetailPage from "./pages/CompanyDetailPage";
 import CompanyProfilePage from "./pages/CompanyProfilePage";
@@ -71,6 +74,24 @@ export const router = createBrowserRouter([
         </NuqsAdapter>
       </ProtectedRoute>
     ),
+  },
+  {
+    path: "/applications",
+    element: (
+      <ProtectedRoute allowedRoles={["USER"]}>
+        <UserLayout />
+      </ProtectedRoute>
+    ),
+    children: [
+      {
+        index: true,
+        element: <ApplicationsPage />,
+      },
+      {
+        path: ":id",
+        element: <ApplicationDetailPage />,
+      },
+    ],
   },
   {
     path: "/login",
@@ -120,6 +141,52 @@ export const router = createBrowserRouter([
         path: "/companies/:slug",
         element: <CompanyDetailPage />,
       },
+      // User Skill Assessment
+      {
+        path: "/user-list-assessment",
+        element: (
+          <ProtectedRoute allowedRoles={["USER"]}>
+            <AssessmentListingPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/assessment-history",
+        element: (
+          <ProtectedRoute allowedRoles={["USER"]}>
+            <AssessmentHistory />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/assessment-detail",
+        element: (
+          <ProtectedRoute allowedRoles={["USER"]}>
+            <AssessmentDetailPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/assessment-result",
+        element: (
+          <ProtectedRoute allowedRoles={["USER"]}>
+            <AssessmentResultPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/assessment-workspace",
+        element: (
+          <ProtectedRoute allowedRoles={["USER"]}>
+            <AssessmentWorkspacePage />
+          </ProtectedRoute>
+        ),
+      },
+      // Halaman 404 sendiri untuk URL yang tidak dikenal.
+      {
+        path: "*",
+        element: <NotFoundPage />,
+      },
     ],
   },
   {
@@ -145,7 +212,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "analytics",
-        element: <AnalyticsDashboardPage/>,
+        element: <AnalyticsDashboardPage />,
       },
       {
         path: "company-profile",
@@ -165,7 +232,7 @@ export const router = createBrowserRouter([
   {
     path: "/jobs/:jobId/pre-test",
     element: (
-      <ProtectedRoute allowedRoles={["USER", "ADMIN"]}>
+      <ProtectedRoute allowedRoles={["USER"]}>
         <ApplicantPreTestPage />
       </ProtectedRoute>
     ),
@@ -201,47 +268,6 @@ export const router = createBrowserRouter([
     element: (
       <ProtectedRoute allowedRoles={["DEVELOPER"]}>
         <EditAssessmentPage />
-      </ProtectedRoute>
-    ),
-  },
-  // User Skill Assessment
-  {
-    path: "/user-list-assessment",
-    element: (
-      <ProtectedRoute allowedRoles={["USER"]}>
-        <AssessmentListingPage />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: "/assessment-history",
-    element: (
-      <ProtectedRoute allowedRoles={["USER"]}>
-        <AssessmentHistory />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: "/assessment-detail",
-    element: (
-      <ProtectedRoute allowedRoles={["USER"]}>
-        <AssessmentDetailPage />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: "/assessment-result",
-    element: (
-      <ProtectedRoute allowedRoles={["USER"]}>
-        <AssessmentResultPage />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: "/assessment-workspace",
-    element: (
-      <ProtectedRoute allowedRoles={["USER"]}>
-        <AssessmentWorkspacePage />
       </ProtectedRoute>
     ),
   },

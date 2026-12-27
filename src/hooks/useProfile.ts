@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AxiosError } from "axios";
+import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { axiosInstance } from "@/lib/axios";
 import { useAuthStore } from "@/stores/authStore";
@@ -17,13 +18,25 @@ const getErrorMessage = (error: ApiError, fallback: string) =>
 
 const PROFILE_QUERY_KEY = ["profile", "me"] as const;
 
-export const useMyProfile = () => {
+// Cache data alur lamaran kandidat yang hanya boleh diakses setelah email
+// terverifikasi. Dihapus saat email berubah agar data milik email lama tidak
+// tampil dari cache selama akun belum diverifikasi ulang. Lowongan tersimpan
+// tidak termasuk karena tetap boleh diakses tanpa verifikasi.
+const CANDIDATE_VERIFIED_QUERY_KEYS = [
+  ["my-applications"],
+  ["my-application"],
+  ["my-application-for-job"],
+  ["applicant-pretest"],
+] as const;
+
+export const useMyProfile = (options: { enabled?: boolean } = {}) => {
   return useQuery<ProfileResponse, ApiError>({
     queryKey: PROFILE_QUERY_KEY,
     queryFn: async () => {
       const response = await axiosInstance.get<ProfileResponse>("/profile");
       return response.data;
     },
+    enabled: options.enabled ?? true,
     staleTime: 30_000,
   });
 };
@@ -50,6 +63,9 @@ export const useUpdateMyProfile = () => {
         missingFields: data.missingFields,
       });
 
+      const previousUser = useAuthStore.getState().user;
+      const emailChanged = previousUser?.email !== data.user.email;
+
       updateUser({
         fullName: data.user.fullName,
         email: data.user.email,
@@ -57,7 +73,20 @@ export const useUpdateMyProfile = () => {
         isEmailVerified: data.user.isEmailVerified,
       });
 
-      toast.success(data.message || "Profil berhasil diperbarui.");
+      if (emailChanged) {
+        for (const queryKey of CANDIDATE_VERIFIED_QUERY_KEYS) {
+          queryClient.removeQueries({ queryKey });
+        }
+      }
+
+      const fallbackMessage =
+        data.emailVerificationSent === true
+          ? "Profil berhasil diperbarui. Email berhasil diubah; cek inbox email baru untuk verifikasi."
+          : data.emailVerificationSent === false
+            ? "Profil berhasil diperbarui, tetapi email verifikasi gagal dikirim. Gunakan tombol kirim ulang di banner verifikasi."
+            : "Profil berhasil diperbarui.";
+
+      toast.success(data.message || fallbackMessage);
     },
 
     onError: (error) => {
@@ -141,6 +170,39 @@ export const useRemoveProfilePhoto = () => {
 
     onError: (error) => {
       toast.error(getErrorMessage(error, "Gagal menghapus foto profil."));
+    },
+  });
+};
+
+export const useDeleteMyAccount = () => {
+  const queryClient = useQueryClient();
+  const clearAuth = useAuthStore((state) => state.clearAuth);
+  const navigate = useNavigate();
+
+  return useMutation<{ message: string }, ApiError, void>({
+    mutationFn: async () => {
+      const response = await axiosInstance.delete<{ message: string }>(
+        "/profile",
+      );
+
+      return response.data;
+    },
+
+    onSuccess: (data) => {
+      // Akun sudah di-soft delete dan seluruh token dicabut server; bersihkan
+      // sesi lokal lalu arahkan pengguna ke halaman login.
+      clearAuth();
+      queryClient.clear();
+      navigate("/login", { replace: true });
+      toast.success(
+        data.message || "Akun berhasil dihapus. Kamu telah keluar dari sesi ini.",
+      );
+    },
+
+    onError: (error) => {
+      toast.error(
+        getErrorMessage(error, "Gagal menghapus akun. Silakan coba lagi."),
+      );
     },
   });
 };

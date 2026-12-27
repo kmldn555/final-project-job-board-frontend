@@ -44,10 +44,6 @@ export const useSavedJobs = ({
   });
 };
 
-/**
- * Set id lowongan yang sudah disimpan, dipakai tombol simpan.
- * Memakai endpoint khusus id agar tidak terpotong batas pagination.
- */
 export const useSavedJobIds = () => {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isInitialized = useAuthStore((state) => state.isInitialized);
@@ -56,12 +52,13 @@ export const useSavedJobIds = () => {
   const query = useQuery<string[]>({
     queryKey: [...SAVED_JOBS_KEY, "ids"],
     queryFn: async () => {
-      const response = await axiosInstance.get<SavedJobIdsResponse>(
-        "/me/saved-jobs/ids",
-      );
+      const response =
+        await axiosInstance.get<SavedJobIdsResponse>("/me/saved-jobs/ids");
 
       return response.data.data;
     },
+    // Status simpan hanya untuk kandidat yang login; verifikasi email tidak
+    // diwajibkan untuk menyimpan lowongan.
     enabled: isInitialized && isAuthenticated && role === "USER",
     staleTime: 15_000,
   });

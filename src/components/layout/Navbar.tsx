@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router";
 import { BriefcaseBusiness, LogOut, Menu, X } from "lucide-react";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
+import EmailVerificationBanner from "@/components/auth/EmailVerificationBanner";
 import { getRoleHomePath } from "@/lib/auth-redirect";
 import { useAuthStore } from "@/stores/authStore";
 import { useLogout } from "@/hooks/useAuth";
@@ -179,7 +180,7 @@ export default function Navbar() {
                 Dashboard
               </Link>
 
-              {profilePath && (
+              {profilePath ? (
                 <Link
                   to={profilePath}
                   className="flex items-center gap-2 rounded-xl border border-transparent py-1 pl-1 pr-2 transition hover:border-line hover:bg-paper"
@@ -196,10 +197,34 @@ export default function Navbar() {
                       initials
                     )}
                   </span>
-                  <span className="max-w-[140px] truncate text-sm font-semibold text-ink xl:block">
+                  <span className="max-w-35 truncate text-sm font-semibold text-ink xl:block">
                     {user.fullName || user.email}
                   </span>
                 </Link>
+              ) : (
+                <div
+                  className="flex items-center gap-2 py-1 pl-1 pr-2"
+                  title={
+                    user.fullName
+                      ? `${user.fullName} (${user.email})`
+                      : user.email
+                  }
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-ink text-[11px] font-bold text-accent">
+                    {user.profilePic ? (
+                      <img
+                        src={user.profilePic}
+                        alt={user.fullName ?? user.email}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      initials
+                    )}
+                  </span>
+                  <span className="max-w-35 truncate text-sm font-semibold text-ink xl:block">
+                    {user.fullName || user.email}
+                  </span>
+                </div>
               )}
 
               <button
@@ -247,6 +272,8 @@ export default function Navbar() {
           )}
         </button>
       </div>
+
+      <EmailVerificationBanner />
 
       {isMenuOpen && (
         <nav

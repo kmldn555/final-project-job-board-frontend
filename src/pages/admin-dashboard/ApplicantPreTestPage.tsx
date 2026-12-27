@@ -1,19 +1,29 @@
 // [FE] src/pages/ApplicantPreTestPage.tsx
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
+import type { AxiosError } from "axios";
 import { CheckCircle2, ClipboardCheck, Send } from "lucide-react";
+import EmailVerificationRequired from "@/components/auth/EmailVerificationRequired";
 import { useApplicantPreTestQuery, useSubmitPreTestMutation } from "@/hooks/usePreTest";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { ConfirmActionModal } from "@/components/modals/ConfirmActionModal";
 import type { PreTestSubmitResult } from "@/types/preTest.types";
 import { useConfirmStore } from "@/components/stores/useConfirmStore";
+import { useAuthStore } from "@/stores/authStore";
 
 export const ApplicantPreTestPage = () => {
   const { jobId = "" } = useParams();
   const navigate = useNavigate();
   const openConfirm = useConfirmStore((s) => s.openConfirm);
+  useDocumentTitle("Pre-Selection Test | HireHub");
 
-  const { data, isLoading, isError } = useApplicantPreTestQuery(jobId);
+  const isEmailVerified = useAuthStore(
+    (state) => state.user?.isEmailVerified ?? false,
+  );
+  const { data, isLoading, isError, error } = useApplicantPreTestQuery(jobId);
   const submitMutation = useSubmitPreTestMutation(jobId);
+  const loadErrorMessage = (error as AxiosError<{ message?: string }> | null)
+    ?.response?.data?.message;
 
   const [selectedMap, setSelectedMap] = useState<Record<string, string>>({});
   const [result, setResult] = useState<PreTestSubmitResult | null>(null);
@@ -37,14 +47,50 @@ export const ApplicantPreTestPage = () => {
     });
   };
 
-  if (isLoading) return <div className="p-10 text-center text-sm text-ink-3">Loading test questions...</div>;
+  if (!isEmailVerified) {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-10">
+        <EmailVerificationRequired
+          title="Verifikasi email untuk mengerjakan pre-selection test"
+          description="Pre-selection test merupakan bagian dari proses lamaran dan hanya dapat diakses setelah email kamu terverifikasi. Buka halaman profil untuk mengirim ulang link verifikasi."
+        />
+      </div>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <div className="p-10 text-center text-sm text-ink-3">
+        Loading test questions...
+      </div>
+    );
+  }
   if (isError || !data) {
     return (
       <div className="mx-auto max-w-xl p-10 text-center">
-        <p className="text-sm font-semibold text-rose-600">Active 25-question pre-selection test not found for this job.</p>
-        <button type="button" onClick={() => navigate(-1)} className="mt-4 rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-white cursor-pointer">
-          Go Back
-        </button>
+        <p className="text-sm font-semibold text-rose-600">
+          {loadErrorMessage ||
+            "Active 25-question pre-selection test not found for this job."}
+        </p>
+        <p className="mt-2 text-xs text-ink-3">
+          Pre-selection test hanya dapat diakses setelah kamu mengirim lamaran
+          untuk lowongan ini dan belum menyelesaikan tesnya.
+        </p>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <Link
+            to="/applications"
+            className="rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+          >
+            Lihat Lamaran Saya
+          </Link>
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="rounded-xl border border-line bg-sheet px-4 py-2 text-xs font-semibold text-ink cursor-pointer"
+          >
+            Go Back
+          </button>
+        </div>
       </div>
     );
   }
@@ -72,8 +118,16 @@ export const ApplicantPreTestPage = () => {
             <span className={`mt-4 inline-block rounded-full px-4 py-1 text-xs font-bold ${result.passed ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}>
               {result.passed ? "PASSED" : "DID NOT PASS"}
             </span>
-            <div className="mt-6">
-              <button type="button" onClick={() => navigate(`/jobs/${jobId}`)} className="rounded-xl bg-ink px-5 py-2.5 text-sm font-semibold text-white hover:bg-ink-2 cursor-pointer">
+            <p className="mt-3 text-xs leading-relaxed text-ink-3">
+              Jawabanmu sudah tersimpan dan lamaranmu telah diteruskan ke
+              perusahaan untuk ditinjau. Perusahaan dapat melihat skor
+              pre-selection test ini.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+              <button type="button" onClick={() => navigate(`/applications/${result.applicationId}`)} className="rounded-xl bg-ink px-5 py-2.5 text-sm font-semibold text-white hover:bg-ink-2 cursor-pointer">
+                Lihat Lamaran Saya
+              </button>
+              <button type="button" onClick={() => navigate(`/jobs/${jobId}`)} className="rounded-xl border border-line bg-sheet px-5 py-2.5 text-sm font-semibold text-ink hover:bg-paper cursor-pointer">
                 Return to Job Detail
               </button>
             </div>

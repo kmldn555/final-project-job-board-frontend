@@ -8,12 +8,10 @@ interface LatestJobsProps {
   jobs: Job[];
   activeFilters: string[];
   onClearFilters: () => void;
-  /** True saat lowongan terbaru masih diambil dari API. */
+
   isLoading?: boolean;
-  /** True saat request lowongan terbaru gagal. */
   isError?: boolean;
   onRetry?: () => void;
-  /** Saat dirender di dalam hero, padding luar diserahkan ke section hero. */
   embedded?: boolean;
 }
 
@@ -76,7 +74,10 @@ export default function LatestJobs({
               Active filters
             </span>
             {activeFilters.map((filter) => (
-              <span key={filter} className="rounded-full bg-paper px-3 py-1 text-ink">
+              <span
+                key={filter}
+                className="rounded-full bg-paper px-3 py-1 text-ink"
+              >
                 {filter}
               </span>
             ))}
@@ -123,7 +124,7 @@ export default function LatestJobs({
               />
             ))}
           </div>
-        ) : (
+        ) : activeFilters.length > 0 ? (
           <div className="mx-auto mt-10 flex max-w-md flex-col items-center rounded-2xl border border-dashed border-line bg-sheet px-6 py-12 text-center">
             <SearchX className="h-10 w-10 text-ink-3" aria-hidden="true" />
             <h3 className="mt-4 text-lg font-semibold text-ink">
@@ -139,6 +140,18 @@ export default function LatestJobs({
             >
               Clear filters
             </button>
+          </div>
+        ) : (
+          <div className="mx-auto mt-10 flex max-w-md flex-col items-center rounded-2xl border border-dashed border-line bg-sheet px-6 py-12 text-center">
+            <SearchX className="h-10 w-10 text-ink-3" aria-hidden="true" />
+            <h3 className="mt-4 text-lg font-semibold text-ink">
+              Belum ada lowongan aktif
+            </h3>
+            <p className="mt-2 text-sm text-ink-3">
+              Lowongan baru akan tampil di sini setelah perusahaan
+              mempublikasikannya. Cek kembali nanti atau jelajahi daftar
+              perusahaan.
+            </p>
           </div>
         )}
 

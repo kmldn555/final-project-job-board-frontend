@@ -5,10 +5,13 @@ import { useEffect, useRef, useState } from "react";
 
 type GoogleLoginButtonProps = {
   disabled?: boolean;
+  /** Mode tampilan tombol Google: login atau daftar akun baru. */
+  mode?: "login" | "register";
 };
 
 export default function GoogleLoginButton({
   disabled = false,
+  mode = "login",
 }: GoogleLoginButtonProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [buttonWidth, setButtonWidth] = useState(320);
@@ -59,7 +62,7 @@ export default function GoogleLoginButton({
         onError={googleLoginMutation.handleGoogleError}
         theme="outline"
         size="large"
-        text="continue_with"
+        text={mode === "register" ? "signup_with" : "continue_with"}
         shape="pill"
         logo_alignment="left"
         width={buttonWidth}

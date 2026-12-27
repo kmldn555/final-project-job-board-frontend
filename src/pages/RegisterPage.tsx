@@ -1,4 +1,6 @@
+import GoogleLoginButton from "@/components/auth/GoogleLoginButton";
 import { useRegister } from "@/hooks/useAuth";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { Eye, EyeOff } from "lucide-react";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Link } from "react-router";
@@ -8,7 +10,10 @@ import { registerSchema } from "../schema/auth";
 type Role = "USER" | "ADMIN";
 
 export default function RegisterPage() {
+  useDocumentTitle("Create Account | HireHub");
+
   const [role, setRole] = useState<Role>("USER");
+  const googleEnabled = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -305,6 +310,26 @@ export default function RegisterPage() {
               {registerMutation.isPending ? "Registering..." : "Register"}
             </button>
           </form>
+
+          {role === "USER" && googleEnabled && (
+            <>
+              <div className="my-4 flex items-center gap-3">
+                <div className="h-px flex-1 bg-slate-200" />
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  or
+                </span>
+                <div className="h-px flex-1 bg-slate-200" />
+              </div>
+
+              <GoogleLoginButton
+                mode="register"
+                disabled={registerMutation.isPending}
+              />
+              <p className="mt-2 text-center text-[11px] text-slate-500">
+                Daftar cepat sebagai Job Seeker dengan akun Google.
+              </p>
+            </>
+          )}
 
           <div className="mt-4 text-center text-xs text-slate-500">
             Already have an account?{" "}

@@ -8,14 +8,8 @@ import SaveJobButton from "./SaveJobButton";
 interface JobListingCardProps {
   job: Job;
   categoryName: string;
-  /** Bila diisi, kartu menampilkan perkiraan jarak ke lokasi user. */
   coords?: Coordinates | null;
-  /**
-   * Jarak yang sudah dihitung backend (endpoint publik). Bila diberikan,
-   * nilai ini dipakai dan perhitungan lokal dilewati.
-   */
   distanceKm?: number | null;
-  /** Sembunyikan tombol simpan (mis. di halaman yang butuh aksi lain). */
   hideSaveButton?: boolean;
 }
 

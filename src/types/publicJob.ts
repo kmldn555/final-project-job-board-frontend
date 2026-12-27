@@ -33,6 +33,7 @@ export interface PublicJob {
   createdAt: string;
   employmentType: string;
   workMode: string;
+  hasPreSelectionTest: boolean;
   isFeatured: boolean;
   isOpen: boolean;
   company: PublicCompanySummary;
@@ -120,7 +121,7 @@ export interface JobStatsResponse {
   message: string;
   data: {
     totalJobs: number;
-    /** Perusahaan unik yang punya minimal satu lowongan aktif. */
+
     totalCompanies: number;
     totalCities: number;
     categories: { id: string; count: number }[];

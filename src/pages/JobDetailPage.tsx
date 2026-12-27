@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import DOMPurify from "dompurify";
 import { toast } from "sonner";
@@ -12,9 +12,16 @@ import {
   Share2,
   Wallet,
 } from "lucide-react";
+import ApplyJobModal from "../components/jobs/ApplyJobModal";
 import JobListingCard from "../components/jobs/JobListingCard";
 import SaveJobButton from "../components/jobs/SaveJobButton";
+import ShareJobModal from "../components/jobs/ShareJobModal";
 import { jobCategories } from "../data/landingMockData";
+import {
+  useMyApplicationForJob,
+} from "../hooks/useApplications";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import { useMyProfile } from "../hooks/useProfile";
 import { usePublicJobDetail } from "../hooks/usePublicJobs";
 import {
   formatLocationLabel,
@@ -24,7 +31,8 @@ import {
   companyInitials,
   toJobCardModel,
 } from "../lib/jobViewModel";
-import type { PublicJobDetail } from "../types/publicJob";
+import { PROFILE_FIELD_LABELS } from "../schema/profile";
+import type { MyApplicationDetail } from "../types/application";
 
 const applyButtonClass =
   "inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-bold text-ink shadow-sm transition disabled:cursor-not-allowed disabled:opacity-60";
@@ -71,21 +79,6 @@ function categoryLabel(categoryId: string): string {
   );
 }
 
-function shareJob(job: PublicJobDetail) {
-  const url = window.location.href;
-
-  navigator
-    .share?.({
-      title: job.title,
-      text: `Check out this job at ${job.company.name}`,
-      url,
-    })
-    .catch(() => {
-      navigator.clipboard.writeText(url);
-      alert("Link copied to clipboard!");
-    });
-}
-
 function DetailSkeleton() {
   return (
     <div className="px-4 py-10 sm:py-14" aria-hidden="true">
@@ -120,17 +113,30 @@ export default function JobDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const role = useAuthStore((state) => state.user?.role);
+  const isInitialized = useAuthStore((state) => state.isInitialized);
+  const user = useAuthStore((state) => state.user);
+  const role = user?.role;
+  const isEmailVerified = Boolean(user?.isEmailVerified);
+
+  const [applyOpen, setApplyOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+
+  const isCandidate = isInitialized && isAuthenticated && role === "USER";
+  const profileQuery = useMyProfile({ enabled: isCandidate && Boolean(id) });
+  const applicationQuery = useMyApplicationForJob(id, {
+    enabled: isCandidate,
+  });
 
   const { data, isLoading, isError } = usePublicJobDetail(id);
   const job = data?.data;
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = job
-      ? `${job.title} at ${job.company.name} | HireHub`
-      : "Job | HireHub";
-  }, [job]);
+  }, [id]);
+
+  useDocumentTitle(
+    job ? `${job.title} at ${job.company.name} | HireHub` : "Job | HireHub",
+  );
 
   if (isLoading) {
     return <DetailSkeleton />;
@@ -167,8 +173,18 @@ export default function JobDetailPage() {
     ? sanitizeRichText(job.company.description)
     : null;
 
+  // Abaikan cache lamaran saat email belum terverifikasi (misalnya setelah
+  // email diganti) agar tombol tidak menampilkan status lamaran yang stale.
+  const myApplication =
+    isEmailVerified && applicationQuery.data?.data.applied
+      ? applicationQuery.data.data.application
+      : null;
+
   const handleApply = () => {
     if (!isAuthenticated) {
+      toast.info(
+        "Silakan masuk terlebih dahulu untuk melamar lowongan ini.",
+      );
       navigate("/login", { state: { from: `/jobs/${job.id}` } });
       return;
     }
@@ -178,17 +194,89 @@ export default function JobDetailPage() {
       return;
     }
 
+    // Akun belum terverifikasi tetap boleh melihat lowongan, tetapi tidak
+    // dapat melamar. Arahkan langsung ke profil untuk verifikasi ulang.
+    if (!isEmailVerified) {
+      toast.error(
+        "Email belum diverifikasi. Verifikasi email terlebih dahulu sebelum melamar.",
+      );
+      navigate("/profile");
+      return;
+    }
+
+    if (myApplication) {
+      navigate(
+        myApplication.status === "PENDING_TEST"
+          ? `/jobs/${job.id}/pre-test`
+          : `/applications/${myApplication.id}`,
+      );
+      return;
+    }
+
     if (!job.isOpen) {
       toast.error("Lowongan ini sudah ditutup dan tidak menerima lamaran baru.");
       return;
     }
 
-    // Form lamaran dimiliki fitur Apply Job terpisah. Tombol tetap memberi
-    // umpan balik yang jelas sampai alur tersebut dihubungkan.
-    toast.info(
-      "Form lamaran belum tersedia di build ini. Simpan lowongan ini agar tidak terlewat.",
-    );
+    const profile = profileQuery.data;
+    if (profile && !profile.user.isEmailVerified) {
+      toast.error(
+        "Email belum diverifikasi. Verifikasi email terlebih dahulu sebelum melamar.",
+      );
+      navigate("/profile");
+      return;
+    }
+
+    if (profile && !profile.isProfileComplete) {
+      const missingLabels = profile.missingFields.map(
+        (field) => PROFILE_FIELD_LABELS[field] ?? field,
+      );
+      toast.error(
+        `Profil belum lengkap. Lengkapi: ${missingLabels.join(", ")}.`,
+      );
+      navigate("/profile");
+      return;
+    }
+
+    setApplyOpen(true);
   };
+
+  const handleApplied = (application: MyApplicationDetail) => {
+    setApplyOpen(false);
+
+    if (application.status === "PENDING_TEST") {
+      toast.success(
+        "Lamaran tersimpan. Selesaikan pre-selection test agar lamaran diteruskan ke perusahaan.",
+      );
+      navigate(`/jobs/${job.id}/pre-test`);
+      return;
+    }
+
+    toast.success("Lamaran berhasil dikirim.");
+    navigate(`/applications/${application.id}`);
+  };
+
+  const handleShare = () => {
+    setShareOpen(true);
+  };
+
+  const applyButtonLabel = myApplication
+    ? myApplication.status === "PENDING_TEST"
+      ? "Lanjutkan Pre-Test"
+      : "Lihat Lamaran"
+    : job.isOpen
+      ? "Apply Now"
+      : "Lowongan Ditutup";
+  const applyButtonTitle = myApplication
+    ? myApplication.status === "PENDING_TEST"
+      ? "Selesaikan pre-selection test untuk lamaran ini"
+      : "Lihat status lamaran ini"
+    : job.isOpen
+      ? isEmailVerified
+        ? "Lamar lowongan ini"
+        : "Verifikasi email terlebih dahulu untuk melamar lowongan ini"
+      : "Lowongan sudah ditutup";
+  const applyButtonDisabled = !myApplication && !job.isOpen;
 
   return (
     <div className="px-4 py-10 sm:py-14">
@@ -234,6 +322,11 @@ export default function JobDetailPage() {
                 <span className="rounded-lg bg-paper px-2.5 py-1 text-xs font-medium text-ink-2">
                   {job.employmentType}
                 </span>
+                {job.hasPreSelectionTest && (
+                  <span className="rounded-lg bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700">
+                    Dengan Pre-Selection Test
+                  </span>
+                )}
                 <span
                   className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
                     job.isOpen
@@ -266,20 +359,16 @@ export default function JobDetailPage() {
                 <button
                   type="button"
                   onClick={handleApply}
-                  disabled={!job.isOpen}
-                  title={
-                    job.isOpen
-                      ? "Lamar lowongan ini"
-                      : "Lowongan sudah ditutup"
-                  }
+                  disabled={applyButtonDisabled}
+                  title={applyButtonTitle}
                   className={applyButtonClass}
                 >
-                  Apply Now
+                  {applyButtonLabel}
                 </button>
                 <button
                   type="button"
                   title="Share this job"
-                  onClick={() => shareJob(job)}
+                  onClick={handleShare}
                   className={shareButtonClass}
                 >
                   <Share2 className="h-4 w-4" aria-hidden="true" />
@@ -330,20 +419,16 @@ export default function JobDetailPage() {
                 <button
                   type="button"
                   onClick={handleApply}
-                  disabled={!job.isOpen}
-                  title={
-                    job.isOpen
-                      ? "Lamar lowongan ini"
-                      : "Lowongan sudah ditutup"
-                  }
+                  disabled={applyButtonDisabled}
+                  title={applyButtonTitle}
                   className={applyButtonClass}
                 >
-                  Apply Now
+                  {applyButtonLabel}
                 </button>
                 <button
                   type="button"
                   title="Share this job"
-                  onClick={() => shareJob(job)}
+                  onClick={handleShare}
                   className={shareButtonClass}
                 >
                   <Share2 className="h-4 w-4" aria-hidden="true" />
@@ -405,6 +490,20 @@ export default function JobDetailPage() {
                   </dd>
                 </div>
               </dl>
+              {myApplication && (
+                <div className="mt-4 rounded-xl border border-line bg-paper p-3 text-xs text-ink-2">
+                  Kamu sudah melamar lowongan ini.{" "}
+                  <button
+                    type="button"
+                    onClick={handleApply}
+                    className="font-bold text-accent-ink underline underline-offset-2 hover:text-ink cursor-pointer"
+                  >
+                    {myApplication.status === "PENDING_TEST"
+                      ? "Lanjutkan pre-selection test"
+                      : "Lihat status lamaran"}
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="rounded-2xl border border-line bg-sheet p-5 shadow-sm">
@@ -459,6 +558,22 @@ export default function JobDetailPage() {
           </section>
         )}
       </div>
+
+      {applyOpen && (
+        <ApplyJobModal
+          open
+          job={job}
+          onClose={() => setApplyOpen(false)}
+          onApplied={handleApplied}
+        />
+      )}
+      {shareOpen && (
+        <ShareJobModal
+          open
+          job={job}
+          onClose={() => setShareOpen(false)}
+        />
+      )}
     </div>
   );
 }

@@ -8,7 +8,6 @@ import type {
   PublicJobsResponse,
 } from "@/types/publicJob";
 
-/** Buang parameter kosong supaya URL request tetap bersih. */
 const normalizeQuery = (query: PublicJobQuery) =>
   Object.fromEntries(
     Object.entries(query).filter(
@@ -51,8 +50,7 @@ export const usePublicJobStats = () =>
   useQuery<JobStatsResponse>({
     queryKey: ["public-job-stats"],
     queryFn: async () => {
-      const response =
-        await axiosInstance.get<JobStatsResponse>("/jobs/stats");
+      const response = await axiosInstance.get<JobStatsResponse>("/jobs/stats");
 
       return response.data;
     },

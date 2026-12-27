@@ -14,6 +14,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { useDebounceValue } from "usehooks-ts";
+import CompanyCombobox from "../components/jobs/CompanyCombobox";
 import FilterPanel from "../components/jobs/FilterPanel";
 import JobListingCard from "../components/jobs/JobListingCard";
 import Pagination from "../components/jobs/Pagination";
@@ -103,15 +104,13 @@ const sanitizeRadius = (value: number) =>
 const sanitizePage = (value: number) =>
   Number.isFinite(value) && value >= 1 ? Math.floor(value) : 1;
 
-const sanitizeDate = (value: string) =>
-  DATE_PATTERN.test(value) ? value : "";
+const sanitizeDate = (value: string) => (DATE_PATTERN.test(value) ? value : "");
 
 const emptyToNull = (value: string) => {
   const trimmed = value.trim();
   return trimmed === "" ? null : trimmed;
 };
 
-/** Label ringkas dari slug perusahaan: "cv-kreativa-studio" → "Kreativa Studio". */
 function companyLabelFromSlug(slug: string): string {
   const words = slug
     .split("-")
@@ -188,7 +187,10 @@ export default function JobListingPage() {
 
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
   const [keywordInput, setKeywordInput] = useState(query.keyword);
-  const [debouncedKeyword] = useDebounceValue(keywordInput, KEYWORD_DEBOUNCE_MS);
+  const [debouncedKeyword] = useDebounceValue(
+    keywordInput,
+    KEYWORD_DEBOUNCE_MS,
+  );
 
   const cityName = useLocationStore((state) => state.cityName);
   const cityCode = useLocationStore((state) => state.cityCode);
@@ -446,9 +448,7 @@ export default function JobListingPage() {
       .then((permission) => {
         if (permission.state === "granted") void requestGps();
       })
-      .catch(() => {
-        /* Browser tidak mendukung query permission; tetap pakai default terbaru. */
-      });
+      .catch(() => {});
   };
 
   const changeSort = (value: JobSortOption) => {
@@ -486,6 +486,12 @@ export default function JobListingPage() {
     onChange: updateFilters,
     onClear: clearAllFilters,
     locationControl: <LocationPicker variant="compact" />,
+    companyControl: (
+      <CompanyCombobox
+        value={filters.company || null}
+        onSelect={(slug) => updateFilters({ company: slug ?? "" })}
+      />
+    ),
     locationMode,
   };
 

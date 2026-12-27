@@ -6,7 +6,6 @@ import { formatDistanceKm } from "../../lib/geo";
 interface JobCardProps {
   job: Job;
   className?: string;
-  /** Perkiraan jarak lowongan dari lokasi user. */
   distanceKm?: number | null;
 }
 
@@ -54,7 +53,10 @@ export default function JobCard({
               )}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <BriefcaseBusiness className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <BriefcaseBusiness
+                className="h-4 w-4 shrink-0"
+                aria-hidden="true"
+              />
               {job.employmentType}
             </span>
             <span className="inline-flex items-center gap-1.5">

@@ -1,10 +1,6 @@
 import { Link } from "react-router";
 import { usePublicCompanies } from "../../hooks/usePublicCompanies";
 
-/**
- * Strip perusahaan yang benar-benar sedang hiring. Datanya diambil dari
- * endpoint publik agar tidak ada daftar nama statis yang bisa menyesatkan.
- */
 export default function TrustStrip() {
   const { data, isLoading, isError } = usePublicCompanies({
     limit: 6,

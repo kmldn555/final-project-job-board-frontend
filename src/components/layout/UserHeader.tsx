@@ -8,6 +8,7 @@ import { useState } from "react";
 const QUICK_LINKS = [
   { to: "/user-dashboard", label: "Dashboard" },
   { to: "/jobs", label: "Lowongan" },
+  { to: "/applications", label: "Lamaran Saya" },
   { to: "/user-list-assessment", label: "Assessment" },
   { to: "/profile", label: "Profil" },
 ];

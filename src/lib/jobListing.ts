@@ -10,31 +10,14 @@ export type PostedWithin = "" | "24h" | "7d" | "30d" | "custom";
 export interface JobListingFilters {
   keyword: string;
   categoryId: string;
-  /** Slug perusahaan, dipakai saat halaman perusahaan menautkan lowongannya. */
   company: string;
   employmentType: EmploymentType | "";
   workMode: WorkMode | "";
   postedWithin: PostedWithin;
-  /** Tanggal mulai (YYYY-MM-DD), hanya dipakai saat postedWithin = "custom". */
   postedFrom: string;
-  /** Tanggal akhir (YYYY-MM-DD), hanya dipakai saat postedWithin = "custom". */
   postedTo: string;
-  /** Batas radius dalam km; 0 berarti tanpa batas. */
   radiusKm: number;
 }
-
-/**
- * Filter lokasi aktif, berasal dari pilihan GPS atau kota manual.
- * - `nearby`: urutkan/filter berdasarkan koordinat + radius.
- * - `city`: cocokkan nama kota/kabupaten lowongan.
- *
- * Kontrak endpoint yang dipakai halaman ini:
- * GET /jobs?keyword=&category=&company=&city=&latitude=&longitude=&radiusKm=
- *          &employmentType=&workMode=&postedWithin=&postedFrom=&postedTo=
- *          &sort=distance|newest|oldest&page=&limit=
- * Jarak (`distanceKm`) dihitung backend untuk semua lowongan berkoordinat,
- * termasuk yang remote, sehingga UI tidak perlu menghitung ulang.
- */
 export interface JobLocationFilter {
   mode: "nearby" | "city";
   coords: Coordinates | null;
@@ -64,7 +47,6 @@ export const DEFAULT_JOB_LISTING_FILTERS: JobListingFilters = {
   radiusKm: DEFAULT_RADIUS_KM,
 };
 
-/** Jarak lowongan ke koordinat tertentu, atau null bila lowongan tanpa koordinat. */
 export function jobDistanceKm(
   job: Job,
   coords: Coordinates | null | undefined,
@@ -80,11 +62,10 @@ export function jobDistanceKm(
   });
 }
 
-/**
- * Membaca input <input type="date"> (YYYY-MM-DD) sebagai timestamp lokal.
- * endOfDay = true dipakai untuk batas akhir agar tanggal tersebut ikut masuk.
- */
-export function parseDateFilter(value: string, endOfDay = false): number | null {
+export function parseDateFilter(
+  value: string,
+  endOfDay = false,
+): number | null {
   if (!value) return null;
 
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);

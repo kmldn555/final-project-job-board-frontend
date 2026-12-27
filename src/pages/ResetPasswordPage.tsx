@@ -1,4 +1,5 @@
 import { useResetPassword } from "@/hooks/useAuth";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { resetPasswordSchema } from "@/schema/auth";
 import { Eye, EyeOff, KeyRound, XCircle } from "lucide-react";
 import { useState, type ChangeEvent, type FormEvent } from "react";
@@ -6,6 +7,8 @@ import { Link, useSearchParams } from "react-router";
 import { toast } from "sonner";
 
 export default function ResetPasswordPage() {
+  useDocumentTitle("Reset Password | HireHub");
+
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token");
 

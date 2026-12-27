@@ -10,9 +10,7 @@ interface HeroSectionProps {
   onSearch: (query: JobSearchQuery) => void;
   onUseMyLocation?: () => void;
   isLocating?: boolean;
-  /** Jumlah lowongan aktif dari API; undefined selama masih dimuat. */
   activeJobCount?: number;
-  /** Daftar 5 lowongan terbaru yang ditampilkan di dalam hero. */
   children?: ReactNode;
 }
 

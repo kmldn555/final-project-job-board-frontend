@@ -1,5 +1,12 @@
 // [FE] src/types/applicant.types.ts
-export type ApplicationStatus = "PENDING" | "PROCESSED" | "INTERVIEW" | "ACCEPTED" | "REJECTED";
+export type ApplicationStatus =
+  | "PENDING_TEST"
+  | "PENDING"
+  | "PROCESSED"
+  | "INTERVIEW"
+  | "ACCEPTED"
+  | "REJECTED"
+  | "WITHDRAWN";
 
 export const EDUCATION_OPTIONS = [
   "High School",
@@ -10,11 +17,13 @@ export const EDUCATION_OPTIONS = [
 ] as const;
 
 export const STATUS_LABELS: Record<ApplicationStatus, string> = {
+  PENDING_TEST: "Waiting Pre-Test",
   PENDING: "Pending Review",
   PROCESSED: "In Progress",
   INTERVIEW: "Interview",
   ACCEPTED: "Accepted",
   REJECTED: "Rejected",
+  WITHDRAWN: "Withdrawn",
 };
 
 export interface ApplicantUserProfile {

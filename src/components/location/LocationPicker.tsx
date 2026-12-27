@@ -6,7 +6,6 @@ import { useLocationStore } from "../../stores/locationStore";
 interface LocationPickerProps {
   variant?: "panel" | "compact";
   className?: string;
-  /** Sembunyikan teks bantuan di bawah kontrol. */
   hideHint?: boolean;
 }
 
@@ -29,7 +28,7 @@ export default function LocationPicker({
   const city = findCityByCode(cityCode);
   const cityText = city
     ? cityDisplayName(city)
-    : cityName ?? (cityCode ? "Lokasi terpilih" : null);
+    : (cityName ?? (cityCode ? "Lokasi terpilih" : null));
 
   const gpsButton = (
     <button

@@ -2,6 +2,7 @@
 import { useState, useCallback } from "react";
 import { useParams, Link } from "react-router";
 import { ArrowLeft, MapPin, Calendar, ClipboardCheck, CalendarClock } from "lucide-react";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import type { ApplicantListParams, JobApplicationItem } from "@/types/applicant.types";
 import {
   useAdminJobDetailQuery,
@@ -15,7 +16,7 @@ import { UpdateStatusModal } from "@/components/modals/UpdateStatusModal";
 
 const INITIAL_FILTER: ApplicantListParams = {
   page: 1,
-  limit: 2,
+  limit: 10,
   name: "",
   minAge: "",
   maxAge: "",
@@ -25,6 +26,8 @@ const INITIAL_FILTER: ApplicantListParams = {
 };
 
 export const AdminJobDetailPage = () => {
+  useDocumentTitle("Job Details | HireHub");
+
   const { jobId = "" } = useParams();
   const [params, setParams] = useState<ApplicantListParams>(INITIAL_FILTER);
   const [previewTarget, setPreviewTarget] = useState<{ app: JobApplicationItem; mode: "cv" | "detail" } | null>(null);

@@ -7,11 +7,16 @@ const ROLE_HOME: Record<AuthUser["role"], string> = {
 };
 
 const ROLE_ALLOWED_PREFIXES: Record<AuthUser["role"], string[]> = {
-  ADMIN: ["/admin", "/profile"],
+  // Profil admin = company profile yang berada di bawah /admin.
+  ADMIN: ["/admin"],
   DEVELOPER: ["/create-assessment", "/list-assessment", "/edit-assessment"],
   USER: [
     "/user-dashboard",
     "/profile",
+    "/jobs",
+    "/companies",
+    "/applications",
+    "/saved-jobs",
     "/form-review",
     "/user-list-assessment",
     "/assessment-history",

@@ -24,7 +24,6 @@ const formatRupiahCompact = (value: number): string => {
   return new Intl.NumberFormat("id-ID").format(value);
 };
 
-/** Rentang gaji ringkas untuk kartu lowongan. */
 export const formatSalaryRange = (
   salaryMin: number | null,
   salaryMax: number | null,
@@ -131,7 +130,6 @@ const toEmploymentType = (value: string): EmploymentType =>
 const toWorkMode = (value: string): WorkMode =>
   WORK_MODES.find((mode) => mode === value) ?? "On-site";
 
-/** Menyeragamkan data API publik ke bentuk yang dipakai kartu lowongan. */
 export const toJobCardModel = (job: PublicJob): Job => ({
   id: job.id,
   title: job.title,

@@ -5,7 +5,7 @@ interface JobCategoriesProps {
   categories: JobCategory[];
   activeCategoryId: string | null;
   onSelectCategory: (categoryId: string | null) => void;
-  /** Jumlah lowongan aktif per kategori dari API. */
+
   openPositions?: Record<string, number>;
 }
 
@@ -16,7 +16,10 @@ export default function JobCategories({
   openPositions = {},
 }: JobCategoriesProps) {
   return (
-    <section id="categories" className="scroll-mt-28 bg-paper px-4 py-20 sm:py-24">
+    <section
+      id="categories"
+      className="scroll-mt-28 bg-paper px-4 py-20 sm:py-24"
+    >
       <div className="mx-auto max-w-7xl">
         <SectionHeader
           label="Explore fields"
@@ -35,9 +38,7 @@ export default function JobCategories({
                 key={category.id}
                 type="button"
                 aria-pressed={isActive}
-                onClick={() =>
-                  onSelectCategory(isActive ? null : category.id)
-                }
+                onClick={() => onSelectCategory(isActive ? null : category.id)}
                 className={`group flex flex-col items-start gap-4 rounded-2xl border p-5 text-left transition duration-200 ${
                   isActive
                     ? "border-accent bg-accent-soft shadow-md ring-2 ring-accent/40"

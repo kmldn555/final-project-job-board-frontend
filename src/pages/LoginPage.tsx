@@ -1,5 +1,6 @@
 import GoogleLoginButton from "@/components/auth/GoogleLoginButton";
 import { useLogin } from "@/hooks/useAuth";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { loginSchema } from "@/schema/auth";
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
@@ -7,6 +8,8 @@ import { Link } from "react-router";
 import { toast } from "sonner";
 
 export default function LoginPage() {
+  useDocumentTitle("Sign In | HireHub");
+
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     email: "",

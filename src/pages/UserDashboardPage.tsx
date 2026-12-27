@@ -1,16 +1,19 @@
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import {
   ArrowRight,
   BriefcaseBusiness,
   CheckCircle2,
   ClipboardList,
+  FileText,
   LoaderCircle,
   ShieldCheck,
   UserRound,
 } from "lucide-react";
 import JobCard from "@/components/landing/JobCard";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useMyProfile } from "@/hooks/useProfile";
-import { latestJobs } from "@/data/landingMockData";
+import { usePublicJobs } from "@/hooks/usePublicJobs";
+import { toJobCardModel } from "@/lib/jobViewModel";
 import { PROFILE_FIELD_LABELS } from "@/schema/profile";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -22,6 +25,12 @@ const quickLinks = [
     description: "Temukan pekerjaan yang cocok dengan profilmu.",
     to: "/jobs",
     icon: BriefcaseBusiness,
+  },
+  {
+    title: "Lamaran Saya",
+    description: "Pantau status lamaran, pre-test, dan jadwal wawancara.",
+    to: "/applications",
+    icon: FileText,
   },
   {
     title: "Assessment Skill",
@@ -38,6 +47,8 @@ const quickLinks = [
 ];
 
 export default function UserDashboardPage() {
+  useDocumentTitle("Dashboard | HireHub");
+
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
   const profileQuery = useMyProfile();
@@ -49,7 +60,16 @@ export default function UserDashboardPage() {
   );
 
   const displayName = user?.fullName?.split(" ")[0] || "User";
-  const recommendedJobs = latestJobs.slice(0, MAX_RECOMMENDED_JOBS);
+
+  // Rekomendasi diambil dari lowongan nyata di API agar kartu bisa diklik
+  // menuju detail lowongan yang valid (bukan data mock).
+  const recommendedJobsQuery = usePublicJobs({
+    page: 1,
+    limit: MAX_RECOMMENDED_JOBS,
+  });
+  const recommendedJobs = (recommendedJobsQuery.data?.data ?? []).map((job) =>
+    toJobCardModel(job),
+  );
 
   return (
     <div>
@@ -66,7 +86,7 @@ export default function UserDashboardPage() {
         </p>
       </header>
 
-      <section className="mt-6 grid gap-4 md:grid-cols-3">
+      <section className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {quickLinks.map(({ title, description, to, icon: Icon }) => (
           <button
             key={to}
@@ -107,9 +127,45 @@ export default function UserDashboardPage() {
           </div>
 
           <div className="mt-4 grid gap-4">
-            {recommendedJobs.map((job) => (
-              <JobCard key={job.id} job={job} />
-            ))}
+            {recommendedJobsQuery.isLoading ? (
+              Array.from({ length: MAX_RECOMMENDED_JOBS }).map((_, index) => (
+                <div
+                  key={index}
+                  className="h-40 animate-pulse rounded-2xl border border-line bg-sheet p-5 shadow-sm sm:p-6"
+                  aria-hidden="true"
+                />
+              ))
+            ) : recommendedJobsQuery.isError ? (
+              <div
+                role="alert"
+                className="rounded-2xl border border-dashed border-line bg-sheet px-5 py-8 text-center"
+              >
+                <p className="text-sm font-semibold text-ink">
+                  Gagal memuat rekomendasi lowongan.
+                </p>
+                <p className="mt-1 text-xs text-ink-3">
+                  Periksa koneksi kamu lalu coba lagi.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void recommendedJobsQuery.refetch()}
+                  className="mt-4 rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-white transition hover:bg-ink-2"
+                >
+                  Coba Lagi
+                </button>
+              </div>
+            ) : recommendedJobs.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-line bg-sheet px-5 py-8 text-center">
+                <p className="text-sm font-semibold text-ink">
+                  Belum ada lowongan tersedia.
+                </p>
+                <p className="mt-1 text-xs text-ink-3">
+                  Cek kembali nanti atau jelajahi semua lowongan.
+                </p>
+              </div>
+            ) : (
+              recommendedJobs.map((job) => <JobCard key={job.id} job={job} />)
+            )}
           </div>
         </section>
 
@@ -172,7 +228,17 @@ export default function UserDashboardPage() {
               </li>
               <li className="flex items-start gap-2">
                 <BriefcaseBusiness className="mt-0.5 h-4 w-4 shrink-0 text-ink-3" />
-                Lamaran yang kamu kirim akan tampil di dashboard ini.
+                <span>
+                  Status lamaran, jadwal wawancara, dan hasil pre-test dapat
+                  dilihat di halaman{" "}
+                  <Link
+                    to="/applications"
+                    className="font-semibold text-accent-ink underline underline-offset-2 hover:text-ink"
+                  >
+                    Lamaran Saya
+                  </Link>
+                  .
+                </span>
               </li>
             </ul>
           </section>

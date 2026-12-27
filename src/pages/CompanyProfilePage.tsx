@@ -22,6 +22,7 @@ import {
 } from "@/hooks/useCompanyProfile";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { useChangePassword } from "@/hooks/useAuth";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { validateImageFile } from "@/lib/image-validation";
 import type { Coordinates } from "@/lib/geo";
 import {
@@ -68,6 +69,8 @@ const toPayload = (
 });
 
 export default function CompanyProfilePage() {
+  useDocumentTitle("Company Profile | HireHub");
+
   const companyQuery = useMyCompanyProfile();
   const updateCompany = useUpdateCompanyProfile();
   const uploadLogo = useUploadCompanyLogo();
@@ -423,7 +426,7 @@ export default function CompanyProfilePage() {
 
                 <div>
                   <label className={labelClass} htmlFor="email">
-                    Email perusahaan
+                    Email perusahaan (sekaligus email login admin)
                   </label>
                   <input
                     id="email"
@@ -436,6 +439,10 @@ export default function CompanyProfilePage() {
                       {errors.email.message}
                     </p>
                   )}
+                  <p className="mt-1 text-[11px] text-ink-3">
+                    Mengubah email ini juga mengubah email login admin dan
+                    mengirim ulang verifikasi ke email baru.
+                  </p>
                 </div>
 
                 <div>

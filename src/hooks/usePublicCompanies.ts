@@ -14,7 +14,10 @@ const normalizeQuery = (query: PublicCompanyQuery) =>
     ),
   );
 
-export const usePublicCompanies = (query: PublicCompanyQuery) =>
+export const usePublicCompanies = (
+  query: PublicCompanyQuery,
+  options?: { enabled?: boolean },
+) =>
   useQuery<PublicCompaniesResponse>({
     queryKey: ["public-companies", normalizeQuery(query)],
     queryFn: async () => {
@@ -25,6 +28,7 @@ export const usePublicCompanies = (query: PublicCompanyQuery) =>
 
       return response.data;
     },
+    enabled: options?.enabled ?? true,
     placeholderData: keepPreviousData,
     staleTime: 30_000,
   });

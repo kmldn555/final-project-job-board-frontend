@@ -1,5 +1,5 @@
-// [FE] src/components/jobs/SaveJobButton.tsx
 import { Bookmark } from "lucide-react";
+import type { AxiosError } from "axios";
 import { useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { useSavedJobIds, useToggleSavedJob } from "@/hooks/useSavedJobs";
@@ -37,6 +37,7 @@ export default function SaveJobButton({
     if (blockedByRole) return;
 
     if (!isAuthenticated) {
+      toast.info("Silakan masuk terlebih dahulu untuk menyimpan lowongan ini.");
       navigate("/login", {
         state: { from: `${location.pathname}${location.search}` },
       });
@@ -52,8 +53,14 @@ export default function SaveJobButton({
               ? "Lowongan dihapus dari daftar tersimpan."
               : "Lowongan disimpan.",
           ),
-        onError: () =>
-          toast.error("Gagal memperbarui daftar lowongan tersimpan."),
+        onError: (error) => {
+          const message = (error as AxiosError<{ message?: string }> | null)
+            ?.response?.data?.message;
+
+          toast.error(
+            message || "Gagal memperbarui daftar lowongan tersimpan.",
+          );
+        },
       },
     );
   };

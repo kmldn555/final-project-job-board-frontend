@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AxiosError } from "axios";
 import { toast } from "sonner";
 import { axiosInstance } from "@/lib/axios";
+import { useAuthStore } from "@/stores/authStore";
 import type {
   CompanyLogoResponse,
   CompanyProfileResponse,
@@ -31,6 +32,7 @@ export const useMyCompanyProfile = () => {
 
 export const useUpdateCompanyProfile = () => {
   const queryClient = useQueryClient();
+  const updateUser = useAuthStore((state) => state.updateUser);
 
   return useMutation<
     UpdateCompanyProfileResponse,
@@ -50,6 +52,16 @@ export const useUpdateCompanyProfile = () => {
       queryClient.setQueryData<CompanyProfileResponse>(COMPANY_QUERY_KEY, {
         company: data.company,
       });
+
+      // ADMIN = company: email perusahaan adalah email login admin. Saat email
+      // berubah, backend menandai akun belum terverifikasi; sinkronkan store
+      // agar banner verifikasi & kirim ulang memakai email baru.
+      if (data.requiresEmailVerification) {
+        updateUser({
+          email: data.company.email,
+          isEmailVerified: false,
+        });
+      }
 
       toast.success(data.message || "Company profile berhasil diperbarui.");
     },

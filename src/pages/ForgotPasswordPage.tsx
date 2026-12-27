@@ -1,4 +1,5 @@
 import { useForgotPassword } from "@/hooks/useAuth";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { forgotPasswordSchema } from "@/schema/auth";
 import { Mail } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -6,6 +7,8 @@ import { Link } from "react-router";
 import { toast } from "sonner";
 
 export default function ForgotPasswordPage() {
+  useDocumentTitle("Forgot Password | HireHub");
+
   const [email, setEmail] = useState("");
 
   const forgotPasswordMutation = useForgotPassword();

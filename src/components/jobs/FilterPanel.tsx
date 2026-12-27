@@ -15,8 +15,8 @@ interface FilterPanelProps {
   activeFilterCount: number;
   onChange: (patch: Partial<JobListingFilters>) => void;
   onClear: () => void;
-  /** Kontrol lokasi (GPS + pilih kota) yang dipakai bersama. */
   locationControl: ReactNode;
+  companyControl: ReactNode;
   locationMode: "nearby" | "city" | null;
 }
 
@@ -33,6 +33,7 @@ export default function FilterPanel({
   onChange,
   onClear,
   locationControl,
+  companyControl,
   locationMode,
 }: FilterPanelProps) {
   return (
@@ -62,6 +63,8 @@ export default function FilterPanel({
             ))}
           </select>
         </label>
+
+        <div>{companyControl}</div>
 
         <div>{locationControl}</div>
 

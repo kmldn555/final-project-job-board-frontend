@@ -16,6 +16,7 @@ import Footer from "../components/layout/Footer";
 import Navbar from "../components/layout/Navbar";
 import { jobCategories } from "../data/landingMockData";
 import { toJobCardModel } from "../lib/jobViewModel";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { usePublicJobs, usePublicJobStats } from "../hooks/usePublicJobs";
 import { useLocationStore } from "../stores/locationStore";
 import type { JobSearchQuery } from "../types/landing";
@@ -24,6 +25,8 @@ const MAX_LATEST_JOBS = 5;
 const KEYWORD_DEBOUNCE_MS = 400;
 
 export default function Home() {
+  useDocumentTitle("HireHub — Find your next job");
+
   const navigate = useNavigate();
   const [query, setQuery] = useState<JobSearchQuery>({
     keyword: "",
@@ -79,8 +82,10 @@ export default function Home() {
   const jobsPath = (nextQuery: JobSearchQuery) => {
     const params = new URLSearchParams();
 
-    if (nextQuery.keyword.trim()) params.set("keyword", nextQuery.keyword.trim());
-    if (nextQuery.location.trim()) params.set("city", nextQuery.location.trim());
+    if (nextQuery.keyword.trim())
+      params.set("keyword", nextQuery.keyword.trim());
+    if (nextQuery.location.trim())
+      params.set("city", nextQuery.location.trim());
     if (nextQuery.categoryId) params.set("category", nextQuery.categoryId);
 
     const search = params.toString();
@@ -126,7 +131,6 @@ export default function Home() {
           isLocating={isLocating}
           activeJobCount={stats?.totalJobs}
         >
-          {/* FR-1.2: hero menampilkan tepat 5 lowongan terbaru. */}
           <LatestJobs
             embedded
             jobs={visibleJobs}
