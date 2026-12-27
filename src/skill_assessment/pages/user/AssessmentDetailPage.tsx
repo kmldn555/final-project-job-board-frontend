@@ -8,7 +8,7 @@ import { useNavigate, useParams } from "react-router";
 
 // Assessment Detail Page
 export default function AssessmentDetailPage() {
-  const { id } = useParams<{ id: string }>();
+  const { assessmentId } = useParams<{ assessmentId: string }>();
 
   const navigate = useNavigate();
   const startAssessmentMutation = useStartUserAssessment();
@@ -18,14 +18,14 @@ export default function AssessmentDetailPage() {
     isPending,
     isError,
     error,
-  } = useUserAssessmentDetail(id ?? "");
+  } = useUserAssessmentDetail(assessmentId ?? "");
 
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleStartAssessment = () => {
-    if (!assessment || !id) return;
+    if (!assessment || !assessmentId) return;
 
-    startAssessmentMutation.mutate(id, {
+    startAssessmentMutation.mutate(assessmentId, {
       onSuccess: (response) => {
         setIsModalOpen(false);
 
@@ -33,7 +33,7 @@ export default function AssessmentDetailPage() {
       },
     });
   };
-  
+
   if (isPending) {
     return (
       <div className="p-8 text-center text-ink-3">Loading assessment...</div>
