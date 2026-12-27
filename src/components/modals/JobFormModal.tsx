@@ -220,11 +220,11 @@ export const JobFormModal = ({
             </label>
             <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-ink">
               <input type="checkbox" {...register("hasPreSelectionTest")} className="rounded accent-ink" />
-              Require Pre-Selection Test (25 Questions)
+              Require Pre-Selection Test
             </label>
             <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-ink">
               <input type="checkbox" {...register("isFeatured")} className="rounded accent-ink" />
-              Tampilkan sebagai Featured
+              Display as Featured
             </label>
           </div>
 
