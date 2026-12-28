@@ -2,14 +2,21 @@ import type { AuthUser } from "@/types/auth";
 
 const ROLE_HOME: Record<AuthUser["role"], string> = {
   ADMIN: "/admin/analytics",
-  DEVELOPER: "/list-assessment",
+  DEVELOPER: "/developer-dashboard",
   USER: "/user-dashboard",
 };
 
 const ROLE_ALLOWED_PREFIXES: Record<AuthUser["role"], string[]> = {
   // Profil admin = company profile yang berada di bawah /admin.
   ADMIN: ["/admin"],
-  DEVELOPER: ["/create-assessment", "/list-assessment", "/edit-assessment"],
+  DEVELOPER: [
+    "/developer-dashboard",
+    "/create-assessment",
+    "/list-assessment",
+    "/edit-assessment",
+    "/developer/transactions",
+    "/developer/user-subscriptions",
+  ],
   USER: [
     "/user-dashboard",
     "/profile",

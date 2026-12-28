@@ -38,6 +38,8 @@ import { AdminJobDetailPage } from "./pages/admin-dashboard/AdminJobDetailPage";
 import { InterviewListPage } from "./pages/admin-dashboard/InterviewListPage";
 import { AnalyticsDashboardPage } from "./pages/admin-dashboard/AnalyticsDashboardPage";
 import AchievementsCard from "./skill_assessment/components/user/achievementCard";
+import DeveloperDashboardPage from "./pages/developer_dashboard/DeveloperDashboardPage";
+import { DeveloperLayout } from "./components/layout/DeveloperLayout";
 
 export const router = createBrowserRouter([
   {
@@ -142,59 +144,6 @@ export const router = createBrowserRouter([
         path: "/companies/:slug",
         element: <CompanyDetailPage />,
       },
-      // User Skill Assessment
-      {
-        path: "/user-list-assessment",
-        element: (
-          <ProtectedRoute allowedRoles={["USER"]}>
-            <AssessmentListingPage />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: "/assessment-history",
-        element: (
-          <ProtectedRoute allowedRoles={["USER"]}>
-            <AssessmentHistory />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: "/assessment-detail/:assessmentId",
-        element: (
-          <ProtectedRoute allowedRoles={["USER"]}>
-            <AssessmentDetailPage />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: "/assessment-result/:attemptId",
-        element: (
-          <ProtectedRoute allowedRoles={["USER"]}>
-            <AssessmentResultPage />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: "/assessment-workspace/:attemptId",
-        element: (
-          <ProtectedRoute allowedRoles={["USER"]}>
-            <AssessmentWorkspacePage />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: "/assessment-certificates",
-        element: (
-          <ProtectedRoute allowedRoles={["USER"]}>
-            <AchievementsCard />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: "/verification-certificate",
-        element: <CertificateVerificationPage />,
-      },
       // Halaman 404 sendiri untuk URL yang tidak dikenal.
       {
         path: "*",
@@ -251,39 +200,76 @@ export const router = createBrowserRouter([
     ),
   },
 
-  // Developer SKill Assessment
+  // skill assessment developer side
   {
-    path: "/developer-dashboard",
     element: (
       <ProtectedRoute allowedRoles={["DEVELOPER"]}>
-        <Navigate to="/list-assessment" replace />
+        <DeveloperLayout />
       </ProtectedRoute>
     ),
+    children: [
+      {
+        path: "/developer-dashboard",
+        element: <DeveloperDashboardPage />,
+      },
+      {
+        path: "/list-assessment",
+        element: <AssessmentListPage />,
+      },
+      {
+        path: "/create-assessment",
+        element: <CreateAssessmentPage />,
+      },
+      {
+        path: "/edit-assessment/:id",
+        element: <EditAssessmentPage />,
+      },
+      {
+        path: "/developer/transactions",
+        element: <div>Transactions</div>,
+      },
+      {
+        path: "/developer/user-subscriptions",
+        element: <div>User Subscriptions</div>,
+      },
+    ],
   },
+
+  // skill assessment user side
   {
-    path: "/create-assessment",
     element: (
-      <ProtectedRoute allowedRoles={["DEVELOPER"]}>
-        <CreateAssessmentPage />
+      <ProtectedRoute allowedRoles={["USER"]}>
+        <UserLayout />
       </ProtectedRoute>
     ),
+    children: [
+      {
+        path: "/user-list-assessment",
+        element: <AssessmentListingPage />,
+      },
+      {
+        path: "/assessment-history",
+        element: <AssessmentHistory />,
+      },
+      {
+        path: "/assessment-detail/:assessmentId",
+        element: <AssessmentDetailPage />,
+      },
+      {
+        path: "/assessment-result/:attemptId",
+        element: <AssessmentResultPage />,
+      },
+      {
+        path: "/assessment-workspace/:attemptId",
+        element: <AssessmentWorkspacePage />,
+      },
+      {
+        path: "/assessment-certificates",
+        element: <AchievementsCard />,
+      },
+    ],
   },
-  {
-    path: "/list-assessment",
-    element: (
-      <ProtectedRoute allowedRoles={["DEVELOPER"]}>
-        <AssessmentListPage />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: "/edit-assessment/:id",
-    element: (
-      <ProtectedRoute allowedRoles={["DEVELOPER"]}>
-        <EditAssessmentPage />
-      </ProtectedRoute>
-    ),
-  },
+
   //public
   {
     path: "/verification-certificate",

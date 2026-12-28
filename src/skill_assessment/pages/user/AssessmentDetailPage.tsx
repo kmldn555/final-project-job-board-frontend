@@ -36,13 +36,15 @@ export default function AssessmentDetailPage() {
 
   if (isPending) {
     return (
-      <div className="p-8 text-center text-ink-3">Loading assessment...</div>
+      <div className="flex w-full items-center justify-center py-16 text-center text-ink-3">
+        Loading assessment...
+      </div>
     );
   }
 
   if (isError || !assessment) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-paper p-8">
+      <div className="flex w-full flex-col items-center justify-center gap-4 py-16">
         <p className="font-semibold text-ink">
           {error instanceof Error ? error.message : "Assessment not found."}
         </p>
@@ -59,8 +61,8 @@ export default function AssessmentDetailPage() {
   }
 
   return (
-    <div className="min-h-screen min-w-0 bg-paper p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-250 space-y-6">
+    <div className="w-full space-y-6">
+      <div className="space-y-6">
         {/* Back Navigation */}
         <button
           type="button"
