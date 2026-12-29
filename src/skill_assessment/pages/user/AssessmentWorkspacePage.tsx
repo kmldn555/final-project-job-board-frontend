@@ -323,7 +323,7 @@ export default function AssessmentWorkspacePage() {
   const isLastQuestion = currentQuestionIndex === totalQuestions - 1;
 
   return (
-    <div className="min-h-screen bg-paper">
+    <div className="w-full">
       {/* ======================================
           HEADER
       ====================================== */}
