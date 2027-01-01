@@ -1,4 +1,3 @@
-// [FE] src/components/modals/ScheduleInterviewModal.tsx
 import { useEffect, useState } from "react";
 import { Plus, Trash2, X } from "lucide-react";
 import type {

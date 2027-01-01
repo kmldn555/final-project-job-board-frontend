@@ -1,4 +1,3 @@
-// [FE] src/components/tables/ApplicantTable.tsx
 import { Crown, Eye, FileText, SlidersHorizontal } from "lucide-react";
 import {
   STATUS_LABELS,

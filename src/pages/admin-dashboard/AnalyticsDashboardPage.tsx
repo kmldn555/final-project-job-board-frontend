@@ -1,4 +1,3 @@
-// [FE] src/pages/AnalyticsDashboardPage.tsx
 import { useState } from "react";
 import { Link } from "react-router";
 import {
@@ -11,7 +10,7 @@ import {
   TrendingUp,
   Users,
 } from "lucide-react";
-import { useAnalyticsQuery } from "@/hooks/useAnalytics";
+import { useAnalyticsQuery, type AnalyticsScope } from "@/hooks/useAnalytics";
 import {
   ExtraTabCharts,
   FunnelAreaCard,
@@ -25,14 +24,19 @@ const FILTER_TABS = [
   { id: "categories", label: "Job Categories", icon: Layers },
 ] as const;
 
-export const AnalyticsDashboardPage = () => {
+interface AnalyticsDashboardPageProps {
+  scope?: AnalyticsScope;
+}
+
+export const AnalyticsDashboardPage = ({ scope = "admin" }: AnalyticsDashboardPageProps) => {
   const [activeTab, setActiveTab] = useState<string>("overview");
-  const { data, isLoading } = useAnalyticsQuery();
+  const { data, isLoading } = useAnalyticsQuery(scope);
+  const isDeveloper = scope === "developer";
 
   if (isLoading || !data) {
     return (
       <div className="rounded-2xl border border-line bg-sheet p-12 text-center text-sm text-ink-3 shadow-[var(--shadow-card)]">
-        Loading recruitment analytics & metrics...
+        Loading {isDeveloper ? "platform-wide website" : "recruitment"} analytics...
       </div>
     );
   }
@@ -64,34 +68,36 @@ export const AnalyticsDashboardPage = () => {
       id: "score",
       title: "Avg. Pre-Test Score",
       value: `${summary.avgTestScore}/100`,
-      subtitle: "25-question evaluation average",
+      subtitle: "Pre-selection test average",
       icon: Award,
     },
   ];
 
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-3xl bg-linear-to-r from-ink to-ink-2 px-6 py-7 text-white shadow-xl shadow-ink/15 sm:px-8">
-        <div className="pointer-events-none absolute -top-20 -right-16 h-64 w-64 rounded-full bg-accent/20 blur-2xl" />
+      <div className="relative overflow-hidden rounded-3xl bg-ink px-6 py-7 text-white shadow-xl shadow-ink/15 sm:px-8">
         <div className="relative flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
           <div>
             <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-ink">
-              For Employers
+              {isDeveloper ? "Platform-Wide" : "For Employers"}
             </span>
             <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-              Recruitment Overview & Analytics
+              {isDeveloper ? "Overall Website Analytics" : "Recruitment Overview & Analytics"}
             </h1>
             <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-blue-100">
-              Monitor active job performance, applicant demographics, market
-              salary benchmarks, and candidate pipeline progress in one place.
+              {isDeveloper
+                ? "Monitor overall job board activity, user demographics, market salary trends, and hiring conversion across all companies."
+                : "Monitor active job performance, applicant demographics, market salary benchmarks, and candidate pipeline progress in one place."}
             </p>
           </div>
-          <Link
-            to="/admin/jobs"
-            className="inline-flex items-center self-start rounded-xl bg-accent px-5 py-2.5 text-sm font-bold text-ink shadow-sm transition hover:bg-white lg:self-center"
-          >
-            <Plus className="mr-1.5 h-4 w-4" /> Post a Job
-          </Link>
+          {!isDeveloper && (
+            <Link
+              to="/admin/jobs"
+              className="inline-flex items-center self-start rounded-xl bg-accent px-5 py-2.5 text-sm font-bold text-ink shadow-sm transition hover:bg-white lg:self-center"
+            >
+              <Plus className="mr-1.5 h-4 w-4" /> Post a Job
+            </Link>
+          )}
         </div>
       </div>
 
@@ -109,9 +115,7 @@ export const AnalyticsDashboardPage = () => {
                   : "border-line bg-sheet text-ink-3 hover:border-accent hover:bg-accent-soft/50 hover:text-ink"
               }`}
             >
-              <Icon
-                className={`h-3.5 w-3.5 ${isActive ? "text-accent" : "text-ink-3"}`}
-              />
+              <Icon className={`h-3.5 w-3.5 ${isActive ? "text-accent" : "text-ink-3"}`} />
               {label}
             </button>
           );
@@ -132,9 +136,7 @@ export const AnalyticsDashboardPage = () => {
                 Live
               </span>
             </div>
-            <div className="mt-4 text-3xl font-bold tracking-tight text-ink">
-              {value}
-            </div>
+            <div className="mt-4 text-3xl font-bold tracking-tight text-ink">{value}</div>
             <div className="mt-1 text-sm font-semibold text-ink">{title}</div>
             <div className="mt-0.5 text-xs text-ink-3">{subtitle}</div>
           </div>
@@ -147,9 +149,7 @@ export const AnalyticsDashboardPage = () => {
           <SalaryComparisonGrid data={data.salaryTrends} />
         </div>
       )}
-      {activeTab === "salary" && (
-        <SalaryComparisonGrid data={data.salaryTrends} />
-      )}
+      {activeTab === "salary" && <SalaryComparisonGrid data={data.salaryTrends} />}
       {(activeTab === "demographics" || activeTab === "categories") && (
         <ExtraTabCharts
           demographics={data.demographics}

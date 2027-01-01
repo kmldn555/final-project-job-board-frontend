@@ -1,4 +1,3 @@
-// [FE] src/hooks/useApplicants.ts
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { axiosInstance } from "@/lib/axios";

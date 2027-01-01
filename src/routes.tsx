@@ -232,6 +232,10 @@ export const router = createBrowserRouter([
         path: "/developer/user-subscriptions",
         element: <div>User Subscriptions</div>,
       },
+      {
+        path: "/developer/analytics",
+        element: <AnalyticsDashboardPage scope="developer" />,
+      },
     ],
   },
 

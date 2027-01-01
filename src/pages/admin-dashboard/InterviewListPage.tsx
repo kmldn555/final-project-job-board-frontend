@@ -1,4 +1,3 @@
-// [FE] src/pages/InterviewListPage.tsx
 import { useEffect, useState } from "react";
 import { BellRing, CalendarClock, Plus, Search } from "lucide-react";
 import {
@@ -75,7 +74,7 @@ export const InterviewListPage = () => {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl bg-gradient-to-r from-ink to-ink-2 p-6 text-white shadow-[var(--shadow-card)] md:p-8">
+      <section className="rounded-2xl bg-ink p-6 text-white shadow-[var(--shadow-card)] md:p-8">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-accent">

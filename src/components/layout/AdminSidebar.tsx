@@ -1,4 +1,3 @@
-// [FE] src/components/layout/AdminSidebar.tsx
 import { useLocation, useNavigate } from "react-router";
 import { BarChart3, Briefcase, Building2, CalendarClock, X } from "lucide-react";
 

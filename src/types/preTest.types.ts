@@ -1,4 +1,3 @@
-// [FE] src/types/preTest.types.ts
 export interface PreTestOptionDraft {
   id?: string;
   option: string;

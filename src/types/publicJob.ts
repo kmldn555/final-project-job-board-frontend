@@ -1,4 +1,3 @@
-// [FE] src/types/publicJob.ts
 export type PaginationMeta = {
   page: number;
   limit: number;

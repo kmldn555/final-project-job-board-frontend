@@ -1,4 +1,3 @@
-// [FE] src/components/modals/CvPreviewModal.tsx
 import { ExternalLink, Mail, Phone, MapPin, GraduationCap, Award } from "lucide-react";
 import {
   STATUS_LABELS,

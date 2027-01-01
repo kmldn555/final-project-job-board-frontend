@@ -8,6 +8,7 @@ import {
   Receipt,
   Users,
   X,
+  BarChart3,
 } from "lucide-react";
 import { useState } from "react";
 import { useAuthStore } from "@/stores/authStore";
@@ -22,6 +23,11 @@ const DEVELOPER_MENUS = [
     path: "/list-assessment",
     label: "Assessment",
     icon: ClipboardList,
+  },
+  {
+    path: "/developer/analytics",
+    label: "Website Analytics",
+    icon: BarChart3,
   },
 ];
 

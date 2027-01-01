@@ -1,4 +1,3 @@
-// [FE] src/components/filters/JobFilterBar.tsx
 import { useState, useEffect } from "react";
 import { Search } from "lucide-react";
 import { JOB_CATEGORIES, type JobListParams } from "@/types/job.types";

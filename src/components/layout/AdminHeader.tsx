@@ -1,4 +1,3 @@
-// [FE] src/components/layout/AdminHeader.tsx
 import { Link, useLocation } from "react-router";
 import { LogOut, PanelLeft } from "lucide-react";
 import { useState } from "react";

@@ -1,4 +1,3 @@
-// [FE] src/stores/useConfirmStore.ts
 import { create } from "zustand";
 
 type ConfirmPayload = {

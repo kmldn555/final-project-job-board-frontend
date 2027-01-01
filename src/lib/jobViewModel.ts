@@ -1,4 +1,3 @@
-// [FE] src/lib/jobViewModel.ts
 import type { EmploymentType, Job, WorkMode } from "../types/landing";
 import type { PublicJob } from "../types/publicJob";
 

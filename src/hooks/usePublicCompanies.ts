@@ -1,4 +1,3 @@
-// [FE] src/hooks/usePublicCompanies.ts
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { axiosInstance } from "@/lib/axios";
 import type {

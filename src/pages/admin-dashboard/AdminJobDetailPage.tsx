@@ -1,4 +1,3 @@
-// [FE] src/pages/AdminJobDetailPage.tsx
 import { useState, useCallback } from "react";
 import { useParams, Link } from "react-router";
 import { ArrowLeft, MapPin, Calendar, ClipboardCheck, CalendarClock } from "lucide-react";

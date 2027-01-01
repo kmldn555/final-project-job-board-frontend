@@ -1,4 +1,3 @@
-// [FE] src/hooks/useSavedJobs.ts
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { axiosInstance } from "@/lib/axios";
 import { useAuthStore } from "@/stores/authStore";
