@@ -1,4 +1,3 @@
-// [FE] src/components/tables/PaginationBar.tsx
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface PaginationBarProps {

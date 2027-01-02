@@ -1,4 +1,3 @@
-// [FE] src/components/filters/ApplicantFilterBar.tsx
 import { useState, useEffect } from "react";
 import { Search, RotateCcw } from "lucide-react";
 import {

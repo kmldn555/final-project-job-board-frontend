@@ -1,4 +1,3 @@
-// [FE] src/components/tables/InterviewTable.tsx
 import { Calendar, CheckCircle2, Clock, Link2, Pencil, Trash2 } from "lucide-react";
 import type { InterviewScheduleItem } from "@/types/interview.types";
 import { useConfirmStore } from "../stores/useConfirmStore";

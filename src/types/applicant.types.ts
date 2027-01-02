@@ -1,4 +1,3 @@
-// [FE] src/types/applicant.types.ts
 export type ApplicationStatus =
   | "PENDING_TEST"
   | "PENDING"

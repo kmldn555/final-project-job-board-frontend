@@ -1,4 +1,3 @@
-// [FE] src/lib/validators.ts
 import { z } from "zod";
 import { JOB_CATEGORY_IDS } from "@/types/job.types";
 

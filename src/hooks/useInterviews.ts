@@ -1,4 +1,3 @@
-// [FE] src/hooks/useInterviews.ts
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { axiosInstance } from "@/lib/axios";
@@ -87,19 +86,3 @@ export const useDeleteInterviewMutation = () => {
   });
 };
 
-export const useTriggerH1ReminderMutation = () => {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async () => {
-      const { data } = await axiosInstance.post<{ data: { processedCount: number } }>(
-        "/admin/interviews/trigger-reminder"
-      );
-      return data.data;
-    },
-    onSuccess: (res) => {
-      qc.invalidateQueries({ queryKey: ["admin-interviews"] });
-      toast.success(`H-1 reminder check completed: ${res.processedCount} interview(s) notified`);
-    },
-    onError: (err) => toast.error(getErrorMessage(err, "Failed to run H-1 reminder check")),
-  });
-};

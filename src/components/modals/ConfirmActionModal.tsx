@@ -1,5 +1,3 @@
-// [FE] src/components/modals/ConfirmActionModal.tsx
-
 import { useConfirmStore } from "../stores/useConfirmStore";
 
 export const ConfirmActionModal = () => {

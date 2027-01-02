@@ -1,4 +1,3 @@
-// [FE] src/components/chart/AnalyticsCharts.tsx
 import {
   Area,
   AreaChart,
@@ -25,7 +24,7 @@ import {
   demographicsChartConfig,
   funnelChartConfig,
   salaryChartConfig,
-} from "@/data/mockAnalytics";
+} from "@/data/analyticsChartConfig";
 import type {
   ApplicantInterestItem,
   DemographicsData,

@@ -1,4 +1,3 @@
-// [FE] src/pages/ApplicantPreTestPage.tsx
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { CheckCircle2, ClipboardCheck, Clock, Send } from "lucide-react";

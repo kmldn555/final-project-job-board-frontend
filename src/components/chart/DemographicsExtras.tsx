@@ -1,7 +1,6 @@
-// [FE] src/components/chart/DemographicsExtras.tsx
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
-import { THEME_CHART_COLORS, demographicsChartConfig } from "@/data/mockAnalytics";
+import { THEME_CHART_COLORS, demographicsChartConfig } from "@/data/analyticsChartConfig";
 
 const CARD_STYLE =
   "rounded-2xl border border-line bg-sheet p-6 shadow-[var(--shadow-card)] transition hover:border-accent";

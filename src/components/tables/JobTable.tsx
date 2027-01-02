@@ -1,4 +1,3 @@
-// [FE] src/components/tables/JobTable.tsx
 import { useNavigate } from "react-router";
 import {
   Users,

@@ -1,4 +1,3 @@
-// [FE] src/components/modals/UpdateStatusModal.tsx
 import { useEffect, useState } from "react";
 import { STATUS_LABELS, type ApplicationStatus, type JobApplicationItem } from "@/types/applicant.types";
 

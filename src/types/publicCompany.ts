@@ -1,4 +1,3 @@
-// [FE] src/types/publicCompany.ts
 import type { PaginationMeta } from "./publicJob";
 
 export interface PublicCompanyRating {

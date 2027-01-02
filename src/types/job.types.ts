@@ -1,11 +1,8 @@
-// [FE] src/types/job.types.ts
 import {
   JOB_CATEGORY_IDS as SHARED_JOB_CATEGORY_IDS,
   type JobCategoryId,
 } from "../constants/jobAttributes";
 
-// Kategori memakai id bersama yang sama dengan master backend
-// (src/constants/jobAttributes.ts). Label hanya untuk tampilan.
 const CATEGORY_LABELS: Record<JobCategoryId, string> = {
   technology: "Technology",
   marketing: "Marketing",

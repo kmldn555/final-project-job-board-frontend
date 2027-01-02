@@ -1,4 +1,3 @@
-// [FE] src/types/interview.types.ts
 export interface InterviewScheduleItem {
   id: string;
   applicationId: string;

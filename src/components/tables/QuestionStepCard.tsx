@@ -1,4 +1,3 @@
-// [FE] src/components/tables/QuestionStepCard.tsx
 import { CheckCircle2, ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
 import { isQuestionComplete, type PreTestQuestionDraft } from "@/types/preTest.types";
 
